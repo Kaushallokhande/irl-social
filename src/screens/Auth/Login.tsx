@@ -8,15 +8,84 @@ import {
     Dimensions,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { apiCall } from '../../utils/api';
+import { useDispatch } from "react-redux";
+import { setUser } from "../../redux/slices/authSlice";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { showToast } from '../../utils/error';
+import { handleEmailOTPSend } from '../../utils/functions';
+import { Routes } from '../../navigators/RouteNames';
 
 const { width, height } = Dimensions.get('window');
 
-const LoginPage = () => {
+const LoginPage = ({navigation}) => {
+    const dispatch = useDispatch();
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailFocused, setEmailFocused] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
+
+    const handleLogin = async () => {
+        if(!email || !password) {
+            showToast('Please fill in all fields.');
+            return;
+        }
+        const response = await apiCall("/auth/login", "post", {
+            identifier: email,
+            password: password,
+        });
+        console.log("hey login", response?.statusCode);
+        
+        if(response.success){
+            
+            if (!response.data.user.isEmailVerified && !response.data.user.isAadharVerified) {
+                showToast("Email & Aadhar not verified! Please verify to login.");
+                showToast("Email OTP sent successfully!");
+                const otpSent = await handleEmailOTPSend(email, false);
+                if(otpSent)
+                    navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.Aadhaar});
+                else
+                    showToast('Failed to send OTP. Try logging in later');
+                return;
+            }
+
+            if (!response.data.user.isEmailVerified) {
+                showToast("Email not verified! Please verify your email.");
+                showToast("OTP sent successfully!");
+                const otpSent = await handleEmailOTPSend(email, false);
+                if(otpSent)
+                    navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.Login});
+                else
+                    showToast('Failed to send OTP. Try logging in later');
+                return;
+            }
+    
+            if (!response.data.user.isAadharVerified) {
+                showToast("Aadhar not verified! Please verify your aadhar.");
+                navigation.navigate(Routes.auth.Aadhaar);
+                return;
+            }
+
+            const userData = response.data.user;
+            AsyncStorage.setItem('token', JSON.stringify(response.data.accessToken));
+            AsyncStorage.setItem('user', JSON.stringify(userData));
+            dispatch(setUser({ user: userData, token: response.data.accessToken }));
+            navigation.replace("Main");
+        } else {
+            showToast(response?.message);
+        }
+    };
+
+    const handleForgotPassword = async () => {
+        if(!email) {
+            showToast('Please enter your Email ID');
+            return;
+        }
+        const otpSent = await handleEmailOTPSend(email, true);
+        if(otpSent)
+            navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.ResetPassword });
+    };
 
     return (
         <View style={styles.container}>
@@ -32,6 +101,7 @@ const LoginPage = () => {
                 placeholder="Username or Email"
                 placeholderTextColor="#aaa"
                 value={email}
+                maxLength={100}
                 onChangeText={setEmail}
                 onFocus={() => setEmailFocused(true)}
                 onBlur={() => setEmailFocused(false)}
@@ -43,6 +113,7 @@ const LoginPage = () => {
                     style={styles.passwordInput}
                     placeholder="Password"
                     placeholderTextColor="#aaa"
+                    maxLength={100}
                     secureTextEntry={!passwordVisible}
                     value={password}
                     onChangeText={setPassword}
@@ -62,21 +133,26 @@ const LoginPage = () => {
             </View>
 
             {/* Forget Password Link */}
-            <TouchableOpacity style={styles.forgotPasswordButton}>
+            <TouchableOpacity style={styles.forgotPasswordButton} onPress={handleForgotPassword}>
                 <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
             </TouchableOpacity>
 
             {/* Login Button */}
-            <TouchableOpacity style={styles.loginButton}>
+            <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
                 <Text style={styles.loginButtonText}>Log In</Text>
             </TouchableOpacity>
 
             {/* Signup Link */}
-            <TouchableOpacity style={styles.signupButton}>
+            <View style={styles.signupButton}>
                 <Text style={styles.signupText}>
-                    Don’t have an account? <Text style={styles.signupHighlight}>Sign up</Text>
+                    Don’t have an account? 
                 </Text>
-            </TouchableOpacity>
+                <Text 
+                        onPress={()=>{ navigation.navigate('Register') }}
+                        style={styles.signupHighlight}>
+                        Sign up
+                    </Text>
+            </View>
         </View>
     );
 };
@@ -164,6 +240,7 @@ const styles = StyleSheet.create({
         marginTop: 20,
         position: 'absolute',
         bottom: height * 0.04,
+        flexDirection: "row"
     },
     signupText: {
         fontSize: 14,
@@ -172,6 +249,7 @@ const styles = StyleSheet.create({
     signupHighlight: {
         color: '#d81b60',
         fontWeight: '600',
+        marginLeft: 10,
     },
 });
 

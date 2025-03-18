@@ -1,19 +1,45 @@
 // stacks/MainStack.tsx
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {createStackNavigator} from '@react-navigation/stack';
 import AppLayout from '../screens/Main/AppLayout';
 import ProfileScreen from '../screens/Main/Profile';
 import { Routes } from './RouteNames';
 import ChatPage from '../screens/Main/ChatPage';
+import ChatListPage from '../screens/Main/ChatListPage';
+import PostPage from '../screens/Main/PostPage';
+import EditProfile from '../screens/Main/EditProfile';
+import PlansPage from '../screens/Main/PlansPage';
+import EditPlan from '../screens/Main/EditPlan';
+import BookPlan from '../screens/Main/BookPlan';
+import PlansForMe from '../screens/Main/PlansForMe';
+import PlansByMe from '../screens/Main/PlansByMe';
+import NotificationPage from '../screens/Main/NotificationPage';
+import BookingRequestPage from '../screens/Main/BookingRequestPage';
+import ConnectionRequestPage from '../screens/Main/ConnectionRequestPage';
+import AddPost from '../screens/Main/AddPost';
+import Settings from '../screens/Main/Settings';
 
-const MainStackNavigator = createNativeStackNavigator();
+const MainStackNavigator = createStackNavigator();
 
 const MainStack = () => {
     return (
-        <MainStackNavigator.Navigator screenOptions={{ headerShown: false }}>
+        <MainStackNavigator.Navigator screenOptions={{ headerShown: false }}  initialRouteName={Routes.main.Home}>
             <MainStackNavigator.Screen name={Routes.main.Home} component={AppLayout} />
             <MainStackNavigator.Screen name={Routes.main.Profile} component={ProfileScreen} />
+            <MainStackNavigator.Screen name={Routes.main.Post} component={PostPage} />
+            <MainStackNavigator.Screen name={Routes.main.EditProfile} component={EditProfile} />
+            <MainStackNavigator.Screen name={Routes.main.Plans} component={PlansPage} />
+            <MainStackNavigator.Screen name={Routes.main.EditPlan} component={EditPlan} />
+            <MainStackNavigator.Screen name={Routes.main.BookPlan} component={BookPlan} />
+            <MainStackNavigator.Screen name={Routes.main.PlansForMe} component={PlansForMe} />
+            <MainStackNavigator.Screen name={Routes.main.PlansByMe} component={PlansByMe} />
+            <MainStackNavigator.Screen name={Routes.main.Notification} component={NotificationPage} />
+            <MainStackNavigator.Screen name={Routes.main.BookingRequestPage} component={BookingRequestPage} />
+            <MainStackNavigator.Screen name={Routes.main.ConnectionRequestPage} component={ConnectionRequestPage} />
+            <MainStackNavigator.Screen name={Routes.main.AddPost} component={AddPost} />
             <MainStackNavigator.Screen name={Routes.main.Chat} component={ChatPage} />
+            <MainStackNavigator.Screen name={Routes.main.Settings} component={Settings} />
         </MainStackNavigator.Navigator>
     );
 };

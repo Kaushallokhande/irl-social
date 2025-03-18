@@ -1,281 +1,466 @@
-import React from 'react';
-import {
-    View,
-    Text,
-    TextInput,
-    Image,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, TextInput } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
+import { useRoute } from '@react-navigation/native'
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { apiCall } from '../../utils/api';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import MessageCard from '../../components/ui/MessageCard';
+import { setChatData, setChatList } from '../../redux/slices/chatSlice';
+import SpinningLoader from '../../components/ui/SpinningLoader';
+import { showToast } from '../../utils/error';
+import { getLocationUrl } from '../../utils/get_location';
+import { useSocket } from '../../sockets/SocketContext';
+import defaultUserImage from "../../assets/default_user.png";
 
-const { width } = Dimensions.get('window');
+export default function ChatPage() {
+  const { socket } = useSocket();
+  const curUser = useSelector((state: RootState) => state?.auth?.user);
+  const chatData = useSelector((state: RootState) => state.chat.chatData);
+  const dispatch = useDispatch();
+  const route = useRoute();
+  const conversationID = route?.params?.conversationID || "";
+  const [messageInput, setMessageInput] = useState("");
+  const [messageToReply, setMessageToReply] = useState(null);
+  const [selectedMessage, setSelectedMessage] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [locationSending, setLocationSending] = useState(false);
+  const user = route?.params?.userData || "";
+  const [MESSAGES, setMESSAGES] = useState<any>(chatData?.[conversationID] || []);
+  const scrollViewRef = useRef(null);
 
-const chatData = [
-    {
-        id: '1',
-        name: 'John Smith',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '2',
-        name: 'Jenny Doe',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '3',
-        name: 'Alexander White',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '4',
-        name: 'Emily Brown',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '5',
-        name: 'Michael Jackson',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '6',
-        name: 'David Lee',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '7',
-        name: 'Sarah Taylor',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '8',
-        name: 'Robert Jones',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '9',
-        name: 'Kevin Williams',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
-    {
-        id: '10',
-        name: 'Laura Miller',
-        message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-        time: '10 min',
-        badgeCount: 2,
-        profilePic: 'https://placehold.co/100/png',
-    },
+  useEffect(() => {
+    if (!socket) return;
 
-];
+    socket.emit('joinChat', { chatId: conversationID });
+    
+    socket.on("newMessage", (newMessage) => {
+      if(newMessage?.sender?._id === curUser?._id) return;
+      const newMessageUpdated = { ...newMessage };
+      newMessageUpdated.sender = newMessage?.sender?._id;
+      
+      dispatch(setChatData({ 
+        chatData: { 
+          ...chatData, 
+          [conversationID]: [...MESSAGES, newMessageUpdated],
+        } 
+      }));
 
-const ChatPage = () => {
+      // To update last messages of user in chat lists.
+      fetchChatList();
+    });
 
-    const navigation = useNavigation();
+    return () => {
+        socket.off('joinChat');
+        socket.off('newMessage');
+    };
+  }, [socket]);
+  
+  useEffect(() => {
+    if(!chatData)
+      return;
+    setMESSAGES(chatData?.[conversationID]);
+  }, [chatData]);
 
-    const renderChatItem = ({ item }) => (
-        <View style={styles.chatItem}>
-            <Image source={{ uri: item.profilePic }} style={styles.profilePic} />
-            <View style={styles.chatDetails}>
-                <Text style={styles.chatName}>{item.name}</Text>
-                <Text style={styles.chatMessage}>{item.message}</Text>
-            </View>
-            <View style={styles.chatMeta}>
-                <Text style={styles.chatTime}>{item.time}</Text>
-                <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{item.badgeCount}</Text>
-                </View>
-            </View>
+  useEffect(() => {
+      getChats();
+  }, [curUser]);
+
+  useEffect(() => {
+    if( messageToReply!=null && selectedMessage!=null)
+      setSelectedMessage(null);
+  }, [messageToReply]);
+
+  useEffect(() => {
+    if( messageToReply!=null && selectedMessage!=null)
+      setMessageToReply(null);
+  }, [selectedMessage]);
+  
+  useEffect(() => {
+    if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
+      scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
+    }
+  }, [MESSAGES]);
+
+  const fetchChatList = async () => {
+    try {
+      const response = await apiCall('/chat/allchats', "post", { 
+        userId: curUser?._id 
+      });
+      dispatch(setChatList({ chatList: response?.data }));
+      
+    } catch (error) {
+      console.error('Error fetching chats:', error);
+    }
+  };
+
+  const getChats = async () => {
+    try {
+        const response = await apiCall(`/message/chatmessage/chats/${conversationID}`, "post", { userId: curUser._id });
+        if (response.statusCode === 200) {
+          setMESSAGES(response?.data);
+          dispatch(setChatData({ 
+            chatData: { 
+              ...chatData, 
+              [conversationID]: response?.data 
+            } 
+          }));
+        }
+    } catch (err) {
+        console.error(err); 
+    }
+  }
+
+  const handleDeleteMessage = async () => {
+    setDeleteLoading(true);
+    try {
+        const response = await apiCall(
+          `/message/${conversationID}/${selectedMessage?.id}?userId=${selectedMessage?.sender}`, 
+          "delete"
+        );
+        if(response.statusCode == 200) {
+          // Implement remove chat from local only, using redux
+          getChats();
+        }
+    } catch (err) {
+        console.error(err); 
+    }
+    setSelectedMessage(null);
+    setDeleteLoading(false);
+  }
+
+  const handleSendLocation = async () => {
+    if(locationSending) {
+      return;
+    }
+    setLocationSending(true);
+    const locationURL = await getLocationUrl();
+    console.log("locationURL", locationURL);
+
+    const tempNewMessage = {
+      deleted: false, 
+      id: Math.floor(1000000000 + Math.random() * 9000000000), 
+      mediaUrl: [], 
+      msg_text: locationURL, 
+      msg_type: "location", 
+      sender: curUser._id, 
+      timestamp:new Date().toISOString(),
+      msg_conversation_hash: conversationID
+    }
+    dispatch(setChatData({ 
+      chatData: { 
+        ...chatData, 
+        [conversationID]: [...MESSAGES, tempNewMessage],
+      } 
+    }));
+    setMESSAGES(prevMessages => [...prevMessages, tempNewMessage]);
+    setMessageInput("");
+    
+    try {
+      const response = await apiCall(`/message/${conversationID}`, "post", {
+        chatId: conversationID,
+        content: locationURL,
+        type: "location",
+        userId: curUser._id
+      });
+      if (response.statusCode === 201) {
+        socket?.emit("sendMessage", response?.data);
+      } else {
+        showToast("Failed to send location");
+        getChats();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Error while sending location");
+      getChats();
+    }
+    setLocationSending(false);
+  }
+
+  const handleSendMessage = async () => {
+    if(messageInput.length === 0) {
+      showToast("Please enter a message");
+      return;
+    }
+
+    // Temporarily adding messages to chat
+    const tempNewMessage = {
+      deleted: false, 
+      id: Math.floor(1000000000 + Math.random() * 9000000000), 
+      mediaUrl: [], 
+      msg_text: messageInput, 
+      msg_type: "message", 
+      sender: curUser._id, 
+      timestamp:new Date().toISOString(),
+      msg_conversation_hash: conversationID
+    }
+    dispatch(setChatData({ 
+      chatData: { 
+        ...chatData, 
+        [conversationID]: [...MESSAGES, tempNewMessage],
+      } 
+    }));
+    setMESSAGES(prevMessages => [...prevMessages, tempNewMessage]);
+    setMessageInput("");
+
+    try {
+      const response = await apiCall(`/message/${conversationID}`, "post", {
+        chatId: conversationID,
+        content: messageInput,
+        type: "message",
+        userId: curUser._id
+      });
+      if (response.statusCode === 201) {
+        socket?.emit("sendMessage", response?.data);
+      } else {
+        showToast("Failed to send message");
+        getChats();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Error while sending message");
+      getChats();
+    }
+  }
+
+  const handleSendReplyToMessage = async () => {
+    if(messageInput?.length === 0) {
+      showToast("Please enter a message");
+      return;
+    }
+
+    // Temporarily adding messages to chat
+    const tempNewMessage = {
+      deleted: false, 
+      id: Math.floor(1000000000 + Math.random() * 9000000000), 
+      mediaUrl: [], 
+      msg_text: messageInput, 
+      msg_type: "message", 
+      sender: curUser._id, 
+      timestamp: new Date().toISOString(),
+      msg_reply_status: true, 
+      msg_reply_text: messageToReply?.msg_text, 
+      reply_mss: messageToReply?.id, 
+      msg_reply_user_connectly_id: messageToReply?.sender,
+      msg_conversation_hash: conversationID
+    }
+    setMessageInput("");
+    setMessageToReply(null);
+    dispatch(setChatData({ 
+      chatData: { 
+        ...chatData, 
+        [conversationID]: [...MESSAGES, tempNewMessage],
+      } 
+    }));
+    setMESSAGES(prevMessages => [...prevMessages, tempNewMessage]);
+
+    try {
+      const response = await apiCall(`/message/${conversationID}/${messageToReply?.id}`, "post", {
+        content: messageInput,
+        type: "message",
+        userId: curUser._id
+      });
+      if (response.statusCode === 201) {
+        socket?.emit("sendMessage", response?.data);
+      } else {
+        showToast("Failed to send message");
+        getChats();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Error while sending message");
+      getChats();
+    }
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.innerHeader}>
+          { user?.profilePic
+              ? <Image 
+                  source={{ uri: user?.profilePic }} 
+                  style={{ width: 40, height: 40, borderRadius: 25 }} 
+              />
+              : <Image source={defaultUserImage} style={{ width: 40, height: 40, borderRadius: 25 }} />
+          }
+          <Text style={styles.name}>{user?.username}</Text>
         </View>
-    );
-
-    return (
-        <View style={styles.container}>
-            {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity>
-                    <Text style={styles.backArrow} onPress={() => navigation.goBack()}>
-                        <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-                    </Text>
-                </TouchableOpacity>
-                <View style={styles.searchContainer}>
-                    <TextInput style={styles.searchInput} placeholder="Search" placeholderTextColor="#aaa" />
-                    <TouchableOpacity>
-                        {/* <Text style={styles.filterIcon}>🔍</Text> */}
-                        <Ionicons name="search" size={24} color="#d81b60" />
-                    </TouchableOpacity>
-                </View>
-                <TouchableOpacity style={styles.filterIcon}>
-                    <Ionicons name="funnel-outline" size={18} color="#D91656" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.actionIcon}>
-                    <MaterialCommunityIcons name="dots-vertical" size={24} color="#333" />
-                </TouchableOpacity>
-            </View>
-
-            {/* Chat List */}
-            <FlatList
-                data={chatData}
-                keyExtractor={(item) => item.id}
-                renderItem={renderChatItem}
-                contentContainerStyle={styles.chatList}
-            />
-
-            {/* Floating Action Button */}
-            <TouchableOpacity style={styles.fab}>
-                <Text style={styles.fabIcon}>
-                    <MaterialCommunityIcons name="square-edit-outline" size={24} color="#fff" />
-                </Text>
+        <View style={{display: "flex", flexDirection: "row", gap: 20}}>
+          { selectedMessage && !deleteLoading &&
+            <TouchableOpacity 
+              onPress={handleDeleteMessage}
+              style={styles.reportButton}>
+              <MaterialCommunityIcons name={"trash-can"} size={25} color="#fff" />
             </TouchableOpacity>
+          }
+          { selectedMessage && deleteLoading &&
+          <TouchableOpacity
+            style={styles.reportButton}>
+            <SpinningLoader />
+          </TouchableOpacity>
+            
+          }
+          <TouchableOpacity style={styles.reportButton}>
+            <MaterialCommunityIcons name="exclamation" size={25} color="#fff" />
+          </TouchableOpacity>
         </View>
-    );
-};
+        
+      </View>
+
+      {/* Map messages here ! */}
+      <ScrollView ref={scrollViewRef}>
+        {MESSAGES && MESSAGES?.map((message) => (
+          <View key={message._id}>
+            <MessageCard 
+              message={message} 
+              messageToReply={messageToReply}
+              setMessageToReply={setMessageToReply}
+              selectedMessage={selectedMessage}
+              setSelectedMessage={setSelectedMessage}
+              partnerName={user?.username}
+            />
+          </View>
+        ))}
+      </ScrollView>
+
+      {/* Reply Detail Area */}
+      { messageToReply && 
+        <View style={styles.messageToReplyContainer}>
+          <View style={{display: "flex", flexDirection: "column", maxWidth: "80%"}}>
+            <Text style={styles.replyHeader}>Replying to:</Text>
+            <Text style={styles.replyText}>{
+              messageToReply?.msg_text?.length > 50 
+                ? messageToReply?.msg_text?.substring(0, 50) + "..." 
+                : messageToReply?.msg_text
+            }</Text>
+          </View>
+          <TouchableOpacity 
+            onPress={() => setMessageToReply(null)}
+            style={styles.replyButton}>
+            <MaterialCommunityIcons 
+              name="close" 
+              size={25} 
+              color="#000" 
+            />
+          </TouchableOpacity>
+        </View>
+      }
+      
+      {/* Message Input */}
+      <View style={styles.messageInputContainer}>
+        <TextInput
+          style={styles.messageInput}
+          placeholder="Type a message..."
+          placeholderTextColor="#aaa"
+          maxLength={500}
+          value={messageInput}
+          onChangeText={(text) => setMessageInput(text)}
+          multiline={true}
+        />
+        <TouchableOpacity style={styles.sendButton} onPress={ locationSending ? null : handleSendLocation}>
+          { locationSending ? <SpinningLoader /> : <MaterialCommunityIcons name="map-marker" size={25} color="#fff" />}
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.sendButton} onPress={ messageToReply ? handleSendReplyToMessage : handleSendMessage}>
+          <MaterialCommunityIcons name="send" size={25} color="#fff" />
+        </TouchableOpacity>
+      </View>
+      
+    </View>
+  )
+}
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: '#f9f9f9',
+      flex: 1,
+      display: "flex",
+      backgroundColor: "#fff",
+      padding: 15,
+      paddingBottom: 0
+    },
+    innerHeader: {
+      display: "flex",
+      flexDirection: "row",
+      justifyContent: "flex-start",
+      alignItems: "center",
+      gap: 15,
     },
     header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 16,
-        backgroundColor: '#fff',
+      display: "flex",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 10,
     },
-    backArrow: {
+    messageToReplyContainer: {
+      display: "flex", 
+      flexDirection: "row", 
+      justifyContent: "space-between", 
+      alignItems: "center",
+      padding: 10,
+      backgroundColor: "#f1f1f1",
+      borderRadius: 10,
+      marginTop: 10
+    },
+    name: {
         fontSize: 18,
-        color: '#333',
-        marginRight: 16,
+        fontWeight: "bold",
+        color: "#000"
     },
-    searchContainer: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#e6e6e4',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-    },
-    searchInput: {
-        flex: 1,
+    replyHeader: {
         fontSize: 14,
-        color: '#333',
+        fontWeight: "bold",
+        color: "#000"
     },
-    filterIcon: {
-        // fontSize: 16,
-        backgroundColor: '#E6E6E4',
-        height: 40,
-        width: 32,
-        marginLeft: 8,
-        borderRadius: 8,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    actionIcon: {
-        fontSize: 18,
-        color: '#333',
-        marginLeft: 16,
-    },
-    chatList: {
-        paddingHorizontal: 20,
-        paddingTop: 8,
-    },
-    chatItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: '#eee',
-    },
-    profilePic: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        marginRight: 12,
-    },
-    chatDetails: {
-        flex: 1,
-    },
-    chatName: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#333',
-    },
-    chatMessage: {
+    replyText: {
         fontSize: 14,
-        color: '#666',
-        marginTop: 4,
+        color: "#888"
     },
-    chatMeta: {
-        alignItems: 'flex-end',
+    reportButton: {
+        backgroundColor: "red",
+        borderRadius: 12,
+        padding: 5
     },
-    chatTime: {
-        fontSize: 12,
-        color: '#999',
-        marginBottom: 4,
+    messageInputContainer: {
+      height: 70,
+      display: "flex",
+      flexDirection: "row",
+      justifyContent: "flex-start",
+      alignItems: "center",
     },
-    badge: {
-        backgroundColor: '#d81b60',
-        borderRadius: 3,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    badgeText: {
-        fontSize: 12,
-        color: '#fff',
-        fontWeight: 'bold',
-    },
-    fab: {
-        position: 'absolute',
-        bottom: 24,
-        right: 24,
-        width: 56,
-        height: 56,
-        backgroundColor: '#d81b60',
-        borderRadius: 28,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 5,
-        elevation: 5,
-    },
-    fabIcon: {
-        fontSize: 24,
-        color: '#fff',
-    },
+    messageInput: {
+      flex: 1,
+      display: "flex",
+      flexDirection: "row",
+      justifyContent: "flex-start",
+      alignItems: "flex-start",
+      height: 50,
+      maxHeight: 100,
+      borderRadius: 10,
+      padding: 10,
+      fontSize: 16,
+      color: '#000',
+      backgroundColor: "#f1f1f1"
+  },
+  sendButton: {
+      height: 50, 
+      width: 50,
+      backgroundColor: "#D81B60",
+      borderRadius: 10,
+      marginLeft: 10,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+  },
+  replyButton: {
+      height: 40, 
+      width: 40,
+      backgroundColor: "#ccc",
+      borderRadius: 10,
+      marginLeft: 10,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+  },
 });
-
-export default ChatPage;

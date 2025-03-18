@@ -1,25 +1,25 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import MainStack from './src/navigators/MainStack';
-import AuthStack from './src/navigators/AuthStack';
-
-const RootStack = createNativeStackNavigator();
+import { Provider } from "react-redux";
+import { store } from "./src/redux/store";
+import AppNavigation from './AppNavigation';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SocketProvider } from './src/sockets/SocketContext';
 
 const App = () => {
-  const isAuthenticated = true;
 
   return (
-    <NavigationContainer>
-      <RootStack.Navigator screenOptions={{ headerShown: false }}>
-        {isAuthenticated ? (
-          <RootStack.Screen name="Main" component={MainStack} />
-        ) : (
-          <RootStack.Screen name="Auth" component={AuthStack} />
-        )}
-      </RootStack.Navigator>
-    </NavigationContainer>
+    <Provider store={store}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SocketProvider>
+          <AppNavigation />
+        </SocketProvider>
+      </GestureHandlerRootView>
+    </Provider>
   );
 };
+
+
+
 
 export default App;

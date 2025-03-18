@@ -124,6 +124,7 @@
 // export default AadhaarVerification;
 
 
+
 import React, { useState } from 'react';
 import {
     View,
@@ -137,16 +138,46 @@ import {
     ScrollView,
     Platform,
 } from 'react-native';
+import { showToast } from '../../utils/error';
+import { apiCall } from '../../utils/api';
+import { Routes } from '../../navigators/RouteNames';
+import { useRoute } from '@react-navigation/native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const { width, height } = Dimensions.get('window');
 
-const AadhaarVerification = () => {
+const AadhaarVerification = ({navigation}) => {
+    const route = useRoute();
+    const email = route?.params?.email || "";
     const [input, setInput] = useState('');
     const [isFocused, setIsFocused] = useState(false);
 
-    const handleVerify = () => {
-        console.log('Input:', input);
-        // Add verification logic here
+    const handleVerify = async () => {
+        if(!input){
+            showToast("Please enter Aadhaar number.");
+        } else if( input.length !== 12){
+            showToast("Please enter valid Aadhaar number.");
+        }
+        console.log('Verifying aadhar :', input);
+        try {
+            const response = await apiCall('/auth/send_aadhar_otp', "post", { 
+                aadhaar_number: input, 
+                consent: 'y', 
+                reason: 'For KYC on Social Networking Platform' });
+            if(response.statusCode === 200) {
+                console.log(response.data);
+                showToast(response?.data?.data?.message);
+                navigation.navigate(Routes.auth.AadhaarOtp, {
+                    reference_id: response?.data?.data?.reference_id,
+                    access_token: response?.data?.access_token,
+                    email: email
+                });
+            }
+          } catch (error) {
+            console.error(error);
+            showToast(error);
+          } 
+        // WE WILL REDIRECT TO LOGIN PAGE AFETER SUCCESS OR VERIFICATION
     };
 
     return (
@@ -158,10 +189,17 @@ const AadhaarVerification = () => {
                 contentContainerStyle={styles.scrollContainer}
                 keyboardShouldPersistTaps="handled"
             >
+                {/* Back Icon */}
+                <TouchableOpacity 
+                    onPress={()=>navigation.goBack()}
+                    style={styles.backButton}>
+                    <MaterialCommunityIcons name="arrow-left" size={24} color="#000" />
+                </TouchableOpacity>
                 {/* Aadhaar Logo */}
                 <Image
                     source={{
-                        uri: 'https://upload.wikimedia.org/wikipedia/commons/c/c2/Aadhaar_Logo.svg',
+                        // uri: 'https://upload.wikimedia.org/wikipedia/commons/c/c2/Aadhaar_Logo.svg',
+                        uri: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cf/Aadhaar_Logo.svg/1920px-Aadhaar_Logo.svg.png',
                     }}
                     style={styles.logo}
                     resizeMode="contain"
@@ -183,6 +221,7 @@ const AadhaarVerification = () => {
                         placeholder="Enter Aadhaar Number"
                         placeholderTextColor="#999"
                         value={input}
+                        maxLength={12}
                         onChangeText={setInput}
                         keyboardType="numeric"
                         onFocus={() => setIsFocused(true)}
@@ -207,13 +246,14 @@ const styles = StyleSheet.create({
     scrollContainer: {
         flexGrow: 1,
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         paddingHorizontal: 20,
     },
     logo: {
-        width: 150,
-        height: 150,
+        width: 250,
+        height: 250,
         marginBottom: 20,
+        marginTop: 150,
     },
     title: {
         fontSize: 32,
@@ -262,6 +302,11 @@ const styles = StyleSheet.create({
         color: '#FFF',
         fontSize: 16,
         fontWeight: '600',
+    },
+    backButton: {
+        position: 'absolute',
+        top: 40,
+        left: 20,
     },
 });
 

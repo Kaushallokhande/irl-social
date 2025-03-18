@@ -1,37 +1,46 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, TextInput, TouchableOpacity, StyleSheet, Dimensions, Modal } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import FiltersModal from '../modals/FilterModal';
+import { Routes } from '../../navigators/RouteNames';
 
-const { width } = Dimensions.get('window');
-
-const Topbar = () => {
-    const nav = useNavigation();
+const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible}) => {
+    if(currentScreen === 'chat' || currentScreen === 'profile' || currentScreen === 'wallet') return null;
     return (
-        <View style={styles.topBar}>
-            <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
-            <TouchableOpacity style={styles.addButton}>
-                <View style={styles.addIcon}>
-                    <MaterialCommunityIcons name="plus" size={24} color="#000" />
+            <View style={styles.topBar}>
+                { currentScreen === 'home' && 
+                    <TouchableOpacity style={styles.iconButton} >
+                            <MaterialCommunityIcons name="plus" size={26} color="#d81b60" />
+                    </TouchableOpacity>
+                }
+                <View style={styles.searchInputContainer}>
+                    <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
+                    <TextInput
+                        style={styles.searchInput}
+                        placeholder="Search"
+                        placeholderTextColor="#aaa"
+                        maxLength={100}
+                    />
                 </View>
-            </TouchableOpacity>
-            <TextInput
-                style={styles.searchInput}
-                placeholder="Search"
-                placeholderTextColor="#aaa"
-            />
-            <TouchableOpacity style={styles.filterButton}>
-                <Ionicons name="funnel-outline" size={18} color="#fff" />
-                <View style={styles.filterBadge}>
-                    <Text style={styles.badgeText}>3</Text>
-                </View>
-                <MaterialCommunityIcons name="close" size={14} color="#fff" />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => nav.navigate('Chat')}>
-                <Ionicons name="chatbubble-ellipses-outline" size={28} color="#000" />
-            </TouchableOpacity>
-        </View>
+                
+                { currentScreen === 'network' && 
+                    <TouchableOpacity 
+                        onPress={()=>setModalVisible(true)}
+                        style={styles.filterButton}>
+                        <MaterialCommunityIcons name="filter" size={24} color="#d81b60" />
+                    </TouchableOpacity>
+                }
+                <TouchableOpacity 
+                    onPress={()=>navigation.navigate(Routes.main.Notification)}
+                    style={styles.iconButton} >
+                        <MaterialCommunityIcons name="bell" size={24} color="#d81b60" />
+                </TouchableOpacity>
+                <FiltersModal
+                    modalVisible={modalVisible}
+                    setModalVisible={setModalVisible} 
+                />
+            </View>
     );
 };
 
@@ -48,32 +57,46 @@ const styles = StyleSheet.create({
     },
     searchIcon: {
         position: 'absolute',
-        left: 80,
+        left:10,
+        top: 8,
         zIndex: 1,
     },
-    searchInput: {
+    searchInputContainer: {
         flex: 1,
-        marginRight: 10,
-        height: 38,
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        alignItems: "center",
+        marginHorizontal: 10,
+        height: 42,
         backgroundColor: '#f1f1f1',
-        borderRadius: 5,
-        paddingVertical: 10,
+        borderRadius: 10,
+        paddingVertical: 5,
         paddingHorizontal: 10,
         paddingLeft: 40,
         fontSize: 16,
         color: '#000',
     },
+    searchInput: {
+        flex: 1,
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        alignItems: "flex-start",
+        height: 42,
+        fontSize: 16,
+        color: '#000',
+    },
     filterButton: {
-        position: 'relative',
-        height: 38,
+        height: 42,
+        backgroundColor: '#f1f1f1',
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        paddingHorizontal: 12,
+        borderRadius: 10,
         marginRight: 10,
-        backgroundColor: '#d81b60',
-        padding: 8,
-        borderRadius: 5,
     },
     filterBadge: {
         // position: 'absolute',
@@ -90,7 +113,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     addButton: {
-        height: 38,
+        height: 42,
         marginRight: 10,
         backgroundColor: '#000',
         display: 'flex',
@@ -99,6 +122,16 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 12,
         borderRadius: 5,
+    },
+    iconButton: {
+        height: 42,
+        backgroundColor: '#f1f1f1',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 10,
+        borderRadius: 10,
     },
     addIcon: {
         backgroundColor: '#fff',

@@ -6,31 +6,51 @@ import selTab from '../../assets/navSelector.png';
 
 const { width } = Dimensions.get('window');
 
-const Navbar = ({ currentScreen }: any) => {
-    const [screen, setScreen] = useState(currentScreen || "home");
+const Navbar = ({ currentScreen, setCurScreen }: any) => {
 
     return (
         <View style={styles.navBar}>
-            <TouchableOpacity style={styles.navItem}>
-                <MaterialCommunityIcons name={`${screen === "home" ? "home-variant": "home-variant-outline"}`} size={24} color={`${screen === "home" ? "#fff" : "#aaa"}`} />
+
+            <TouchableOpacity 
+                onPress={()=>setCurScreen('home')}
+                style={styles.navItem}>
+                <MaterialCommunityIcons name={`${currentScreen === "home" ? "home-variant": "home-variant-outline"}`} size={24} color={`${currentScreen === "home" ? "#d81b60" : "#000"}`} />
                 <Text style={styles.navText}>Home</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: screen === "home" ? 1 : 0}} />
+                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "home" ? 1 : 0}} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.navItem}>
-                <Ionicons name={`${screen === "following" ? "heart": "heart-outline"}`} size={24} color={`${screen === "following" ? "#fff" : "#aaa"}`} />
-                <Text style={styles.navText}>Following</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: screen === "following" ? 1 : 0}} />
+
+            <TouchableOpacity 
+                onPress={()=>setCurScreen('network')}
+                style={styles.navItem}>
+                <Ionicons name={`${currentScreen === "network" ? "heart": "heart-outline"}`} size={24} color={`${currentScreen === "network" ? "#d81b60" : "#000"}`} />
+                <Text style={styles.navText}>Network</Text>
+                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "network" ? 1 : 0}} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.navItem}>
-                <Ionicons name={`${screen === "alerts" ? "notifications-sharp": "notifications-outline"}`} size={24} color={`${screen === "alerts" ? "#fff" : "#aaa"}`} />
-                <Text style={styles.navText}>Alerts</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: screen === "alerts" ? 1 : 0}} />
+
+            <TouchableOpacity 
+                onPress={()=>setCurScreen('chat')}
+                style={styles.navItem}>
+                <Ionicons name={`${currentScreen === "chat" ? "notifications-sharp": "notifications-outline"}`} size={24} color={`${currentScreen === "chat" ? "#d81b60" : "#000"}`} />
+                <Text style={styles.navText}>Chat</Text>
+                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "chat" ? 1 : 0}} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.navItem}>
-                <MaterialCommunityIcons name={`${screen === "profile" ? "account": "account-outline"}`} size={24} color={`${screen === "profile" ? "#fff" : "#aaa"}`} />
+
+            <TouchableOpacity 
+                onPress={()=>setCurScreen('wallet')}
+                style={styles.navItem}>
+                <MaterialCommunityIcons name={`${currentScreen === "wallet" ? "wallet": "wallet-outline"}`} size={24} color={`${currentScreen === "wallet" ? "#d81b60" : "#000"}`} />
+                <Text style={styles.navText}>Wallet</Text>
+                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "wallet" ? 1 : 0}} />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+                onPress={()=>setCurScreen('profile')}
+                style={styles.navItem}>
+                <MaterialCommunityIcons name={`${currentScreen === "profile" ? "account": "account-outline"}`} size={24} color={`${currentScreen === "profile" ? "#d81b60" : "#000"}`} />
                 <Text style={styles.navText}>Profile</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: screen === "profile" ? 1 : 0}} />
+                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "profile" ? 1 : 0}} />
             </TouchableOpacity>
+
         </View>
     );
 };
@@ -42,15 +62,15 @@ const styles = StyleSheet.create({
         justifyContent: 'space-around',
         alignItems: 'center',
         paddingTop: 10,
-        backgroundColor: '#27262B',
+        backgroundColor: '#fff',
         borderTopColor: '#eaeaea',
     },
     navItem: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        width: width/4,
-        paddingHorizontal: width/17
+        width: width/5,
+        paddingHorizontal: width/30
     },
     navSelector: {
         width: "100%",
@@ -59,7 +79,7 @@ const styles = StyleSheet.create({
     },
     navText: {
         fontSize: 12,
-        color: '#fff',
+        color: '#000',
     },
 });
 

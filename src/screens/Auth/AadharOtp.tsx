@@ -11,13 +11,20 @@ import {
     Platform,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-
+import { showToast } from '../../utils/error';
+import { apiCall } from '../../utils/api';
+import { useRoute } from '@react-navigation/native';
+import { Routes } from '../../navigators/RouteNames';
 const { width, height } = Dimensions.get('window');
 
-const AadhaarOtpVerification = () => {
-    const [otp, setOtp] = useState(['', '', '', '', '']);
+const AadhaarOtpVerification = ({navigation}) => {
+    const route = useRoute();
+    const { reference_id, access_token, email } = route.params;
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [focusedIndex, setFocusedIndex] = useState(null);
     const otpInputs = useRef([]);
+    console.log(reference_id, access_token, email);
+    
 
     const handleOtpChange = (text, index) => {
         const newOtp = [...otp];
@@ -36,13 +43,34 @@ const AadhaarOtpVerification = () => {
         }
     };
 
-    const handleResend = () => {
-        console.log('Resend OTP');
-    };
 
-    const handleVerify = () => {
+    const handleVerify = async () => {
         const otpCode = otp.join('');
-        console.log('OTP entered:', otpCode);
+        if(otpCode.length !== 6) { 
+            showToast("Please enter valid OTP."); 
+            return; 
+        }
+        console.log('Verifying OTP', otpCode);
+        try {
+            const response = await apiCall('/auth/verify_aadhar_otp', "post", { 
+              reference_id: reference_id, 
+              otp: otpCode, 
+              access_token: access_token });
+            if(response.statusCode === 200) {
+              console.log(response.data);
+              // Save aadhar details of users in DB for future use.
+              if(response?.data?.data?.status == "VALID" && response?.data?.data?.reference_id == reference_id) {
+                // Updating isAadharVerified in DB
+                const response  = await apiCall('/auth/update_user_by_email', "post", { email });
+                showToast("Aadhar Verified successfully!");
+                navigation.navigate(Routes.auth.Login);
+              } else {
+                showToast(response.message);
+              }
+            }
+          } catch (error) {
+            console.error(error);
+          }
     };
 
     return (
@@ -55,14 +83,16 @@ const AadhaarOtpVerification = () => {
                 keyboardShouldPersistTaps="handled"
             >
                 {/* Back Icon */}
-                <TouchableOpacity style={styles.backButton}>
+                <TouchableOpacity 
+                    onPress={()=>navigation.goBack()}
+                    style={styles.backButton}>
                     <MaterialCommunityIcons name="arrow-left" size={24} color="#000" />
                 </TouchableOpacity>
 
                 {/* Title and Subtitle */}
-                <Text style={styles.title}>Verify your phone number</Text>
+                <Text style={styles.title}>Verify your Aadhar</Text>
                 <Text style={styles.subtitle}>
-                    We’ve sent an SMS with an activation code to your phone +91 0000000000
+                    We’ve sent an SMS with an activation code to your phone number registered with your aadhar card
                 </Text>
 
                 {/* OTP Input */}
@@ -85,17 +115,6 @@ const AadhaarOtpVerification = () => {
                             autoFocus={index === 0}
                         />
                     ))}
-                </View>
-
-                {/* Edit and Resend */}
-                <View style={styles.resendContainer}>
-                    <TouchableOpacity>
-                        <Text style={styles.editText}>Edit Number</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.resendText}>I didn’t receive a code </Text>
-                    <TouchableOpacity onPress={handleResend}>
-                        <Text style={styles.resendHighlight}>Resend</Text>
-                    </TouchableOpacity>
                 </View>
 
                 {/* Verify Button */}

@@ -11,18 +11,55 @@ import {
     Platform,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-
+import { showToast } from '../../utils/error';
+import { apiCall } from '../../utils/api';
+import { Routes } from '../../navigators/RouteNames';
+import { handleEmailOTPSend } from '../../utils/functions';
 const { width, height } = Dimensions.get('window');
 
-const Register = () => {
+const Register = ({navigation}) => {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
+    const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [mobile, setMobile] = useState('');
+    const [nameFocused, setNameFocused] = useState(false);
     const [emailFocused, setEmailFocused] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
     const [confPasswordFocused, setConfPasswordFocused] = useState(false);
     const [mobileFocused, setMobileFocused] = useState(false);
+
+    const handleRegister = async () => {
+        if(!name || !email || !password || !mobile || !confirmPassword) {
+            showToast('Please fill in all fields.');
+            return;
+        }  else if ( password != confirmPassword ) {
+            showToast('Passwords do not match.');
+            return;
+        }
+        const handle = email.split('@')[0];
+        const data = {
+            fullName: name,
+            handle: handle.toLowerCase(),
+            email: email,
+            mobile: mobile,
+            password: password,
+        };
+        console.log("Your data to be registered = ", data);
+        const response = await apiCall("/auth/register", "post", data);
+        if(response.success) {
+            showToast('Registered Successfully.');
+            const otpSent = await handleEmailOTPSend(email, false);
+            if(otpSent)
+                navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.Aadhaar});
+            else
+                showToast('Failed to send OTP. Try logging in later');
+        } else {
+            showToast(response.message);
+        }
+    };
 
     return (
         <KeyboardAvoidingView
@@ -41,9 +78,21 @@ const Register = () => {
 
                 {/* Email Input */}
                 <TextInput
+                    style={[styles.input, nameFocused && styles.inputFocused]}
+                    placeholder="Name"
+                    placeholderTextColor="#aaa"
+                    value={name}
+                    maxLength={100}
+                    onChangeText={setName}
+                    onFocus={() => setNameFocused(true)}
+                    onBlur={() => setNameFocused(false)}
+                />
+
+                <TextInput
                     style={[styles.input, emailFocused && styles.inputFocused]}
                     placeholder="Email"
                     placeholderTextColor="#aaa"
+                    maxLength={100}
                     value={email}
                     onChangeText={setEmail}
                     onFocus={() => setEmailFocused(true)}
@@ -57,6 +106,7 @@ const Register = () => {
                         placeholder="Password"
                         placeholderTextColor="#aaa"
                         secureTextEntry={!passwordVisible}
+                        maxLength={100}
                         value={password}
                         onChangeText={setPassword}
                         onFocus={() => setPasswordFocused(true)}
@@ -83,7 +133,10 @@ const Register = () => {
                     <TextInput
                         style={styles.passwordInput}
                         placeholder="Confirm Password"
+                        maxLength={100}
                         placeholderTextColor="#aaa"
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
                         secureTextEntry={!confirmPasswordVisible}
                         onFocus={() => setConfPasswordFocused(true)}
                         onBlur={() => setConfPasswordFocused(false)}
@@ -111,21 +164,27 @@ const Register = () => {
                     style={[styles.input, mobileFocused && styles.inputFocused]}
                     placeholder="Mobile Number"
                     placeholderTextColor="#aaa"
+                    maxLength={15} // keeping 15 to handle +91 prefix & international numbers too...
                     keyboardType="numeric"
+                    value={mobile}
+                    onChangeText={setMobile}
                     onFocus={() => setMobileFocused(true)}
                     onBlur={() => setMobileFocused(false)}
                 />
 
                 {/* Sign Up Button */}
-                <TouchableOpacity style={styles.signUpButton}>
+                <TouchableOpacity style={styles.signUpButton} onPress={handleRegister}>
                     <Text style={styles.signUpButtonText}>Sign Up</Text>
                 </TouchableOpacity>
 
                 {/* Login Link */}
                 <TouchableOpacity style={styles.loginButton}>
                     <Text style={styles.loginText}>
-                        Already have an account? <Text style={styles.loginHighlight}>Log in</Text>
+                        Already have an account? 
                     </Text>
+                    <Text 
+                        onPress={()=> navigation.goBack()}
+                        style={styles.loginHighlight}>Log in</Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>
@@ -206,6 +265,7 @@ const styles = StyleSheet.create({
     },
     loginButton: {
         marginTop: 20,
+        flexDirection: "row"
     },
     loginText: {
         fontSize: 14,
@@ -214,6 +274,7 @@ const styles = StyleSheet.create({
     loginHighlight: {
         color: '#d81b60',
         fontWeight: '600',
+        marginLeft: 10
     },
 });
 

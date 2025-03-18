@@ -7,6 +7,7 @@ import {
     StyleSheet,
     TouchableOpacity,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
 
@@ -16,13 +17,36 @@ const slides = [
     { id: '3', text: 'Start your journey with us today!' },
 ];
 
-const OnboardingCarousel = () => {
+const SplashNewUser = ({navigation}: any) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const flatListRef = useRef<FlatList>(null);
 
-    const handleNext = () => {
+    // useEffect(() => {
+    //     console.log("Navigation Object:", navigation);
+    // }, []);
+    
+    
+
+    const handleNext = async () => {
         if (currentIndex < slides.length - 1) {
             flatListRef.current?.scrollToIndex({ index: currentIndex + 1 });
+        } else {
+            // const token = await AsyncStorage.getItem('token');
+            // console.log("token", token);
+            
+            // if(!token) {
+            //     console.log('Not Authenticated! Token not found !');
+            //     console.log('Navigate to Login screen');
+            //     navigation.replace("Auth");
+                
+            // } else {
+            //     console.log('Authenticated! Token found in AsyncStorage = ', token);
+            //     console.log('Navigate to Home screen');
+            //     navigation.replace("Main");
+                
+            // }
+            
+            navigation.replace("Auth");
         }
     };
 
@@ -39,9 +63,9 @@ const OnboardingCarousel = () => {
     return (
         <View style={styles.container}>
             {/* Skip Button */}
-            <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
+            { currentIndex!=2 && <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
                 <Text style={styles.skipText}>Skip →</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>}
 
             <View style={styles.carousel}>
                 <FlatList
@@ -77,7 +101,7 @@ const OnboardingCarousel = () => {
             {/* Next Button */}
             <TouchableOpacity
                 style={styles.nextButton}
-                onPress={currentIndex === slides.length - 1 ? undefined : handleNext}
+                onPress={handleNext}
             >
                 <Text style={styles.nextText}>
                     {currentIndex === slides.length - 1 ? 'Get Started' : 'Next'}
@@ -96,7 +120,7 @@ const styles = StyleSheet.create({
     },
     skipButton: {
         position: 'absolute',
-        top: 50,
+        top: 20,
         right: 20,
     },
     skipText: {
@@ -181,4 +205,4 @@ const styles = StyleSheet.create({
     },
 });
 
-export default OnboardingCarousel;
+export default SplashNewUser

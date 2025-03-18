@@ -1,26 +1,54 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import Topbar from '../../components/ui/Topbar';
 import Navbar from '../../components/ui/Navbar';
-import HomePage from '../../components/HomePage';
+import NetworkPage from '../../components/screen_components/NetworkPage';
+import HomePage from '../../components/screen_components/HomePage';
+import { RootState } from '../../redux/store';
+import { useSelector } from 'react-redux';
+import ProfilePage from '../../components/screen_components/ProfilePage';
+import UpdateCurrentUserReduxData from '../../components/utils/UpdateCurrentUserReduxData';
+import ChatListPage from '../../components/screen_components/ChatListPage';
 
-const { width } = Dimensions.get('window');
-
-const AppLayout = () => {
-    const [curScreen, setCurScreen] = React.useState('home');
+const AppLayout = ({navigation}) => {
+    const token = useSelector((state: RootState) => state?.auth?.token);
+    const curUser = useSelector((state: RootState) => state?.auth?.user);
+    const [modalVisible, setModalVisible] = useState(false);    
+    // useEffect(() => {
+    //     if(!token) {
+    //         navigation.replace("Auth");
+    //     }
+    // })
+    
+    const [curScreen, setCurScreen] = React.useState("home");
     return (
         <View style={styles.container}>
             {/* top bar */}
-            <Topbar />
+            <Topbar 
+                navigation={navigation} 
+                currentScreen={curScreen} 
+                modalVisible={modalVisible}
+                setModalVisible={setModalVisible}
+            />
 
             {/* main content */}
             <View style={styles.content}>
                 { curScreen === 'home' && <HomePage />}
+                { curScreen === 'network' && <NetworkPage />}
+                { curScreen === 'profile' && <ProfilePage 
+                    userData={curUser}
+                    profileData={curUser?.profileID}
+                    navigation={navigation}
+                />}
+                { curScreen === 'chat' && <ChatListPage />}
             </View>
 
             {/* navbar */}
-            <Navbar currentScreen={curScreen} />
+            <Navbar currentScreen={curScreen} setCurScreen={setCurScreen} />
+
+            {/* This task must be done in splash screen when built one */}
+            {/* Load User Data if Not Present */}
+            { !curUser && <UpdateCurrentUserReduxData /> }
         </View>
     );
 };

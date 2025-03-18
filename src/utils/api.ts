@@ -1,52 +1,52 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
+import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { decrypt } from "./encryption.js";
+import { BACKEND_URL } from "@env";
 
 const apiClient = axios.create({
-    baseURL: "https://api.example.com",
+    baseURL: `${BACKEND_URL}/api`,
     timeout: 10000,
     headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
     },
 });
 
-// Request interceptor (e.g., add auth token)
+// Request Interceptor to add Authorization Token
 apiClient.interceptors.request.use(
-    async (config: AxiosRequestConfig) => {
-        console.log(`[API] Request to ${config.url}`, config);
-        const token = await AsyncStorage.getItem("authToken"); // Example token
-        if (token) config.headers.Authorization = `Bearer ${token}`;
+    async (config) => {
+        const token = await AsyncStorage.getItem("token") || "";
+        
+        if (token) {
+            config.headers['auth-token'] = token.slice(1, -1);
+        }
         return config;
     },
-    (error: any) => {
-        console.error("[API] Request error:", error);
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
-// Response interceptor (e.g., global error handling)
-apiClient.interceptors.response.use(
-    (response: AxiosResponse) => {
-        console.log(`[API] Response from ${response.config.url}`, response.data);
-        return response;
-    },
-    (error: any) => {
-        console.error("[API] Response error:", error.response?.data || error.message);
-        return Promise.reject(error);
-    }
-);
-
-export const apiCall = async (endpoint: string, method: "GET" | "POST" | "PUT" | "DELETE", data?: any) => {
+// Centralized API call function
+export const apiCall = async (endpoint, type = "post", body: any = null) => {
     try {
-        console.log(`[API] Calling ${endpoint} with method ${method} and data`, data);
-        const response = await apiClient({
-            url: endpoint,
-            method,
-            data,
-        });
-        console.log(`[API] Received response from ${endpoint}`, response.data);
-        return response.data;
+        
+        const config = { method: type, url: endpoint };
+        if (body) {
+            config.data = body;
+        }
+    
+        const response = await apiClient(config);
+        
+        
+        
+        
+        if (response?.data?.encrypted) {
+            const decryptedData = await decrypt(response?.data?.encrypted);
+            return JSON.parse(decryptedData);
+        }
+        return response?.data;
     } catch (error) {
-        console.error(`[API] Error calling ${endpoint}`, error);
-        throw error;
+        console.error("[API ERROR]", error);
+        // console.error("[API ERROR]", error?.response?.data || error?.message);
+        // return error?.response?.data || error?.message;
+        // throw error;
     }
 };
-

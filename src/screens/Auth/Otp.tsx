@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
     View,
     Text,
@@ -11,13 +11,44 @@ import {
     Platform,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useRoute } from '@react-navigation/native';
+import { handleEmailOTPSend, handleEmailOTPVerification } from '../../utils/functions';
+import { showToast } from '../../utils/error';
 
 const { width, height } = Dimensions.get('window');
 
-const OtpVerification = () => {
-    const [otp, setOtp] = useState(['', '', '', '', '']);
+const OtpVerification = ({ navigation }) => {
+    const route = useRoute();
+    const email = route?.params?.email || null; // Compulsory
+    const nextPath = route?.params?.nextPath || null; // Compulsory
+    const isforgotmail = route?.params?.isforgotmail || false;
+    const [otp, setOtp] = useState(['', '', '', '']);
     const [focusedIndex, setFocusedIndex] = useState(null);
     const otpInputs = useRef([]);
+    const [lastOTPSentTime, setLastOTPSentTime] = useState<any>(null);
+    const [timeLeft, setTimeLeft] = useState<any>(60);
+
+    useEffect(() => {
+        if (lastOTPSentTime) {
+            const interval = setInterval(() => {
+                const timeLeft = Math.ceil((60000 - (Date.now() - lastOTPSentTime)) / 1000);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    setTimeLeft(0);
+                } else {
+                    setTimeLeft(timeLeft);
+                }
+            }, 1000);
+            return () => clearInterval(interval);
+        }
+    }, [lastOTPSentTime]);
+    
+
+    useEffect(()=>{
+        if(lastOTPSentTime==null)
+        setLastOTPSentTime(new Date());
+    },[]);
 
     const handleOtpChange = (text, index) => {
         const newOtp = [...otp];
@@ -36,13 +67,23 @@ const OtpVerification = () => {
         }
     };
 
-    const handleResend = () => {
-        console.log('Resend OTP');
+    const handleResend = async () => {
+        if ( timeLeft === 0 ) {
+            const otpSent =  await handleEmailOTPSend(email, isforgotmail);
+            if(!otpSent) return;
+            setLastOTPSentTime(Date.now());
+            setTimeLeft(60);
+        } else {
+            showToast(`You can resend after ${timeLeft} seconds`);
+        }
     };
-
-    const handleVerify = () => {
+    
+    const handleVerify = async () => {
         const otpCode = otp.join('');
-        console.log('OTP entered:', otpCode);
+        const otpVerified = await handleEmailOTPVerification(email, otpCode);
+        if(otpVerified) {
+            navigation.navigate(nextPath, {email});
+        }
     };
 
     return (
@@ -55,15 +96,15 @@ const OtpVerification = () => {
                 keyboardShouldPersistTaps="handled"
             >
                 {/* Back Icon */}
-                <TouchableOpacity style={styles.backButton}>
+                <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}> 
                     <MaterialCommunityIcons name="arrow-left" size={24} color="#000" />
                 </TouchableOpacity>
 
                 {/* Title and Subtitle */}
-                <Text style={styles.title}>Verify your phone number</Text>
-                <Text style={styles.subtitle}>
-                    We’ve sent an SMS with an activation code to your phone +91 0000000000
-                </Text>
+                <Text style={styles.title}>Verify your Email</Text>
+                { email && <Text style={styles.subtitle}>
+                    We’ve sent an activation code to your email {email.slice(0, 3) + '...' + email.slice(-10)}
+                </Text>}
 
                 {/* OTP Input */}
                 <View style={styles.otpContainer}>
@@ -89,12 +130,17 @@ const OtpVerification = () => {
 
                 {/* Edit and Resend */}
                 <View style={styles.resendContainer}>
-                    <TouchableOpacity>
+                    {/* <TouchableOpacity>
                         <Text style={styles.editText}>Edit Number</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.resendText}>I didn’t receive a code </Text>
+                    </TouchableOpacity> */}
+                    <Text style={styles.resendText}>I didn’t receive a code ? </Text>
                     <TouchableOpacity onPress={handleResend}>
-                        <Text style={styles.resendHighlight}>Resend</Text>
+                        <Text 
+                            style={ 
+                                ( timeLeft == 0 ) 
+                                    ? styles.resendHighlight
+                                    : styles.editText
+                        }>{ timeLeft==0 ? "Resend" : `Resend in ${timeLeft} seconds`}</Text>
                     </TouchableOpacity>
                 </View>
 
