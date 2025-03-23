@@ -24,5 +24,7 @@ export const Routes = {
         AddPost: "AddPost",
         Chat: "Chat",
         Settings: "Settings",
+        EditPost: "EditPost",
+        ProfileFFCDetails: "ProfileFFCDetails",
     },
 };

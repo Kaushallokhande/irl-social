@@ -49,10 +49,11 @@ const FiltersModal = ({ modalVisible, setModalVisible }) => {
   return (
     
     <Modal
-        animationType="slide"  
+        animationType="fade"  
         transparent={true}     
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}  
+        style={styles.modal}
     >
         <View style={styles.container}>
           <View style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
@@ -164,6 +165,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
     position: "absolute",
     top: 42,
+  },
+  modal: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)"
   },
   header: {
     fontSize: 18,

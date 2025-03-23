@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, TextInput, Modal } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { useRoute } from '@react-navigation/native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, TextInput, Modal, RefreshControl  } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import RenderHTML from 'react-native-render-html';
 import { apiCall } from '../../utils/api';
@@ -14,6 +14,7 @@ import Share from "react-native-share";
 import defaultUserImage from "../../assets/default_user.png";
 import PostCarousel from '../../components/ui/PostCarousel';
 import SpinningLoader from '../../components/ui/SpinningLoader';
+import LinearGradient from 'react-native-linear-gradient';
 
 export default function PostPage({navigation}) {
     const dispatch = useDispatch();
@@ -23,15 +24,32 @@ export default function PostPage({navigation}) {
     const posts = useSelector((state: RootState) => state?.content?.posts);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const [comment, setComment] = useState('');
+    const [numOfLikes, setNumOfLikes] = useState(0);
+    const [numOfComments, setNumOfComments] = useState(0);
     const [isMyPost, setIsMyPost] = useState(false);
     const [loading, setLoading] = useState(false);
     const [reportText, setReportText] = useState('');
     const [isReportModalVisible, setisReportModalVisible] = useState(false);
+    const scrollViewRef = useRef(null);
+    const [refreshing, setRefreshing] = useState(false);
     
     useEffect(() => {
+      if (scrollViewRef.current) {
+          scrollViewRef.current.scrollToEnd({ animated: true });
+      }
+    }, [currPost?.comments]);
+    useFocusEffect(
+      useCallback(() => {
+        handleFetchPost();
+      },[]),
+    );
+    useEffect(() => {
         if (post) {
-            setCurrPost(post);
+            // setCurrPost(post);
             setIsMyPost(post?.userID?._id?.toString() === curUser?._id?.toString());
+            setNumOfLikes(post?.likes?.length || 0);
+            setNumOfComments(post?.comments?.length || 0);
+            fetchIsLiked();
         }
     }, [post]);
     const handleDislikePost = async (userID: any, postID: any) => {
@@ -40,9 +58,11 @@ export default function PostPage({navigation}) {
         liked: false 
       }));
       const updatedPosts = posts.map((post: { _id: any; }) =>
-          post._id === postID ? { ...post, liked: false } : post
+        currPost._id === postID ? { ...post, liked: false } : post
       );
       dispatch(setPosts({ posts: updatedPosts }));
+      const tempLikes = numOfLikes;
+      setNumOfLikes(tempLikes - 1);
 
       try {
         const response = await apiCall('/posts/dislike', "post", { userID, postID });
@@ -56,6 +76,8 @@ export default function PostPage({navigation}) {
                 post._id === postID ? { ...post, liked: true } : post
             );
             dispatch(setPosts({ posts: updatedPosts }));
+            setNumOfLikes(tempLikes);
+            showToast("Cannot dislike the post");
         }
       } catch (error) {
         setCurrPost(prevPost => ({
@@ -66,7 +88,9 @@ export default function PostPage({navigation}) {
             post._id === postID ? { ...post, liked: true } : post
         );
         dispatch(setPosts({ posts: updatedPosts }));
+        setNumOfLikes(tempLikes);
         console.error("Dislike Post Error:", error);
+        showToast("Error while disliking post");
       }
     };
     const handleLikePost = async (userID: any, postID: any) => {
@@ -78,6 +102,8 @@ export default function PostPage({navigation}) {
           post._id === postID ? { ...post, liked: true } : post
       );
       dispatch(setPosts({ posts: updatedPosts }));
+      const tempLikes = numOfLikes;
+      setNumOfLikes(tempLikes + 1);
       try {
           const response = await apiCall('/posts/like', "post", { userID, postID });
           
@@ -90,6 +116,8 @@ export default function PostPage({navigation}) {
                 post._id === postID ? { ...post, liked: false } : post
             );
             dispatch(setPosts({ posts: updatedPosts }));
+            setNumOfLikes(tempLikes);
+            showToast("Cannot like the post");
           }
       } catch (error) {
         setCurrPost(prevPost => ({
@@ -100,7 +128,9 @@ export default function PostPage({navigation}) {
             post._id === postID ? { ...post, liked: false } : post
         );
         dispatch(setPosts({ posts: updatedPosts }));
+        setNumOfLikes(tempLikes);
         console.error("Like Post Error:", error);
+        showToast("Error while liking post");
       }
     };
     const handleComment = async () => {
@@ -165,7 +195,6 @@ export default function PostPage({navigation}) {
         console.error("Error deleting post:", error);
       }
     }
-
     const handleReportPost = async () => {
       if(loading) return;
       if(!reportText || reportText=="") return showToast("Please enter your issue !");
@@ -192,6 +221,30 @@ export default function PostPage({navigation}) {
       }
       setLoading(false);
     };
+    const fetchIsLiked = () => {
+      const liked = post?.likes?.some(like => like?.userID === curUser?._id);
+      const tempPost = { ...post };
+      tempPost.liked = liked;
+      setCurrPost(tempPost);
+    };
+    const handleFetchPost = async () => {
+      try {
+        const response = await apiCall(`/posts/${post?._id}`, "get");
+        if (response.statusCode === 200) {
+          setCurrPost(response.data);
+        } else {
+          showToast("Something went wrong");
+        }
+      } catch (error) {
+        console.error("Error fetching post:", error);
+      }
+    }
+    const onRefresh = useCallback(async () => {
+      setRefreshing(true);
+      await handleFetchPost();
+      fetchIsLiked();
+      setRefreshing(false);
+  }, []);
 
     if(currPost==null)
       return <View><Text>Loading...</Text></View>
@@ -202,22 +255,34 @@ export default function PostPage({navigation}) {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <MaterialCommunityIcons name="arrow-left" size={30} color="#333" />
             </TouchableOpacity>
-            { isMyPost && <TouchableOpacity 
-              style={{backgroundColor: "red", gap: 10,  padding: 8, borderRadius: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15}}
-              onPress={handleDeletePost}>
-              <MaterialCommunityIcons name="trash-can" size={20} color="#FFF" />
-              <Text style={styles?.deleteButtonText}>Delete Post</Text>
-            </TouchableOpacity>}
+            <View style={{flexDirection: "row", gap: 14}}>
+              { isMyPost && <TouchableOpacity 
+                style={{backgroundColor: "#fff", borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
+                onPress={()=>navigation.navigate(Routes.main.EditPost, {postData: currPost})}>
+                <MaterialCommunityIcons name="pencil" size={22} color="#D81B60" />
+              </TouchableOpacity>}
+              { isMyPost && <TouchableOpacity 
+                style={{backgroundColor: "#D81B60", borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
+                onPress={handleDeletePost}>
+                <MaterialCommunityIcons name="trash-can" size={22} color="#FFF" />
+              </TouchableOpacity>}
+            </View>
+            
             { isMyPost==false && <TouchableOpacity 
-              style={{backgroundColor: "red", gap: 10,  padding: 8, borderRadius: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15}}
+              style={{backgroundColor: "#D81B60", gap: 10,  borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
               onPress={()=>{
                 if(!loading)
                   setisReportModalVisible(true);
               }}>
-              { loading ? <SpinningLoader /> : <Text style={styles?.deleteButtonText}>Report Post</Text>}
+              { loading 
+                ? <SpinningLoader /> 
+                : <MaterialCommunityIcons name="alert" size={20} color="#FFF" />
+              }
             </TouchableOpacity>}
           </View>
-          <ScrollView nestedScrollEnabled={true}>
+          <ScrollView 
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            nestedScrollEnabled={true}>
             <View style={styles?.card}>
               {/* Profile Information */}
               <TouchableOpacity 
@@ -242,6 +307,14 @@ export default function PostPage({navigation}) {
                   fontSize: 13,
                   marginBottom: 10,
                 }} 
+                tagsStyles={{
+                  p: {
+                      marginBottom: 0,
+                      marginTop: 0,
+                      padding: 0,
+                      lineHeight: 20,
+                  }
+              }}
                 contentWidth={width} 
                 source={{ html: currPost?.description }} 
               />
@@ -252,21 +325,33 @@ export default function PostPage({navigation}) {
               
               { currPost?.comments?.length > 0 && 
                 <View style={styles?.commentOuterContainer}>
-                  <Text style={styles?.commentsTitle}>Comments</Text>
-                  <ScrollView style={styles?.commentContainer} nestedScrollEnabled={true}>
-                    { currPost?.comments?.map((comment: any, index: number) => (
-                      <View key={index} style={styles?.commentInnerContainer}>
-                        <View style={styles?.commenterDetails}>
-                          { comment?.userID?.profileID?.profilePic
-                            ? <Image source={{ uri: comment?.userID?.profileID?.profilePic }} style={styles?.commentProfilePic} />
-                            : <Image source={defaultUserImage} style={styles?.commentProfilePic} />
-                          }
-                          <Text style={styles?.commentName}>{comment?.userID?.username}</Text>
+                  <Text style={styles?.commentsTitle}>Comments ({numOfComments})</Text>
+                  <View>
+                    <LinearGradient
+                      colors={["transparent", "#f1f1f1"]} // Black to Transparent
+                      start={{ x: 0.5, y: 1 }}
+                      end={{ x: 0.5, y: 0 }}
+                      style={{ height: 20, width: "100%", position: "absolute",
+                        top: 0, left: 0, right: 0, zIndex: 1,
+                      }}
+                    />
+                    <ScrollView ref={scrollViewRef} style={styles?.commentContainer} nestedScrollEnabled={true}>
+                      { currPost?.comments?.map((comment: any, index: number) => (
+                        <View key={index} style={styles?.commentInnerContainer}>
+                          <TouchableOpacity 
+                            onPress={()=>navigation.navigate(Routes.main.Profile, {userID: comment?.userID?._id})}
+                            style={styles?.commenterDetails}>
+                            { comment?.userID?.profileID?.profilePic
+                              ? <Image source={{ uri: comment?.userID?.profileID?.profilePic }} style={styles?.commentProfilePic} />
+                              : <Image source={defaultUserImage} style={styles?.commentProfilePic} />
+                            }
+                            <Text style={styles?.commentName}>{comment?.userID?.username}</Text>
+                          </TouchableOpacity>
+                          <Text style={styles?.commentText}>{comment?.text}</Text>
                         </View>
-                        <Text style={styles?.commentText}>{comment?.text}</Text>
-                      </View>
-                    ))}
-                  </ScrollView>
+                      ))}
+                    </ScrollView>
+                  </View>
                 </View>
               }
               {/* Bottom Button */}
@@ -275,12 +360,14 @@ export default function PostPage({navigation}) {
                       ? <TouchableOpacity 
                           onPress={()=>handleDislikePost(curUser?._id, currPost?._id)}
                           style={styles?.focusedBottomButtons}>
-                          <Text style={styles?.focusedButtonText}>Like</Text>
+                          <MaterialCommunityIcons name="heart" size={22} color="#FFF" />
+                          <Text style={styles?.focusedButtonText}>{numOfLikes}</Text>
                       </TouchableOpacity>
                       : <TouchableOpacity 
                           onPress={()=>handleLikePost(curUser?._id, currPost?._id)}
                           style={styles?.bottomButtons}>
-                          <Text style={styles?.buttonText}>Like</Text>
+                          <MaterialCommunityIcons name="heart-outline" size={22} color="#D81B60" />
+                          <Text style={styles?.buttonText}>{numOfLikes}</Text>
                       </TouchableOpacity>
                   }
                   <TouchableOpacity 
@@ -477,6 +564,8 @@ const styles = StyleSheet.create({
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: '#D81B60',
+      flexDirection: "row",
+      gap: 10,
   },
   focusedBottomButtons: {
       width: width * 0.40,
@@ -485,14 +574,16 @@ const styles = StyleSheet.create({
       backgroundColor: '#D81B60',
       alignItems: 'center',
       justifyContent: 'center',
+      flexDirection: "row",
+      gap: 10,
   },
   focusedButtonText: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: 'bold',
       color: "#FFFFFF"
   },
   buttonText: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: 'medium',
       color: "#D81B60"
   },
@@ -571,27 +662,22 @@ const styles = StyleSheet.create({
     color: '#000',
     textAlignVertical: 'top'
   },
-
-  // ////////////////////////////////////////
-  // ////////////////////////////////////////
-  // ////////////////////////////////////////
-  // ////////////////////////////////////////
-  // ////////////////////////////////////////
-
   commentOuterContainer: {
     display: "flex",
     flexDirection: "column",
-    padding: 10,
+    padding: 15,
+    backgroundColor: "#f1f1f1",
+    borderRadius: 15,
   },
   commentContainer: {
-    maxHeight: 200,
+    maxHeight: 250,
     overflow: "scroll",
   },
   commentInnerContainer: {
     padding :10,
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "#fff",
     marginBottom: 5,
-    borderRadius: 8,
+    borderRadius: 8
   },
   commentsTitle: {
     fontSize: 16,

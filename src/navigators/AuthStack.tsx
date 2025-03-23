@@ -1,6 +1,5 @@
 // stacks/AuthStack.tsx
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {createStackNavigator} from '@react-navigation/stack';
 import Register from '../screens/Auth/Register';
 import { Routes } from './RouteNames';

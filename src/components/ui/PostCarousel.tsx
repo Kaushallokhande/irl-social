@@ -1,33 +1,44 @@
-import React from "react";
+import React, { useState } from "react";
 import { Text } from "react-native";
 import { View, Dimensions, Image, StyleSheet } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const { width } = Dimensions.get("window");
 
 const PostCarousel = ({ images }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
   if (!images || !Array.isArray(images) || images.length === 0) {
     return null;
   }
 
   return (
-    <Carousel
-      loop={false}
-      width={width}
-      height={width}
-      autoPlay
-      autoPlayInterval={4000}
-      data={images}
-      scrollAnimationDuration={1000}
-      renderItem={({ item, index }) => (
-        <View style={styles.carouselItem}>
-          <Image source={{ uri: item }} style={styles.image} />
-          { images.length > 1 && <View style={styles.photoNumberContainer}>
-            <Text style={styles.photoNumberText}>{index} / {images.length}</Text>
-          </View>}
-        </View>
-      )}
-    />
+    <View style={{height: width * 0.92}}>
+      <Carousel
+        loop={false}
+        width={width}
+        height={width}
+        autoPlay
+        autoPlayInterval={4000}
+        data={images}
+        onSnapToItem={setActiveIndex}
+        scrollAnimationDuration={1000}
+        renderItem={({ item, index }) => (
+          <View style={styles.carouselItem}>
+            <Image source={{ uri: item }} style={styles.image} />
+          </View>
+        )}
+      />
+      <View style={styles.photoNumberContainer}>
+        { images.map((item, index) => 
+          index === activeIndex
+            ? <MaterialCommunityIcons key={index} name="circle" size={10} color="#d81b60" /> 
+            : <MaterialCommunityIcons name="circle" size={10} color="#ccc" />
+        )}
+      </View>
+      
+    </View>
+    
   );
 };
 
@@ -47,10 +58,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   photoNumberContainer: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 5,
     position: "absolute",
     bottom: 10,
     left: 10,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    right: 10,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 20,

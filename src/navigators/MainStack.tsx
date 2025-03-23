@@ -1,12 +1,10 @@
 // stacks/MainStack.tsx
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {createStackNavigator} from '@react-navigation/stack';
 import AppLayout from '../screens/Main/AppLayout';
 import ProfileScreen from '../screens/Main/Profile';
 import { Routes } from './RouteNames';
 import ChatPage from '../screens/Main/ChatPage';
-import ChatListPage from '../screens/Main/ChatListPage';
 import PostPage from '../screens/Main/PostPage';
 import EditProfile from '../screens/Main/EditProfile';
 import PlansPage from '../screens/Main/PlansPage';
@@ -19,6 +17,8 @@ import BookingRequestPage from '../screens/Main/BookingRequestPage';
 import ConnectionRequestPage from '../screens/Main/ConnectionRequestPage';
 import AddPost from '../screens/Main/AddPost';
 import Settings from '../screens/Main/Settings';
+import EditPost from '../screens/Main/EditPost';
+import ProfileFFCDetails from '../screens/Main/ProfileFFCDetails';
 
 const MainStackNavigator = createStackNavigator();
 
@@ -40,6 +40,8 @@ const MainStack = () => {
             <MainStackNavigator.Screen name={Routes.main.AddPost} component={AddPost} />
             <MainStackNavigator.Screen name={Routes.main.Chat} component={ChatPage} />
             <MainStackNavigator.Screen name={Routes.main.Settings} component={Settings} />
+            <MainStackNavigator.Screen name={Routes.main.EditPost} component={EditPost} />
+            <MainStackNavigator.Screen name={Routes.main.ProfileFFCDetails} component={ProfileFFCDetails} />
         </MainStackNavigator.Navigator>
     );
 };

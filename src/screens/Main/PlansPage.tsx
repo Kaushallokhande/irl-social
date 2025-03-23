@@ -93,16 +93,16 @@ export default function PlansPage({navigation}) {
     }
 
     if(plans==null)
-        return <View><Text style={styles.ErrorText}>Loading...</Text></View>
+        return <View style={styles.errorContainer}><Text style={styles.ErrorText}>Loading...</Text></View>
     else if(plans?.length===0)
-        return <View><Text style={styles.ErrorText}>No Plans</Text></View>
+        return <View style={styles.errorContainer}><Text style={styles.ErrorText}>No Plans</Text></View>
     else
         return (
             <ScrollView style={{backgroundColor: "#fff", flex: 1}}>
                 {/* HEADER */}
                 <View style={styles.header}>
                     <Text style={styles.headerText}>{isSelfPlans ? "My" : `${plans[0]?.userID?.fullName}'s`} Plans</Text>
-                    <TouchableOpacity 
+                    { isSelfPlans && <TouchableOpacity 
                         onPress={()=>navigation.navigate(Routes.main.EditPlan, {task: "create"})}
                         style={styles.addPlanButton}>
                         <MaterialCommunityIcons 
@@ -110,7 +110,7 @@ export default function PlansPage({navigation}) {
                             size={25} color="#FFFFFF" 
                         />
                         <Text style={styles.addPlanButtonText}>Add Plan</Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity>}
                 </View>
 
                 {/* PLANS SECTION */}
@@ -134,6 +134,12 @@ const styles= StyleSheet.create({
         color: '#000',
         fontSize: 18,
         fontWeight: '600',
+    },
+    errorContainer: {
+        display: "flex",
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center"
     },
     ErrorText: {
         color: '#888',

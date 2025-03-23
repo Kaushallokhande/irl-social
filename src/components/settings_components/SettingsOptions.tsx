@@ -11,7 +11,7 @@ export default function SettingsOptions({currentPage, setCurrentPage}: any) {
             <TouchableOpacity 
                 onPress={()=>setCurrentPage(1)}
                 style={styles.card}>
-                <MaterialCommunityIcons name="message" size={25} color="#d81b60" />
+                <MaterialCommunityIcons name="message" size={23} color="#d81b60" />
                 <Text style={styles.cardText}>Feedback</Text>
             </TouchableOpacity>
 
@@ -19,7 +19,7 @@ export default function SettingsOptions({currentPage, setCurrentPage}: any) {
             <TouchableOpacity 
                 onPress={()=>setCurrentPage(2)}
                 style={styles.card}>
-                <MaterialCommunityIcons name="file-document" size={25} color="#d81b60" />
+                <MaterialCommunityIcons name="file-document" size={23} color="#d81b60" />
                 <Text style={styles.cardText}>Report</Text>
             </TouchableOpacity>
 
@@ -27,7 +27,7 @@ export default function SettingsOptions({currentPage, setCurrentPage}: any) {
             <TouchableOpacity 
                 onPress={()=>setCurrentPage(3)}
                 style={styles.card}>
-                <MaterialCommunityIcons name="help-circle" size={25} color="#d81b60" />
+                <MaterialCommunityIcons name="help-circle" size={23} color="#d81b60" />
                 <Text style={styles.cardText}>Help Center</Text>
             </TouchableOpacity>
 
@@ -35,7 +35,7 @@ export default function SettingsOptions({currentPage, setCurrentPage}: any) {
             <TouchableOpacity 
                 onPress={()=>setCurrentPage(4)}
                 style={styles.card}>
-                <MaterialCommunityIcons name="file-document-multiple" size={25} color="#d81b60" />
+                <MaterialCommunityIcons name="file-document-multiple" size={23} color="#d81b60" />
                 <Text style={styles.cardText}>Terms & Conditions</Text>
             </TouchableOpacity>
 
@@ -43,7 +43,7 @@ export default function SettingsOptions({currentPage, setCurrentPage}: any) {
             <TouchableOpacity 
                 onPress={()=>setCurrentPage(5)}
                 style={styles.card}>
-                <MaterialCommunityIcons name="credit-card" size={25} color="#d81b60" />
+                <MaterialCommunityIcons name="credit-card" size={23} color="#d81b60" />
                 <Text style={styles.cardText}>Payment Policy</Text>
             </TouchableOpacity>
         </View>
@@ -62,13 +62,13 @@ const styles= StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-start',
-        gap: 15,
+        gap: 20,
         padding: 15,
         marginLeft: 20,
-        marginBottom: 5,
+        marginBottom: 7,
     },
     cardText: {
-        fontSize: 18,
+        fontSize: 17,
         fontWeight: "600",
         color: "#000"
     }, 

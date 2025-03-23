@@ -13,8 +13,12 @@ const ProfileScreen = ({navigation}) => {
     const userID = route?.params?.userID || curUser?._id;
     const [profileData, setProfileData] = useState(null);
     const [userData, setUserData] = useState(null);
+    console.log(userData);
+    
 
     useEffect(() => {    
+        console.log("here", userID);
+        
         if(!userID || !curUser) 
             return;
         if(userID == curUser._id) {
@@ -29,7 +33,9 @@ const ProfileScreen = ({navigation}) => {
     const fetchUserAndProfileData = async () => {
         try {
             const response = await apiCall("/auth/get_user", "post", { userId: userID });
-            const data = await response.data;
+            const data = await response?.data;
+            console.log("response", response);
+            
             setUserData(data);
             setProfileData(data?.profileID);
         } catch (error) {

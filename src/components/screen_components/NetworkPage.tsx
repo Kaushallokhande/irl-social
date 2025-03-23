@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -7,6 +7,7 @@ import {
     StyleSheet,
     FlatList,
     Dimensions,
+    RefreshControl 
 } from 'react-native';
 import { apiCall } from '../../utils/api';
 const { width } = Dimensions.get('window');
@@ -16,18 +17,19 @@ import { RootState } from '../../redux/store';
 import { Routes } from '../../navigators/RouteNames';
 import { useNavigation } from '@react-navigation/native';
 import defaultUserImage from "../../assets/default_user.png";
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const NetworkPage = () => {
     const dispatch = useDispatch();
     const navigation = useNavigation();
     const profiles = useSelector((state: RootState) => state?.content?.profiles);
     const profilesFilter = useSelector((state: RootState) => state?.filter?.profilesFilter);
+    const [refreshing, setRefreshing] = useState(false);
     
     useEffect(() => {
         fetchFilteredProfiles();
     }, []);
     
-  
     const fetchFilteredProfiles = async () => {
         try {
             const response = await apiCall("/profile/filter", "post", profilesFilter);
@@ -36,6 +38,11 @@ const NetworkPage = () => {
           console.error("No profiles found");
         }
     };
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await fetchFilteredProfiles();
+        setRefreshing(false);
+    }, []);
 
     const renderProfile = ({ item }) => (
         <View style={styles?.card}>
@@ -79,7 +86,8 @@ const NetworkPage = () => {
                     navigation.navigate(Routes.main.Profile, {userID: item?.userID});
                 }}
                 style={styles?.knowMoreButton}>
-                <Text style={styles?.knowMoreText}>Know More →</Text>
+                <Text style={styles?.knowMoreText}>Know More</Text>
+                <MaterialCommunityIcons name="menu-right" size={28} color="#D81B60" />
             </TouchableOpacity>
         </View>
     );
@@ -92,6 +100,9 @@ const NetworkPage = () => {
             keyExtractor={(item) => item?._id}
             renderItem={renderProfile}
             contentContainerStyle={styles?.listContainer}
+            refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
         />
     );
 };
@@ -199,20 +210,21 @@ const styles = StyleSheet.create({
         color: '#555',
     },
     knowMoreButton: {
-        paddingBottom: 3,
+        paddingVertical: 5,
         borderRadius: 8,
-        // borderWidth: 1,
-        // borderColor: '#ccc',
-        width: width * 0.3,
+        borderWidth: 1,
+        borderColor: '#D81B60',
+        width: "100%",
         paddingLeft: 12,
         alignSelf: 'flex-end',
+        flexDirection: "row",
         alignItems: 'center',
         justifyContent: 'center',
+        gap: 10
     },
     knowMoreText: {
-        color: '#27262B',
+        color: '#D81B60',
         fontSize: 14,
-        fontWeight: 'bold',
     },
     ErrorText: {
         color: '#888',

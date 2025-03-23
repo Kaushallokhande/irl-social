@@ -87,10 +87,18 @@ export default function PlansByMe() {
     useEffect(()=>{
         if(!bookings) return;
         const countUpcomingBookings = (bookings) => {
-            return bookings.filter((booking) => new Date(booking.booking_slot_date) >= new Date()).length;
+            return bookings.filter((booking) => {
+                const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                const todayDate = new Date().toISOString().split("T")[0];
+                return bookingDate >= todayDate;
+            }).length;
         };
         const countPastBookings = (bookings) => {
-            return bookings.filter((booking) => new Date(booking.booking_slot_date) < new Date()).length;
+            return bookings.filter((booking) => {
+                const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                const todayDate = new Date().toISOString().split("T")[0];
+                return bookingDate < todayDate;
+            }).length;
         };
         setUpcomingBookings(countUpcomingBookings(bookings));
         setPastBookings(countPastBookings(bookings));
@@ -98,34 +106,10 @@ export default function PlansByMe() {
 
     if(bookings==null)
     return (
-        <View >
-            <View >
-                <Text style={styles.mediumText}>Loading</Text>
-            </View>
-        </View>  
+        <View style={styles.errorContainer}><Text style={styles.ErrorText}>Loading...</Text></View>
     );
-    else
     return (
       <ScrollView style={styles.container}>
-        {/* <View >
-            <Text style={styles.bigText}>Bookings By Me</Text>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" >
-                        <FilterIcon  />
-                        <Text style={styles.simpleText}>{filterMode}</Text>
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => setFilterMode("All")}
-                    >All</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setFilterMode("Upcoming")}
-                    >Upcoming</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setFilterMode("Past")}
-                    >Past</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </View> */}
 
         {(filterMode=="All" || filterMode=="Upcoming") && 
         <View style={styles.spacingBlock}>
@@ -134,7 +118,11 @@ export default function PlansByMe() {
         }
         <View >
             { (filterMode=="All" || filterMode=="Upcoming") && bookings
-                .filter((booking) => new Date(booking.booking_slot_date) >= new Date())
+                .filter((booking) => {
+                    const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                    const todayDate = new Date().toISOString().split("T")[0];
+                    return bookingDate >= todayDate;
+                })
                 .map((booking, id) => (
                 <View style={styles.blockContainer}>
                     <View >
@@ -226,7 +214,11 @@ export default function PlansByMe() {
         }
         <View >
             { (filterMode=="All" || filterMode=="Past") && bookings
-                .filter((booking) => new Date(booking.booking_slot_date) < new Date())
+                .filter((booking) => {
+                    const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                    const todayDate = new Date().toISOString().split("T")[0];
+                    return bookingDate < todayDate;
+                })
                 .map((booking) => (
                 <View  style={styles.blockContainer}>
                     <View >
@@ -386,5 +378,16 @@ const styles= StyleSheet.create({
     spacingBlock: {
         marginTop: 20,
         marginBottom: 10
-    }
+    },
+    errorContainer: {
+        display: "flex",
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    ErrorText: {
+        color: '#888',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
 });

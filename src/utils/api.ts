@@ -37,7 +37,6 @@ export const apiCall = async (endpoint, type = "post", body: any = null) => {
         
         
         
-        
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
             return JSON.parse(decryptedData);
@@ -46,7 +45,7 @@ export const apiCall = async (endpoint, type = "post", body: any = null) => {
     } catch (error) {
         console.error("[API ERROR]", error);
         // console.error("[API ERROR]", error?.response?.data || error?.message);
-        // return error?.response?.data || error?.message;
+        return error?.response?.data || error?.message;
         // throw error;
     }
 };

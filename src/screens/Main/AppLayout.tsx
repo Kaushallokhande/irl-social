@@ -9,18 +9,25 @@ import { useSelector } from 'react-redux';
 import ProfilePage from '../../components/screen_components/ProfilePage';
 import UpdateCurrentUserReduxData from '../../components/utils/UpdateCurrentUserReduxData';
 import ChatListPage from '../../components/screen_components/ChatListPage';
+import WalletPage from '../../components/screen_components/WalletPage';
+import SearchPage from '../../components/screen_components/SearchPage';
+
 
 const AppLayout = ({navigation}) => {
     const token = useSelector((state: RootState) => state?.auth?.token);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
-    const [modalVisible, setModalVisible] = useState(false);    
-    // useEffect(() => {
-    //     if(!token) {
-    //         navigation.replace("Auth");
-    //     }
-    // })
-    
+    const [modalVisible, setModalVisible] = useState(false);
+    const [inputSearch, setInputSearch] = useState("");
     const [curScreen, setCurScreen] = React.useState("home");
+    console.log("curScreen", curScreen);
+
+    useEffect(() => {
+        if(inputSearch === "") 
+            setCurScreen("home");
+        else 
+            setCurScreen("search");
+    }, [inputSearch]);
+    
     return (
         <View style={styles.container}>
             {/* top bar */}
@@ -28,7 +35,9 @@ const AppLayout = ({navigation}) => {
                 navigation={navigation} 
                 currentScreen={curScreen} 
                 modalVisible={modalVisible}
+                inputSearch={inputSearch}
                 setModalVisible={setModalVisible}
+                setInputSearch={setInputSearch}
             />
 
             {/* main content */}
@@ -41,12 +50,17 @@ const AppLayout = ({navigation}) => {
                     navigation={navigation}
                 />}
                 { curScreen === 'chat' && <ChatListPage />}
+                { curScreen === 'wallet' && <WalletPage />}
+                { curScreen === 'search' && 
+                    <SearchPage 
+                        inputSearch={inputSearch}
+                    />
+                }
             </View>
 
             {/* navbar */}
             <Navbar currentScreen={curScreen} setCurScreen={setCurScreen} />
 
-            {/* This task must be done in splash screen when built one */}
             {/* Load User Data if Not Present */}
             { !curUser && <UpdateCurrentUserReduxData /> }
         </View>

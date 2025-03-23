@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, TextInput, RefreshControl  } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +17,7 @@ export default function ChatListPage() {
   const dispatch = useDispatch();
   const [chats, setChats] = useState([]);
   const [searchText, setSearchText] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,8 +58,16 @@ export default function ChatListPage() {
     }
   };
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchChats(); // Re-fetch search results
+    setRefreshing(false);
+  }, []); 
+
     return (
-      <ScrollView style={styles.container}>
+      <ScrollView 
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        style={styles.container}>
 
         {/* Header */}
         <View style={styles.header}>

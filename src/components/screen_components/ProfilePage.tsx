@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, Modal, TextInput } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux';
+import { Linking, View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, Modal, TextInput, RefreshControl  } from 'react-native'
+import React, { useCallback, useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { showToast } from '../../utils/error';
@@ -11,27 +11,33 @@ import Share from "react-native-share";
 import UpdateCurrentUserReduxData from '../utils/UpdateCurrentUserReduxData';
 import defaultUserImage from "../../assets/default_user.png";
 import LinearGradient from "react-native-linear-gradient";
+import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setUser } from '../../redux/slices/authSlice';
 const { width } = Dimensions.get('window');
 
 export default function ProfilePage({userData, profileData, navigation}) {
+    const dispatch = useDispatch();
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const isSelfProfile = curUser?._id == userData?._id;
     const [posts, setPosts] = useState(null);
     const [isFollowed, setIsFollowed] = useState<any>(null);
     const [connectedStatus, setConnectedStatus] = useState<any>(null);
+    const [userConnections, setUserConections] = useState<any>(null);
     const [userFollowers, setUserFollowers] = useState<any>(null);
     const [userFollowings, setUserFollowings] = useState<any>(null);
     const [loading, setLoading] = useState(false);
     const [reportText, setReportText] = useState('');
     const [isReportModalVisible, setisReportModalVisible] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
     
     
-
-    useEffect(()=>{
-        if(!profileData) return;
-        if(posts==null)
-            fetchPosts();
-    },[]);
+    useFocusEffect(
+        useCallback(() => {
+            if(!profileData) return;
+                    fetchPosts();
+        }, [])
+      );
     useEffect(()=>{
         if(userData && curUser) {
             handleIsFollowingUser();
@@ -41,23 +47,17 @@ export default function ProfilePage({userData, profileData, navigation}) {
     },[]);
    
     const fetchPosts = async () => {
-        const postsList = profileData?.posts || [];
-        if(!postsList || postsList?.length == 0) {
-            return;
-        }
-        var postsArray = [];
-        for( let i=0 ; i<postsList?.length ; i++ ) {
-            try{
-                const response = await apiCall("/posts/" + postsList[i], "get");
-                if (response?.statusCode !== 200) {
-                    continue;
-                }
-                postsArray.push(response?.data);
-            } catch (error) {
-                continue;
+        try{
+            const response = await apiCall("/posts/user/" + userData?._id, "get");
+            if (response?.statusCode == 200) {
+                setPosts(response?.data);
+            } else {
+                setPosts([]);
             }
+        } catch (error) {
+            console.error("error", error);
+            
         }
-        setPosts(postsArray);
     };
     const handleFollowUser = async () => {
         setIsFollowed(true);
@@ -121,9 +121,22 @@ export default function ProfilePage({userData, profileData, navigation}) {
             setIsFollowed(false);
         }
     };
-    const handleFollowingDetails = () => {
-        getFollowersDetails();
-        getFollowingsDetails();
+    const handleFollowingDetails = async () => {
+        await getFollowersDetails();
+        await getFollowingsDetails();
+        await getConnectionsDetails();
+    };
+    const getConnectionsDetails = async () => {
+        try{
+            const response = await apiCall(`/connect/list/${curUser?._id}`, "get");
+            if (response?.statusCode === 200) {
+                setUserConections(response?.data);
+                return;
+            }
+            setUserConections(0);
+        } catch (error) {
+            setUserConections(0);
+        }
     };
     const getFollowersDetails = async () => {
         try{
@@ -131,7 +144,8 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 userId: userData?._id,
              });
             if (response?.statusCode === 200) {
-                setUserFollowers(response?.data?.total);
+                
+                setUserFollowers(response?.message);
                 return;
             }
             setUserFollowers(0);
@@ -145,7 +159,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 userId: userData?._id,
              });
             if (response?.statusCode === 200) {
-                setUserFollowings(response?.data?.total);
+                setUserFollowings(response?.message);
                 return;
             }
             setUserFollowings(0);
@@ -167,10 +181,9 @@ export default function ProfilePage({userData, profileData, navigation}) {
             } else {
                 setConnectedStatus("not-connected");
             }
-            console.log(response?.data);
             
         } catch (error) {
-            console.log(error);
+            console.error(error);
             setConnectedStatus("not-connected");
         }
     };
@@ -189,7 +202,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 setConnectedStatus("connected");
             }
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
     const shareProfile = async () => {
@@ -201,7 +214,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
         try {
             await Share.open(options);
         } catch (error) {
-            console.log("Error sharing profile:", error);
+            console.error("Error sharing profile:", error);
         }
     };
     const handleReportPost = async () => {
@@ -224,18 +237,62 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 showToast(response.message);
             }
         } catch (error) {
-            console.log(error);
+            console.error(error);
             showToast("Failed to submit report");
         }
         setLoading(false);
     };
+    const updateCurrentUserReduxData = async () => {
+        var token = await AsyncStorage.getItem('token');
+        if(!token) {
+            navigation.replace("Auth");
+            return;
+        }
+        token = token.slice(1, -1);
+        try {
+            const response = await apiCall("/auth/get-user-by-at", "post", {
+                accessToken: token,
+            });
+            if (response.statusCode === 200) {
+                dispatch(setUser({ user: response?.data, token: token || "" }));
+                return true;
+            } else {
+                await AsyncStorage.removeItem('token');
+                await AsyncStorage.removeItem('user');
+                navigation.replace("Auth");
+                return false;
+            }
+        } catch (error) {
+            return false;
+        }
+    };
+    const openWebsite = async () => {
+        try {
+            await Linking.openURL(profileData?.website);
+        } catch (error) {
+            showToast("Cannot open this URL");
+        }
+    };
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await updateCurrentUserReduxData();
+        await fetchPosts();
+        await handleIsFollowingUser();
+        await getConnectionsDetails();
+        await getFollowersDetails();
+        await getFollowingsDetails();
+        await checkIsConnectedUser();
+        setRefreshing(false);
+    }, []);
     
 
     if( !userData || !profileData)
         return <View><Text style={styles.ErrorText}>Loading...</Text></View>
     else
     return (
-        <ScrollView style={styles.container}>
+        <ScrollView 
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh}/>}
+            style={styles.container}>
             <UpdateCurrentUserReduxData />
 
                 {/* TOP LEFT REPORT PROFILE BUTTON */}
@@ -260,7 +317,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 </View>}
 
                 {/* TOP RIGHT BUTTONS */}
-                <View style={{ 
+                { isSelfProfile && <View style={{ 
                     position: "absolute",
                     top: 10,
                     right: 10,
@@ -285,13 +342,13 @@ export default function ProfilePage({userData, profileData, navigation}) {
                             <MaterialCommunityIcons name="cog" size={25} color="#d81b60" />
                         </View>
                     </TouchableOpacity>
-                </View>
+                </View>}
                 
 
             {/* COVER IMAGE SECTION */}
             <View>
                 <Image 
-                    source={{ uri: profileData?.profilePic }} 
+                    source={{ uri: profileData?.coverPic }} 
                     style={styles.coverImage} 
                 />
             </View>
@@ -324,6 +381,24 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 </View>
             </View>
 
+            {/* CONNECTIONS & PORTFOLIO */}
+            <View style={styles.connectionContainer}>
+                <Text 
+                    onPress={()=>navigation.navigate(Routes.main.ProfileFFCDetails, {
+                        connections: userConnections,
+                        followers: userFollowers,
+                        followings: userFollowings,
+                        currTab: "Connections"
+                    })}
+                    style={styles.connectionText}>{userConnections!=null ? userConnections?.length : " - "} Connections</Text>
+                { profileData?.website && profileData?.website!="" && <TouchableOpacity 
+                    onPress={openWebsite}
+                    style={{flexDirection: "row", alignItems: "center", gap: 5}}>
+                    <Text style={styles.connectionText}>Portfolio</Text>
+                    <MaterialCommunityIcons name="open-in-new" size={18} color="#d81b60" />
+                </TouchableOpacity>}
+            </View>
+            
             {/* EXTRA INFO */}
             { <View style={styles.extraInfoContainer}>
                 <View style={styles.extraInfoInnerContainer}>
@@ -334,22 +409,36 @@ export default function ProfilePage({userData, profileData, navigation}) {
                         Posts
                     </Text>
                 </View>
-                <View style={styles.extraInfoInnerContainer}>
+                <TouchableOpacity 
+                    onPress={()=>navigation.navigate(Routes.main.ProfileFFCDetails, {
+                        connections: userConnections,
+                        followers: userFollowers,
+                        followings: userFollowings,
+                        currTab: "Followings"
+                    })}
+                    style={styles.extraInfoInnerContainer}>
                     <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
-                        {userFollowings!=null ? userFollowings : " - "}
+                        {userFollowings!=null ? userFollowings?.length : " - "}
                     </Text>
                     <Text style={{ fontSize: 13, fontWeight: "400", color: "#000" }}>
                         Following
                     </Text>
-                </View>
-                <View style={styles.extraInfoInnerContainer}>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    onPress={()=>navigation.navigate(Routes.main.ProfileFFCDetails, {
+                        connections: userConnections,
+                        followers: userFollowers,
+                        followings: userFollowings,
+                        currTab: "Followers"
+                    })}
+                    style={styles.extraInfoInnerContainer}>
                     <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
-                        {userFollowers!=null ? userFollowers : " - "}
+                        {userFollowers!=null ? userFollowers?.length : " - "}
                     </Text>
                     <Text style={{ fontSize: 13, fontWeight: "400", color: "#000" }}>
                         Followers
                     </Text>
-                </View>
+                </TouchableOpacity>
             </View>}
 
             {/* INTERESTS */}
@@ -582,7 +671,7 @@ const styles= StyleSheet.create({
         resizeMode: 'cover',
         borderBottomRightRadius: 20,
         borderBottomLeftRadius: 20,
-        backgroundColor: "#ccc"
+        backgroundColor: "#f9d2e0"
     },
     profileImage: {
         width: 100, 
@@ -795,6 +884,19 @@ const styles= StyleSheet.create({
         fontWeight: "600",
         marginRight: 12,
         marginLeft: 5,
-      }
+      },
+    connectionContainer: {
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginTop: 10,
+        marginHorizontal: 30,
+    },
+    connectionText: { 
+        fontSize: 13, 
+        fontWeight: "700", 
+        color: "#d81b60",
+    },
 
 })

@@ -1,19 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet, Dimensions, Modal } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FiltersModal from '../modals/FilterModal';
 import { Routes } from '../../navigators/RouteNames';
 
-const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible}) => {
+const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible, inputSearch, setInputSearch}) => {
+    
     if(currentScreen === 'chat' || currentScreen === 'profile' || currentScreen === 'wallet') return null;
     return (
             <View style={styles.topBar}>
-                { currentScreen === 'home' && 
-                    <TouchableOpacity style={styles.iconButton} >
-                            <MaterialCommunityIcons name="plus" size={26} color="#d81b60" />
-                    </TouchableOpacity>
-                }
                 <View style={styles.searchInputContainer}>
                     <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
                     <TextInput
@@ -21,6 +17,8 @@ const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible
                         placeholder="Search"
                         placeholderTextColor="#aaa"
                         maxLength={100}
+                        value={inputSearch}
+                        onChangeText={(text) => setInputSearch(text)}
                     />
                 </View>
                 
@@ -31,11 +29,11 @@ const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible
                         <MaterialCommunityIcons name="filter" size={24} color="#d81b60" />
                     </TouchableOpacity>
                 }
-                <TouchableOpacity 
+                { currentScreen !== 'search' && <TouchableOpacity 
                     onPress={()=>navigation.navigate(Routes.main.Notification)}
                     style={styles.iconButton} >
                         <MaterialCommunityIcons name="bell" size={24} color="#d81b60" />
-                </TouchableOpacity>
+                </TouchableOpacity>}
                 <FiltersModal
                     modalVisible={modalVisible}
                     setModalVisible={setModalVisible} 

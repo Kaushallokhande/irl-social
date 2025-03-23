@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
@@ -8,6 +8,8 @@ import { handleFormatDateToString } from '../../utils/functions';
 import { TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import Dialog from "react-native-dialog";
 import { Button } from "react-native-paper";
+import { Dimensions } from 'react-native';
+const width = Dimensions.get("screen").width;
 
 const SLOT_TIME_MAP = {
   1 :  "12:00 AM - 01:00 AM",
@@ -44,44 +46,63 @@ export default function PlansForMe() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogData, setDialogData] = useState("");
     const [loading, setLoading] = useState(false);  
-    const [otp, setOtp] = useState(["", "", "", ""])
+    const [otp, setOtp] = useState("");
+    const [bookings, setBookings] = useState(null);
     const curUser = useSelector((state: RootState) => state.auth.user);
 
-    const handleOtpChange = (index, value) => {
-        if (value.length > 1) return // Prevent multiple digits
+    
 
-        const newOtp = [...otp]
-        newOtp[index] = value
+    useEffect(() => {
+        if(bookings==null)
+            loadBookings();
+    }, [bookings, curUser]);
 
-        // Auto-focus next input
-        if (value && index < 4) {
-        const nextInput = document.querySelector(`input[name="otp-${index + 1}"]`)
-        if (nextInput) nextInput.focus()
+    useEffect(()=>{
+        if(!bookings) return;
+        const countUpcomingBookings = (bookings) => {
+            return bookings.filter((booking) => {
+                const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                const todayDate = new Date().toISOString().split("T")[0];
+                return bookingDate >= todayDate;
+            }).length;
+        };
+        const countPastBookings = (bookings) => {
+            return bookings.filter((booking) => {
+                const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                const todayDate = new Date().toISOString().split("T")[0];
+                return bookingDate < todayDate;
+            }).length;
+        };
+        setUpcomingBookings(countUpcomingBookings(bookings));
+        setPastBookings(countPastBookings(bookings));
+    },[bookings]);
+
+    const loadBookings = async () => {
+        if(!curUser) return;
+        
+        const response = await apiCall(`/book/bookings-for-me?userId=${curUser?._id}&status=accepted`, "get");
+        console.log("hey this ",response);
+        
+        if (response.statusCode === 200) {
+            setBookings(response.data);
+        } else {
+            setBookings([]);
         }
-
-        setOtp(newOtp)
-    }
-    const handleKeyDown = (index, e) => {
-        // Handle backspace
-        if (e.key === "Backspace" && !otp[index] && index > 0) {
-        const prevInput = document.querySelector(`input[name="otp-${index - 1}"]`)
-        if (prevInput) prevInput.focus()
-        }
-    }
+    };
     const handleSubmit = async (e) => { 
         e.preventDefault();
         if(dialogData==null || !dialogData?.booking) {
             showToast("Something went wrong");
             return
         }
-        if(otp.join("").length<4) {
+        if(otp.length<4) {
           showToast("Enter a valid OTP");
             return;
         }
         
-        if(otp.join("")!=dialogData?.booking?.booking_start_otp) {
+        if(otp!=dialogData?.booking?.booking_start_otp) {
           showToast("Wrong OTP !");
-            setOtp(["", "", "", ""]);
+            setOtp("");
             return;
         }
         try {
@@ -99,76 +120,19 @@ export default function PlansForMe() {
             setLoading(false);
         }
     }
-
-
-    const [bookings, setBookings] = useState(null);
-
-    useEffect(() => {
-        if(bookings==null)
-            loadBookings();
-    }, [bookings, curUser]);
-
-    const loadBookings = async () => {
-        if(!curUser) return;
-        
-        const response = await apiCall(`/book/bookings-for-me?userId=${curUser?._id}&status=accepted`, "get");
-        console.log("hey this ",response);
-        
-        if (response.statusCode === 200) {
-            setBookings(response.data);
-        } else {
-            setBookings([]);
-        }
-    };
-
-    useEffect(()=>{
-        if(!bookings) return;
-        const countUpcomingBookings = (bookings) => {
-            return bookings.filter((booking) => new Date(booking.booking_slot_date) >= new Date()).length;
-        };
-        const countPastBookings = (bookings) => {
-            return bookings.filter((booking) => new Date(booking.booking_slot_date) < new Date()).length;
-        };
-        setUpcomingBookings(countUpcomingBookings(bookings));
-        setPastBookings(countPastBookings(bookings));
-    },[bookings]);
-
     const getHourFromSlotNumber = (time) => {
             if(!SLOT_TIME_MAP) return "";
             const hours = SLOT_TIME_MAP;
             return hours[time];
-        }
+    }
 
     if(bookings==null)
-    return (
-        <View >
-            <View >
-                <Text >Loading</Text>
-            </View>
-        </View>  
-    );
+        return (
+            <View style={styles.errorContainer}><Text style={styles.ErrorText}>Loading...</Text></View>
+        );
     else
     return (
       <ScrollView style={styles.container}>
-        {/* <View >
-            <Text >Bookings For Me</Text>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" >
-                        <FilterIcon  />
-                        <Text>{filterMode}</Text>
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => setFilterMode("All")}
-                    >All</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setFilterMode("Upcoming")}
-                    >Upcoming</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setFilterMode("Past")}
-                    >Past</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </View> */}
 
         {(filterMode=="All" || filterMode=="Upcoming") && 
           <View style={styles.spacingBlock}>
@@ -177,7 +141,11 @@ export default function PlansForMe() {
         }
         <View >
             { (filterMode=="All" || filterMode=="Upcoming") && bookings
-                .filter((booking) => new Date(booking.booking_slot_date) >= new Date())
+                .filter((booking) => {
+                    const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                    const todayDate = new Date().toISOString().split("T")[0];
+                    return bookingDate >= todayDate;
+                })
                 .map((booking) => (
                 <View style={styles.blockContainer}>
                     <View >
@@ -226,10 +194,15 @@ export default function PlansForMe() {
                                  
                                 // variant={new Date(booking.booking_slot_date).toDateString() === new Date().toDateString() ? "default" : "secondary"}>
                                 ><Text style={styles.saveButtonText}>Start</Text>
-                            </TouchableOpacity></View>}
-                            { booking.completion_status=="completed" && <View  style={styles.saveButton}>
-                                <Text style={styles.mediumText}>Completed</Text>
+                            </TouchableOpacity>
                             </View>}
+                            { booking.completion_status=="completed" && 
+                                <View style={styles.bottomButtonContainer}>
+                                    <View  style={styles.saveButton}>
+                                        <Text style={styles.saveButtonText}>Completed</Text>
+                                    </View>
+                                </View>
+                            }
                         </View>
                     </View>
                 </View>
@@ -248,27 +221,31 @@ export default function PlansForMe() {
         }
         <View >
             { (filterMode=="All" || filterMode=="Past") && bookings
-                .filter((booking) => new Date(booking.booking_slot_date) < new Date())
+                .filter((booking) => {
+                    const bookingDate = new Date(booking?.booking_slot_date).toISOString().split("T")[0];
+                    const todayDate = new Date().toISOString().split("T")[0];
+                    return bookingDate < todayDate;
+                })
                 .map((booking) => (
                 <View style={styles.blockContainer}>
                     <View >
-                        <Text style={styles.mediumText}>{booking.booking_plan.planname}</Text>
+                        <Text style={styles.mediumText}>{booking?.booking_plan?.planname}</Text>
                     </View>
                     <View style={styles.innerBlockContainer}>
-                    <Text style={styles.simpleText}>{booking.description}</Text>
+                    <Text style={styles.simpleText}>{booking?.description}</Text>
                         <View style={{flexDirection:"column", justifyContent:"space-between", width:"100%"}}>
                             <View style={styles.patchContainer}>
                                 <Text style={styles.smallText}>
-                                    Booking Date : {handleFormatDateToString(booking.booking_date)}
+                                    Booking Date : {handleFormatDateToString(booking?.booking_date)}
                                 </Text>
                                 </View>
                                 <View  style={styles.patchContainer}>
-                                <Text >
+                                <Text  style={styles.smallText}>
                                     Booked Date : {handleFormatDateToString(booking.booking_slot_date)}
                                 </Text>
                                 </View>
                                 <View  style={styles.patchContainer}>
-                                <Text >
+                                <Text  style={styles.smallText}>
                                     Booked Slot : {getHourFromSlotNumber(booking.booking_slot)} 
                                 </Text>
                             </View>
@@ -289,41 +266,7 @@ export default function PlansForMe() {
             </View>
         }       
 
-        {/* <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent >
-            <DialogHeader>
-                <DialogTitle>{dialogData.type=="start" ? "Start Task" : "Complete Task"}</DialogTitle>
-            </DialogHeader>
-
-            <View >
-                { dialogData.type=="start" && <Text >Enter code to initiate this booking</Text>}
-                { dialogData.type=="complete" && <Text >Enter code to mark this booking as completed !</Text>}
-                <View >
-                    {otp.map((digit, index) => (
-                        <Input
-                            key={index}
-                            type="text"
-                            inputMode="numeric"
-                            name={`otp-${index}`}
-                            pattern="[0-9]*"
-                            maxLength={1}
-                            
-                            value={digit}
-                            onChange={(e) => handleOtpChange(index, e.target.value)}
-                            onKeyDown={(e) => handleKeyDown(index, e)}
-                        />
-                    ))}
-                </View>
-                
-            </View>
-
-            <DialogFooter>
-                <Button variant="outline" type="button" onClick={() => setDialogOpen(false)}>Cancel</Button>
-                <Button type="submit" onClick={handleSubmit} disabled={loading}>{loading ? "Verifying..." : "Verify"}</Button>
-            </DialogFooter>
-        </DialogContent>
-      </Dialog>  */}
-      <Dialog.Container visible={dialogOpen} onBackdropPress={() => setDialogOpen(false)}>
+      {/* <Dialog.Container visible={dialogOpen} onBackdropPress={() => setDialogOpen(false)}>
       <Dialog.Title>{dialogData?.type === "start" ? "Start Task" : "Complete Task"}</Dialog.Title>
       
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -357,7 +300,44 @@ export default function PlansForMe() {
 
       <Dialog.Button label="Cancel" onPress={() => setDialogOpen(false)} />
       <Dialog.Button label={loading ? "Verifying..." : "Verify"} onPress={(e)=>handleSubmit(e)} disabled={loading} />
-    </Dialog.Container>
+    </Dialog.Container> */}
+    <Modal
+        animationType="fade"
+        transparent={true}
+        visible={dialogOpen}
+        onRequestClose={() => setDialogOpen(false)}
+    >
+        <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+            <Text style={styles.modalText}>Enter OTP</Text>
+            
+            <TextInput 
+            inputMode='numeric'
+            style={styles?.reportInput}
+            placeholder="Enter OTP"
+            placeholderTextColor={"#888"}
+            maxLength={4}
+            value={otp}
+            onChangeText={(e)=>setOtp(e)}
+            />
+            {/* Modal Button */}
+
+            <View style={{display: "flex", flexDirection: "row", justifyContent: "space-between", width: "100%", gap: 20}}>
+            <TouchableOpacity style={styles.closeButton} onPress={() => setDialogOpen(false)}>
+                <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+                style={ loading ? styles.disabledReportButton : styles.reportButton} 
+                onPress={handleSubmit}>
+                <Text style={styles.reportButtonText}>{loading ? "Submitting..." : "Submit"}</Text>
+            </TouchableOpacity>
+            </View>
+            
+
+        </View>
+        </View>
+    </Modal>
     <View style={styles.spacingBlock}></View>
       </ScrollView>
     )
@@ -477,5 +457,121 @@ const styles= StyleSheet.create({
     spacingBlock: {
         marginTop: 20,
         marginBottom: 10
-    }
+    },
+    errorContainer: {
+        display: "flex",
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    ErrorText: {
+        color: '#888',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
+
+
+    // 
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+      modalContent: {
+        backgroundColor: "white",
+        padding: 20,
+        borderRadius: 10,
+        width: "90%",
+        alignItems: "center",
+      },
+      modalText: {
+        fontSize: 18,
+        marginBottom: 10,
+        color: "#000"
+      },
+      closeButton: {
+        flex: 1,
+        marginTop: 10,
+        backgroundColor: "#888",
+        padding: 10,
+        borderRadius: 10,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center"
+      },
+      closeButtonText: {
+        color: "#fff",
+        fontSize: 16,
+      },
+      reportButton: {
+        flex: 1,
+        marginTop: 10,
+        backgroundColor: "#D81B60",
+        padding: 10,
+        borderRadius: 10,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center"
+      },
+      disabledReportButton: {
+        flex: 1,
+        marginTop: 10,
+        backgroundColor: "#f4a4c1",
+        padding: 10,
+        borderRadius: 10,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center"
+      },
+      reportButtonText: {
+        color: "#fff",
+        fontSize: 16,
+      },
+      reportInput: {
+        width: "100%",
+        maxHeight: 105,
+        backgroundColor: '#FFF',
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: "#888",
+        paddingVertical: 10,
+        paddingHorizontal: 10,
+        paddingLeft: 20,
+        fontSize: 16,
+        color: '#000',
+        textAlignVertical: 'top'
+      },
+      postTextContainer: {
+        position: "absolute",
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        padding: 5,
+        paddingTop: 15,
+        width: width * 0.325,
+        bottom: 0,
+        left: 0,
+      },
+      postText: {
+        fontSize: 12,
+        color: "#FFF",
+        fontWeight: "600",
+        marginRight: 12,
+        marginLeft: 5,
+      },
+    connectionContainer: {
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginTop: 10,
+        marginHorizontal: 30,
+    },
+    connectionText: { 
+        fontSize: 13, 
+        fontWeight: "700", 
+        color: "#d81b60",
+    },
 });

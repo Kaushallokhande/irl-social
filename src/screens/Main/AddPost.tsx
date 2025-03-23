@@ -1,25 +1,6 @@
-// import { View, Text } from 'react-native'
-// import React from 'react'
-// import { RootState } from '../../redux/store';
-// import { useSelector } from 'react-redux';
-
-// export default function AddPost() {
-//     const curUser = useSelector((state: RootState) => state?.auth?.user);
-//     return (
-//         <View>
-//             <Text>AddPost</Text>
-//         </View>
-//     )
-// }
-
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Image, Button, ActivityIndicator, Dimensions } from "react-native";
-import { useForm, Controller } from "react-hook-form";
-import DocumentPicker from "react-native-document-picker";
-import DraggableFlatList from "react-native-draggable-flatlist";
 import { launchImageLibrary } from "react-native-image-picker";
-import { WebView } from "react-native-webview";
-import MultiSelect from "react-native-multiple-select";
 import { StyleSheet } from "react-native";
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -31,6 +12,7 @@ import { useSelector } from "react-redux";
 import { showToast } from "../../utils/error";
 import { apiCall } from "../../utils/api";
 import DropDownPicker from "react-native-dropdown-picker";
+import { DraggableGrid } from 'react-native-draggable-grid';
 
 const width = Dimensions.get("screen").width;
 
@@ -43,7 +25,6 @@ const AddPost = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [tags, setTags] = useState([]);
   const [tagsOpened, setTagsOpened] = useState(false);
-  console.log(tags);
   
 
   useEffect(() => {
@@ -64,20 +45,16 @@ const AddPost = ({ navigation }) => {
   };
   const handleMediaUploadToServer = async () => {
     let uploadedUrls = [];
-    console.log("going to loop images");
-    
 
     for (const file of media) {
       const uploadResponse = await uploadImage(file, curUser?._id, token);
       if (uploadResponse.statusCode==201) {
         uploadedUrls.push(uploadResponse?.data?.url);
-        console.log("got this success = ", uploadResponse?.data?.url);
       } else {
         console.log("Not success, ", uploadResponse?.data);
       }
       
     }
-    console.log("returning", uploadedUrls);
 
     return uploadedUrls;
   };
@@ -126,9 +103,8 @@ const AddPost = ({ navigation }) => {
             showToast(response.data.message || "Failed to create post");
           }
     } catch (error) {
-        
+      showToast(error?.message || "Error while creating post");
     }
-    console.log("Form Data:", { media, tags, description: "kk" });
     setLoading(false);
   };
 
@@ -139,25 +115,29 @@ const AddPost = ({ navigation }) => {
       <Text style={styles.headerText}>Add Post</Text>
       
       {/* Upload Media Button */}
-      <Text style={styles.labelText}>Add Photos</Text>
       <TouchableOpacity onPress={handleMediaUpload} style={styles.buttonBody}>
-        <Text style={{ color: "black" }}>Add Photos</Text>
+        <Text style={{ color: "black" }}>Select Photos</Text>
       </TouchableOpacity>
 
       {/* Draggable Media List */}
-      <DraggableFlatList
-        data={media}
-        keyExtractor={(item) => item.uri}
-        onDragEnd={handleDragEnd}
-        renderItem={({ item, drag, isActive }) => (
-          <TouchableOpacity onLongPress={drag} style={{ marginBottom: 10, opacity: isActive ? 0.5 : 1 }}>
-            <Image source={{ uri: item.uri }} style={{ width: width*0.3, height: width*0.3, borderRadius: 10 }} />
-            <TouchableOpacity onPress={() => handleRemoveMedia(media.indexOf(item))} style={{ position: "absolute", top: 5, right: 5 }}>
-              <MaterialCommunityIcons name="close" size={26} color="#000" />
-            </TouchableOpacity>
-          </TouchableOpacity>
-        )}
-      />
+      <View style={{ backgroundColor: "#f1f1f1", borderRadius: 10 }}>
+        <DraggableGrid
+          data={media.map((item, index) => ({ key: index.toString(), uri: item.uri || item }))}
+          renderItem={(item, index) => (
+            <View style={{ width: width * 0.3, height: width * 0.3, padding: 5 }}>
+              <Image source={{ uri: item.uri }} style={{ width: "100%", height: "100%", borderRadius: 10 }} />
+              <TouchableOpacity onPress={() => handleRemoveMedia(parseInt(item.key))} style={{ position: "absolute", top: 10, right: 10, backgroundColor: "#000", borderRadius: 20, height: 30, width: 30, justifyContent: "center", alignItems: "center" }}>
+                <MaterialCommunityIcons name="trash-can" size={20} color="#FFF" />
+              </TouchableOpacity>
+              <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: "#fff", borderRadius: 20, height: 30, width: 30, justifyContent: "center", alignItems: "center" }}>
+                <Text style={{ color: "black" }}>{index+1}</Text>
+              </View>
+            </View>
+          )}
+          onDragRelease={(data) => setMedia(data.map((item) => media[parseInt(item.key)]))} 
+          numColumns={3}  
+          />
+      </View>
 
       {/* Rich Text Editor */}
       <Text style={styles.labelText}>Write Description</Text>
@@ -168,7 +148,6 @@ const AddPost = ({ navigation }) => {
           flex: 1, 
           borderWidth: 1, 
           borderColor: "#ccc", 
-          // borderRadius: 10, 
           minHeight: 100, 
           maxHeight: 300 
         }}
@@ -212,7 +191,7 @@ const AddPost = ({ navigation }) => {
         </TouchableOpacity>
       </View>
 
-      {loading && <ActivityIndicator size="large" color="blue" />}
+      {loading && <ActivityIndicator size="large" color="#d81b60" />}
     </ScrollView>
   );
 };

@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, TextInput } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
-import { useRoute } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { apiCall } from '../../utils/api';
@@ -12,8 +12,10 @@ import { showToast } from '../../utils/error';
 import { getLocationUrl } from '../../utils/get_location';
 import { useSocket } from '../../sockets/SocketContext';
 import defaultUserImage from "../../assets/default_user.png";
+import { Routes } from '../../navigators/RouteNames';
 
 export default function ChatPage() {
+  const navigation = useNavigation();
   const { socket } = useSocket();
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const chatData = useSelector((state: RootState) => state.chat.chatData);
@@ -27,7 +29,14 @@ export default function ChatPage() {
   const [locationSending, setLocationSending] = useState(false);
   const user = route?.params?.userData || "";
   const [MESSAGES, setMESSAGES] = useState<any>(chatData?.[conversationID] || []);
+  const [messageLoading, setMessageLoading] = useState(true);
   const scrollViewRef = useRef(null);
+
+  useEffect(() => {
+    if (MESSAGES.length > 0) {
+      setMessageLoading(false);
+    }
+  }, [MESSAGES]);
 
   useEffect(() => {
     if (!socket) return;
@@ -76,6 +85,11 @@ export default function ChatPage() {
       setMessageToReply(null);
   }, [selectedMessage]);
   
+  useEffect(() => {
+    if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
+      scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
+    }
+  }, []);
   useEffect(() => {
     if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
       scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
@@ -277,7 +291,9 @@ export default function ChatPage() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.innerHeader}>
+        <TouchableOpacity 
+          onPress={()=>navigation.navigate(Routes.main.Profile, {userID: user?.userID})}
+          style={styles.innerHeader}>
           { user?.profilePic
               ? <Image 
                   source={{ uri: user?.profilePic }} 
@@ -286,7 +302,7 @@ export default function ChatPage() {
               : <Image source={defaultUserImage} style={{ width: 40, height: 40, borderRadius: 25 }} />
           }
           <Text style={styles.name}>{user?.username}</Text>
-        </View>
+        </TouchableOpacity>
         <View style={{display: "flex", flexDirection: "row", gap: 20}}>
           { selectedMessage && !deleteLoading &&
             <TouchableOpacity 
@@ -296,15 +312,11 @@ export default function ChatPage() {
             </TouchableOpacity>
           }
           { selectedMessage && deleteLoading &&
-          <TouchableOpacity
-            style={styles.reportButton}>
-            <SpinningLoader />
-          </TouchableOpacity>
-            
+            <TouchableOpacity
+              style={styles.reportButton}>
+              <SpinningLoader />
+            </TouchableOpacity>
           }
-          <TouchableOpacity style={styles.reportButton}>
-            <MaterialCommunityIcons name="exclamation" size={25} color="#fff" />
-          </TouchableOpacity>
         </View>
         
       </View>
@@ -324,6 +336,8 @@ export default function ChatPage() {
           </View>
         ))}
       </ScrollView>
+
+      { messageLoading && <View style={{height: 400}}><SpinningLoader color='#D81B60' /></View> }
 
       {/* Reply Detail Area */}
       { messageToReply && 

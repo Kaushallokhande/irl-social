@@ -86,7 +86,7 @@ export default function NotificationPage({navigation}) {
             <MaterialCommunityIcons name="calendar" size={24} color="#000" />
             <View>
               <Text style={styles.bigText}>Booking Requests</Text>
-              <Text style={styles.smallText}>You have {bookingRequests?.length} booking requests</Text>
+              <Text style={styles.smallText}>You have {bookingRequests ? bookingRequests?.length : "0"} booking requests</Text>
             </View>
             
         </View>
@@ -101,7 +101,7 @@ export default function NotificationPage({navigation}) {
             <MaterialCommunityIcons name="human-greeting-variant" size={24} color="#000" />
             <View>
               <Text style={styles.bigText}>Connection Requests</Text>
-              <Text style={styles.smallText}>You have {connectionRequests?.length} connection requests</Text>
+              <Text style={styles.smallText}>You have {connectionRequests ? connectionRequests?.length : "0"} connection requests</Text>
             </View>
         </View>
         <MaterialCommunityIcons name="send" size={24} color="#888" />

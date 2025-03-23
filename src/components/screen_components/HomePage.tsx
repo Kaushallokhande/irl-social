@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     View,
     Text,
     Image,
     TouchableOpacity,
     StyleSheet,
-    FlatList,
+    RefreshControl,
     Dimensions,
+    ScrollView,
 } from 'react-native';
 import { apiCall } from '../../utils/api';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,10 +18,13 @@ import { setPosts } from '../../redux/slices/contentSlice';
 import { useNavigation } from '@react-navigation/native';
 import { Routes } from '../../navigators/RouteNames';
 import defaultUserImage from "../../assets/default_user.png";
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { decode } from "html-entities";
 
 const HomePage = () => {
     const dispatch = useDispatch();
     const navigation = useNavigation();
+    const [refreshing, setRefreshing] = useState(false);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const posts = useSelector((state: RootState) => state?.content?.posts);
     
@@ -28,37 +32,40 @@ const HomePage = () => {
     useEffect(() => {
         getPosts();
     }, []);
-
-      const getPosts = async () => {
-        try {
-          const response = await apiCall(`/posts`, "get");
-          
-        //   Correct this route to fetch only followed user's posts.
-        //   const followedResponse = await apiCall(`/follow/followed-posts`, "post", { userId: curUser?._id });
-        //   console.log("FOLLOWED RESPONSE = ",followedResponse);
-          
-          if (response?.statusCode === 200) {
-            var tempRes = response?.data;
-            for(let i=0;i<tempRes?.length;i++) {
-              if(tempRes[i]?.likes?.some((like: { userID: { toString: () => any; }; }) => like?.userID?.toString() === curUser?._id?.toString())) {
-                tempRes[i].liked = true;
-              }
-              if(tempRes[i]?.comments?.some((comment: { userID: { toString: () => any; }; }) => comment?.userID?.toString() === curUser?._id?.toString())) {
-                tempRes[i].commented = true;
-              }
+    const getPosts = async () => {
+    try {
+        const response = await apiCall(`/posts`, "get");
+        
+    //   Correct this route to fetch only followed user's posts.
+    //   const followedResponse = await apiCall(`/follow/followed-posts`, "post", { userId: curUser?._id });
+    //   console.log("FOLLOWED RESPONSE = ",followedResponse);
+        
+        if (response?.statusCode === 200) {
+        var tempRes = response?.data;
+        for(let i=0;i<tempRes?.length;i++) {
+            if(tempRes[i]?.likes?.some((like: { userID: { toString: () => any; }; }) => like?.userID?.toString() === curUser?._id?.toString())) {
+            tempRes[i].liked = true;
+            } else {
+            tempRes[i].liked = false;
             }
-            
-            
-            dispatch(setPosts({ posts: tempRes }));
-          }
-        } catch (err) {
-          console.error(err)
+            if(tempRes[i]?.comments?.some((comment: { userID: { toString: () => any; }; }) => comment?.userID?.toString() === curUser?._id?.toString())) {
+            tempRes[i].commented = true;
+            }
+            tempRes[i].numOfLikes = tempRes[i]?.likes?.length;
+            tempRes[i].numOfComments = tempRes[i]?.comments?.length;
         }
-      }
-
+        
+        
+        dispatch(setPosts({ posts: tempRes }));
+        }
+    } catch (err) {
+        console.error(err)
+    }
+    }
     const handleDislikePost = async (userID: any, postID: any) => {
+        const tempLikes = posts.find((post: { _id: any; }) => post._id === postID)?.numOfLikes;
         const updatedPosts = posts.map((post: { _id: any; }) =>
-            post._id === postID ? { ...post, liked: false } : post
+            post._id === postID ? { ...post, liked: false, numOfLikes: tempLikes - 1 } : post
         );
         dispatch(setPosts({ posts: updatedPosts }));
         try {
@@ -66,22 +73,22 @@ const HomePage = () => {
             
             if (response?.statusCode !== 200) {
                 const updatedPosts = posts.map((post: { _id: any; }) =>
-                    post._id === postID ? { ...post, liked: true } : post
+                    post._id === postID ? { ...post, liked: true, numOfLikes: tempLikes } : post
                 );
                 dispatch(setPosts({ posts: updatedPosts }));
             }
         } catch (error) {
             const updatedPosts = posts.map((post: { _id: any; }) =>
-                post._id === postID ? { ...post, liked: true } : post
+                post._id === postID ? { ...post, liked: true, numOfLikes: tempLikes } : post
             );
             dispatch(setPosts({ posts: updatedPosts }));
             console.error("Dislike Post Error:", error);
         }
     };
-    
     const handleLikePost = async (userID: any, postID: any) => {
+        const tempLikes = posts.find((post: { _id: any; }) => post._id === postID)?.numOfLikes;
         const updatedPosts = posts.map((post: { _id: any; }) =>
-            post._id === postID ? { ...post, liked: true } : post
+            post._id === postID ? { ...post, liked: true, numOfLikes: tempLikes + 1 } : post
         );
         dispatch(setPosts({ posts: updatedPosts }));
         try {
@@ -89,18 +96,88 @@ const HomePage = () => {
             
             if (response?.statusCode !== 200) {
                 const updatedPosts = posts.map((post: { _id: any; }) =>
-                    post._id === postID ? { ...post, liked: false } : post
+                    post._id === postID ? { ...post, liked: false, numOfLikes: tempLikes  } : post
                 );
                 dispatch(setPosts({ posts: updatedPosts }));
             }
         } catch (error) {
             const updatedPosts = posts.map((post: { _id: any; }) =>
-                post._id === postID ? { ...post, liked: false } : post
+                post._id === postID ? { ...post, liked: false, numOfLikes: tempLikes  } : post
             );
             dispatch(setPosts({ posts: updatedPosts }));
             console.error("Like Post Error:", error);
         }
     };
+    function trimHtmlToTwoLines(html: string): string {
+        if (!html) return "";
+    
+        const plainText = stripHtml(html);
+        if (plainText.length <= 80 && countDisplayedLines(html) <= 2) {
+            return html; // Return original HTML if within limits
+        }
+    
+        let trimmedHtml = "";
+        let charCount = 0;
+        let lineCount = 0;
+        let openTags: string[] = [];
+        let insideTag = false;
+    
+        const regex = /(<[^>]+>)|([^<>]+)/g; // Match HTML tags and text separately
+        let match;
+    
+        while ((match = regex.exec(html)) !== null) {
+            const [fullMatch, tag, text] = match;
+    
+            if (tag) {
+                if (tag.startsWith("<p") || tag.startsWith("<div")) {
+                    if (lineCount >= 2) break; // Stop at 2 lines
+                    lineCount++;
+                }
+                if (!tag.startsWith("</")) {
+                    openTags.push(tag);
+                } else {
+                    openTags.pop();
+                }
+                trimmedHtml += tag;
+            } else if (text) {
+                const words = text.split(/\s+/);
+                for (let word of words) {
+                    if (charCount + word.length > 80) break;
+                    trimmedHtml += (charCount === 0 ? "" : " ") + word ;
+                    charCount += word.length + 1;
+                }
+            }
+    
+            if (charCount >= 80) break;
+        }
+    
+        // Close any open tags to maintain valid HTML
+        while (openTags.length) {
+            const tag = openTags.pop();
+            if (tag) {
+                const tagName = tag.match(/<(\w+)/)?.[1];
+                if (tagName) trimmedHtml += `</${tagName}>`;
+            }
+        }
+    
+        return trimmedHtml; // Return valid trimmed HTML
+    }
+    function showReadMore(html: string): boolean {
+        return stripHtml(html).length > 80 || countDisplayedLines(html) > 2;
+    }
+    function stripHtml(html: string): string {
+        return html
+            .replace(/<br\s*\/?>/gi, "\n") // Convert <br> to newline
+            .replace(/<[^>]*>/g, ""); // Remove other HTML tags
+    }
+    function countDisplayedLines(html: string): number {
+        return (html.match(/<(p|div)[^>]*>/g) || []).length;
+    }
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await getPosts();
+        setRefreshing(false);
+    }, []);
     
 
     const renderProfile = ({ item }) => (
@@ -126,14 +203,28 @@ const HomePage = () => {
                         flexWrap: "wrap",
                         overflow: "hidden",
                         fontSize: 13,
-                        marginBottom: 10,
+                        // marginBottom: 10,
+                    }}
+                    tagsStyles={{
+                        p: {
+                            marginBottom: 0,
+                            marginTop: 0,
+                            padding: 0,
+                            lineHeight: 20,
+                        }
                     }}
                     contentWidth={width} 
                     source={{ 
-                        html: item?.description?.length>100 
-                            ? item?.description?.slice(0, 100) + "..." 
-                            : item?.description
+                        html: `${trimHtmlToTwoLines(item?.description)} ${showReadMore(item?.description) ? "..." : ""}`
                 }} />
+                { showReadMore(item?.description) && <TouchableOpacity
+                    onPress={()=>{
+                        navigation.navigate(Routes.main.Post, {post: item});
+                    }}
+                    >
+                        <Text style={styles.description}>Read more...</Text>
+                </TouchableOpacity>}
+                <View style={{height: 10}}></View>
             
             {/* Cover Photo */}
             <Image source={{ uri: item?.media[0] }} style={styles?.coverPhoto} />
@@ -144,12 +235,14 @@ const HomePage = () => {
                     ? <TouchableOpacity 
                         onPress={()=>handleDislikePost(curUser?._id, item?._id)}
                         style={styles?.focusedBottomButtons}>
-                        <Text style={styles?.focusedButtonText}>Like</Text>
+                        <MaterialCommunityIcons name="heart" size={22} color="#FFF" />
+                        <Text style={styles?.focusedButtonText}>{item?.numOfLikes}</Text>
                     </TouchableOpacity>
                     : <TouchableOpacity 
                         onPress={()=>handleLikePost(curUser?._id, item?._id)}
                         style={styles?.bottomButtons}>
-                        <Text style={styles?.buttonText}>Like</Text>
+                        <MaterialCommunityIcons name="heart-outline" size={22} color="#D81B60" />
+                        <Text style={styles?.buttonText}>{item?.numOfLikes}</Text>
                     </TouchableOpacity>
                 }
                 <TouchableOpacity 
@@ -157,7 +250,9 @@ const HomePage = () => {
                             navigation.navigate(Routes.main.Post, {post: item});
                         }} 
                         style={styles?.bottomButtons}>
-                        <Text style={styles?.buttonText}>Comment</Text>
+                        {/* <Text style={styles?.buttonText}>Comment</Text> */}
+                        <MaterialCommunityIcons name="comment-outline" size={20} color="#D81B60" />
+                        <Text style={styles?.buttonText}>{item?.numOfComments}</Text>
                     </TouchableOpacity>
                 <TouchableOpacity 
                     onPress={()=>{
@@ -174,12 +269,36 @@ const HomePage = () => {
     else if(posts?.length === 0) return <Text style={styles.ErrorText}>No profiles found</Text>;
     else if( posts && posts?.length !== 0 )
     return (
-        <FlatList
-            data={posts}
-            keyExtractor={(item) => item?._id}
-            renderItem={renderProfile}
-            contentContainerStyle={styles?.listContainer}
-        />
+        <ScrollView
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh}/>}
+            >
+            {/* ADD POST SECTION */}
+            <View style={styles?.addPostSection}>
+                <TouchableOpacity 
+                    onPress={() => {
+                        navigation.navigate(Routes.main.Profile, { userID: curUser?._id });
+                    }}
+                    style={styles?.imageContainer}>
+                    <Image source={{ uri: curUser?.profileID?.profilePic }} style={styles?.addPostUserPic} />
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    onPress={() => {
+                        navigation.navigate(Routes.main.AddPost);
+                    }}
+                    style={styles?.buttonContainer}>
+                    <Text style={styles?.addPostButtonText}>Start a post...</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* POSTS LIST */}
+            <View style={styles?.listContainer}>
+                {posts?.map((item) => (
+                    <View key={item?._id}>
+                        {renderProfile({ item })}
+                    </View>
+                ))}
+            </View>
+        </ScrollView>
     );
 };
 
@@ -249,7 +368,8 @@ const styles = StyleSheet.create({
     },
     description: {
         fontSize: 13,
-        marginBottom:10,
+        color: '#D81B60',
+        fontWeight: "700"
     },
     interestsContainer: {
         marginBottom: 16,
@@ -299,6 +419,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderWidth: 1,
         borderColor: '#D81B60',
+        flexDirection: "row",
+        gap: 10,
     },
     focusedBottomButtons: {
         width: width * 0.25,
@@ -307,14 +429,16 @@ const styles = StyleSheet.create({
         backgroundColor: '#D81B60',
         alignItems: 'center',
         justifyContent: 'center',
+        flexDirection: "row",
+        gap: 10,
     },
     focusedButtonText: {
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: 'bold',
         color: "#FFFFFF"
     },
     buttonText: {
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: 'medium',
         color: "#D81B60"
     },
@@ -323,6 +447,56 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: 'bold',
     },
+    addPostSection: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: width * 0.9,
+        backgroundColor: '#fff',
+        borderRadius: 15,
+        overflow: 'hidden',
+        alignSelf: 'center',
+        shadowColor: '#999',
+        elevation: 7,
+        marginTop: 10,
+        padding: 10,
+    },
+    addPostUserPic: {
+        width: 50,
+        height: 50,
+        borderRadius: 15,
+        borderWidth: 1,
+        borderColor: '#ccc',
+    },
+    imageContainer: {
+        height: 50,
+        width: 50,
+        borderRadius: 15,
+        backgroundColor: '#f1f1f1',
+        overflow: 'hidden',
+        marginRight: 5,
+        marginLeft: 5,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    buttonContainer: {
+        flex: 1,
+        height: 50,
+        borderRadius: 15,
+        backgroundColor: '#f1f1f1',
+        overflow: 'hidden',
+        marginRight: 5,
+        marginLeft: 10,
+        justifyContent: 'center',
+        alignItems: 'flex-start',
+        paddingLeft: 20,
+    },
+    addPostButtonText: {
+        fontSize: 16,
+        color: '#888',
+    },
 });
 
 export default HomePage;
+

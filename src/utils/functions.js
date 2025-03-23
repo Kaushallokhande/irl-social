@@ -3,7 +3,6 @@ import { apiCall } from "./api";
 import { showToast } from "./error";
 import axios from "axios";
 import {BACKEND_URL} from "@env";
-import { useSelector } from "react-redux";
 
 export const handleLogout = async () => {
     await AsyncStorage.removeItem('token');
@@ -60,12 +59,25 @@ export const handleFormatDateToString = (date) => {
   
     // Format components
     const year = d.getFullYear();
-    const month = (d.getMonth() + 1).toString().padStart(2, "0");
-    const day = d.getDate().toString().padStart(2, "0");
+    const month = d.toLocaleString("en-US", { month: "long" }); // Get full month name
+    const day = d.getDate(); // Get day without leading zero
   
-    return `${year}-${month}-${day}`;
+    return `${day} ${month}, ${year}`;
 };
-  
+
+export const handleFormatTimeToString = (date) => {
+    // Convert input to Date if it's a string
+    const d = typeof date === "string" ? new Date(date) : date;
+
+    // Validate that we have a proper date
+    if (!(d instanceof Date) || isNaN(d)) {
+        return "";
+    }
+
+    // Format time using locale options
+    return d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
+};
+
 // const uploadImage = async (image, userId, token) => {
 
 //     const formData = new FormData();
@@ -109,15 +121,16 @@ export const handleFormatDateToString = (date) => {
 const uploadImage = async (image, userID, token) => {
     try {
         const formData = new FormData();
+        
         formData.append("image", {
-            uri: image.uri, // Correct URI of the selected image
-            type: image.type, // image/jpeg or image/png
-            name: image.fileName, // filename
+            uri: image?.uri || image?.path, // Correct URI of the selected image
+            type: image?.type || image?.mime, // image/jpeg or image/png
+            name: image?.fileName || image?.filename, // filename
         });
         formData.append("userID", userID); // Append userID
 
-        console.log("FORM DATA", formData);
-
+        console.log(formData, "- FORM DATA");
+        
         const response = await axios.post(`${BACKEND_URL}/api/media/upload`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data",

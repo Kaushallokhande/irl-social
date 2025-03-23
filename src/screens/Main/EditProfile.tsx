@@ -9,7 +9,8 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import { apiCall } from '../../utils/api';
 import { showToast } from '../../utils/error';
 import { setUser } from '../../redux/slices/authSlice';
-import { launchImageLibrary } from "react-native-image-picker";
+import ImagePicker from 'react-native-image-crop-picker';
+import SpinningLoader from '../../components/ui/SpinningLoader';
 
 const interestsOptions = [
     { value: "All Professions", label: "All Professions" },
@@ -34,6 +35,9 @@ export default function EditProfile({navigation}) {
     const [interests, setInterests] = useState([]);
     const [isInterestOptionVisible, setIsInterestOptionVisible] = useState(false);
     const [imageUri, setImageUri] = useState<any>(null);
+    const [coverImageUri, setCoverImageUri] = useState<any>(null);
+    const [imageuploadLoading, setImageUploadLoading] = useState<any>(false);
+    const [coverImageuploadLoading, setCoverImageUploadLoading] = useState<any>(false);
 
     useEffect(()=>{
         setName(curUser?.username || '');
@@ -46,7 +50,7 @@ export default function EditProfile({navigation}) {
         setCity(curUser?.profileID?.city || '');
         setInterests(curUser?.profileID?.interests || []);
         setImageUri(curUser?.profileID?.profilePic || '');
-        console.log("curUser?.profileID?.profilePic", curUser?.profileID?.profilePic);
+        setCoverImageUri(curUser?.profileID?.coverPic || '');
         
     },[]);
 
@@ -79,17 +83,14 @@ export default function EditProfile({navigation}) {
             interests: interests,
             website: website
         };
-        console.log("going object", updatedData);
         
         try {
             const response  = await apiCall("/profile/update", "post", updatedData);
             if(response?.statusCode==200)
             {
                 showToast("Profile Updated Successfully");
-                console.log("response.data ",response?.data);
 
                 const userResponse  = await apiCall("/auth/get_user", "post", {userId: curUser?._id});
-                console.log("userResponse ",userResponse);
                 // change redux user data
                 dispatch(setUser({ user: userResponse?.data, token: token }));
                 navigation.goBack();
@@ -98,36 +99,69 @@ export default function EditProfile({navigation}) {
             console.error("Error => ", error?.data || error?.message)
         }
     };
-    const openGallery = () => {
-        const options = {
-          mediaType: "photo",
-          quality: 1,
-        };
+    const openGallery = (type: any) => {
+        ImagePicker.openPicker({
+            width: type=="display" ? 300 : 1000,
+            height: type=="display" ? 300 : 400,
+            cropping: type=="display" ? true : false,
+            cropperCircleOverlay: true,
+            mediaType: "photo",
+        }).then(async (image) => {
+            if(type=="cover")
+                setCoverImageUploadLoading(true);
+            else
+                setImageUploadLoading(true);
     
-        launchImageLibrary(options, async (response) => {
-          if (response.didCancel) {
-            console.log("User cancelled image picker");
-          } else if (response.errorMessage) {
-            console.log("Image Picker Error: ", response.errorMessage);
-          } else {
-            console.log("hey", response.assets[0]);
-            
-            const responseImage = await uploadImage(response.assets[0], curUser?._id, token);
-            if(responseImage?.statusCode==201) {
-                setImageUri(responseImage?.data?.url);
-                const responseDP  = await apiCall("/profile/update-dp", "post", { profilePic: responseImage?.data?.url, userID: curUser?._id });
-                if(responseDP?.statusCode==200) {
-                    console.log("response.data ",responseDP?.data);
+            const responseImage = await uploadImage(image, curUser?._id, token);
+            if (responseImage?.statusCode == 201) {
+                if(type=="cover")
+                    setCoverImageUri(responseImage?.data?.url);
+                else
+                    setImageUri(responseImage?.data?.url);
+                var responseDP = {};
+                if(type=="cover")
+                    responseDP = await apiCall("/profile/update-cover", "post", {
+                        coverPic: responseImage?.data?.url,
+                        userID: curUser?._id,
+                    });
+                else
+                    responseDP = await apiCall("/profile/update-dp", "post", {
+                        profilePic: responseImage?.data?.url,
+                        userID: curUser?._id,
+                    });
+    
+                if (responseDP?.statusCode == 200) {
                     dispatch(setUser({ user: responseDP?.data, token: token }));
                     showToast("Image uploaded successfully");
+                    if(type=="cover")
+                        setCoverImageUploadLoading(false);
+                    else
+                        setImageUploadLoading(false);
                 } else {
                     showToast("Image upload failed");
+                    if(type=="cover")
+                        setCoverImageUploadLoading(false);
+                    else
+                        setImageUploadLoading(false);
                 }
             } else {
                 showToast("Image upload failed");
+                if(type=="cover")
+                    setCoverImageUploadLoading(false);
+                else
+                    setImageUploadLoading(false);
             }
-          }
+        }).catch((error) => {
+            console.error("Image Picker Error: ", error);
+            if(type=="cover")
+                setCoverImageUploadLoading(false);
+            else
+                setImageUploadLoading(false);
         });
+        if(type=="cover")
+            setCoverImageUploadLoading(false);
+        else
+            setImageUploadLoading(false);
     };
     
     if(name=='' && profession=='' && website=='')
@@ -142,6 +176,22 @@ export default function EditProfile({navigation}) {
                 </Text>
             </View>
 
+            {/* COVER IMAGE SECTION */}
+            <View style={styles.coverPictureContainer}>
+                <View  style={styles.coverPictureInnerContainer}>
+                    <Image 
+                        source={{ uri: coverImageUri }} 
+                        style={styles.coverPicture} 
+                    />
+                    <TouchableOpacity 
+                        onPress={()=>openGallery("cover")}
+                        style={styles.editCoverImageIcon}>
+                        { !coverImageuploadLoading && <MaterialCommunityIcons name="camera" size={24} color="#fff" />}
+                        { coverImageuploadLoading && <SpinningLoader />}
+                    </TouchableOpacity>
+                </View>
+            </View>
+
             {/* PROFILE IMAGE SECTION */}
             <View style={styles.displayPictureContainer}>
                 <View  style={styles.displayPictureInnerContainer}>
@@ -150,9 +200,10 @@ export default function EditProfile({navigation}) {
                         style={styles.displayPicture} 
                     />
                     <TouchableOpacity 
-                        onPress={openGallery}
+                        onPress={()=>openGallery("display")}
                         style={styles.editImageIcon}>
-                        <MaterialCommunityIcons name="camera" size={24} color="#fff" />
+                        { !imageuploadLoading && <MaterialCommunityIcons name="camera" size={24} color="#fff" />}
+                        { imageuploadLoading && <SpinningLoader />}
                     </TouchableOpacity>
                 </View>
             </View>
@@ -337,7 +388,47 @@ const styles= StyleSheet.create({
         width: 130,
         height: 130,
         borderRadius: 100,
-        backgroundColor: "#ccc"
+        backgroundColor: "#ccc",
+    },
+    coverPictureContainer: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: "100%",
+        marginBottom: 30,
+    },
+    coverPictureInnerContainer: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: "100%",
+        height: 150,
+        borderRadius: 0,
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20,
+    },
+    coverPicture: {
+        width: "100%",
+        height: 150,
+        borderRadius: 0,
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20,
+        backgroundColor: "#ccc",
+        opacity: 0.5,
+    },
+    editCoverImageIcon: {
+        position: 'absolute',
+        top: "45%",
+        bottom: "45%",
+        right: "45%",
+        left: "45%",
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: '#D81B60',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     editImageIcon: {
         position: 'absolute',
