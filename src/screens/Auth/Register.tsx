@@ -71,7 +71,7 @@ const Register = ({navigation}) => {
                 keyboardShouldPersistTaps="handled"
             >
                 {/* Title and Subtitle */}
-                <Text style={styles.title}>Create Account</Text>
+                <Text style={styles.title}>Welcome to IRL Social</Text>
                 <Text style={styles.subtitle}>
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris finibus justo nisi.
                 </Text>
@@ -174,7 +174,7 @@ const Register = ({navigation}) => {
 
                 {/* Sign Up Button */}
                 <TouchableOpacity style={styles.signUpButton} onPress={handleRegister}>
-                    <Text style={styles.signUpButtonText}>Sign Up</Text>
+                    <Text style={styles.signUpButtonText}>Create account</Text>
                 </TouchableOpacity>
 
                 {/* Login Link */}
@@ -227,8 +227,12 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
     },
     inputFocused: {
-        borderColor: '#d81b60',
-        borderWidth: 1.5,
+        borderColor: 'black',
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
+      //  borderWidth: 1.5,
     },
     passwordContainer: {
         width: '100%',
@@ -250,7 +254,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
     },
     signUpButton: {
-        backgroundColor: '#d81b60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 14,
         paddingHorizontal: 32,
         borderRadius: 10,
@@ -272,7 +276,7 @@ const styles = StyleSheet.create({
         color: '#666',
     },
     loginHighlight: {
-        color: '#d81b60',
+        color: '#1C9E5E',
         fontWeight: '600',
         marginLeft: 10
     },

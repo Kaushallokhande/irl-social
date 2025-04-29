@@ -19,6 +19,8 @@ import AddPost from '../screens/Main/AddPost';
 import Settings from '../screens/Main/Settings';
 import EditPost from '../screens/Main/EditPost';
 import ProfileFFCDetails from '../screens/Main/ProfileFFCDetails';
+import ChatListPage from '../components/screen_components/ChatListPage';
+import WalletPage from '../components/screen_components/WalletPage';
 
 const MainStackNavigator = createStackNavigator();
 
@@ -41,7 +43,9 @@ const MainStack = () => {
             <MainStackNavigator.Screen name={Routes.main.Chat} component={ChatPage} />
             <MainStackNavigator.Screen name={Routes.main.Settings} component={Settings} />
             <MainStackNavigator.Screen name={Routes.main.EditPost} component={EditPost} />
+            <MainStackNavigator.Screen name={Routes.main.WalletPage} component={WalletPage} />
             <MainStackNavigator.Screen name={Routes.main.ProfileFFCDetails} component={ProfileFFCDetails} />
+            <MainStackNavigator.Screen name={Routes.main.ChatListPage} component={ChatListPage} />
         </MainStackNavigator.Navigator>
     );
 };

@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     marginLeft: 80,
   },
   selfCard: {
-    backgroundColor: "#f7bbd1",
+    backgroundColor: "#FFD00033",
     padding: 10,
     marginVertical: 10,
     paddingBottom: 25,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     marginLeft: 80,
   },
   selectedOthersCard: {
-    backgroundColor: "#ccc",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#888",
     padding: 10,

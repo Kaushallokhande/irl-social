@@ -31,6 +31,7 @@ const LoginPage = ({navigation}) => {
             showToast('Please fill in all fields.');
             return;
         }
+        console.log(email,password);
         const response = await apiCall("/auth/login", "post", {
             identifier: email,
             password: password,
@@ -90,7 +91,7 @@ const LoginPage = ({navigation}) => {
     return (
         <View style={styles.container}>
             {/* Title and Subtitle */}
-            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.title}>Welcome to IRL Social</Text>
             <Text style={styles.subtitle}>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris finibus justo nisi,
             </Text>
@@ -216,17 +217,22 @@ const styles = StyleSheet.create({
     },
     forgotPasswordText: {
         fontSize: 14,
-        color: '#d81b60',
+        color: '#1C9E5E',
         fontWeight: '600',
     },
     loginButton: {
         marginTop: 20,
-        backgroundColor: '#d81b60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 12,
         paddingHorizontal: 32,
         borderRadius: 10,
         elevation: 3,
         width: width * .9,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3
+
     },
     loginButtonText: {
         color: '#fff',
@@ -247,7 +253,7 @@ const styles = StyleSheet.create({
         color: '#666',
     },
     signupHighlight: {
-        color: '#d81b60',
+        color: '#1C9E5E',
         fontWeight: '600',
         marginLeft: 10,
     },

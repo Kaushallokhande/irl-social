@@ -1,3 +1,5 @@
+
+
 export const Routes = {
     auth: {
         SplashNewUser: "SplashNewUser",
@@ -26,5 +28,7 @@ export const Routes = {
         Settings: "Settings",
         EditPost: "EditPost",
         ProfileFFCDetails: "ProfileFFCDetails",
+        WalletPage:"WalletPage",
+        ChatListPage:"ChatListPage",
     },
 };

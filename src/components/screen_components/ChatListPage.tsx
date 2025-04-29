@@ -69,7 +69,6 @@ export default function ChatListPage() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         style={styles.container}>
 
-        {/* Header */}
         <View style={styles.header}>
           <View style={styles.searchInputContainer}>
             <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
@@ -84,7 +83,6 @@ export default function ChatListPage() {
           </View>
         </View>
 
-        {/* Chats List */}
         { chats && chats?.map((conversation, index) => (
           <View key={index}>
             <ConversationCard

@@ -1,11 +1,11 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decrypt } from "./encryption.js";
-import { BACKEND_URL } from "@env";
+ import {BACKEND_URL} from '@env';
 
 const apiClient = axios.create({
-    baseURL: `${BACKEND_URL}/api`,
-    timeout: 10000,
+    baseURL: `${process.env.BACKEND_URL}/api`,
+    timeout: 50000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -28,7 +28,7 @@ apiClient.interceptors.request.use(
 export const apiCall = async (endpoint, type = "post", body: any = null) => {
     try {
         
-        const config = { method: type, url: endpoint };
+        const config = { method: type, url: endpoint ,data:null};
         if (body) {
             config.data = body;
         }
@@ -39,12 +39,12 @@ export const apiCall = async (endpoint, type = "post", body: any = null) => {
         
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
-            return JSON.parse(decryptedData);
+            return JSON.parse(decryptedData as string);
         }
         return response?.data;
     } catch (error) {
         console.error("[API ERROR]", error);
-        // console.error("[API ERROR]", error?.response?.data || error?.message);
+        console.error("[API ERROR]", error?.response?.data || error?.message);
         return error?.response?.data || error?.message;
         // throw error;
     }

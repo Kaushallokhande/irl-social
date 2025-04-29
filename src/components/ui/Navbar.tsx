@@ -1,60 +1,80 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Dimensions, Image } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import selTab from '../../assets/navSelector.png';
 
 const { width } = Dimensions.get('window');
 
 const Navbar = ({ currentScreen, setCurScreen }: any) => {
-
     return (
         <View style={styles.navBar}>
-
-            <TouchableOpacity 
-                onPress={()=>setCurScreen('home')}
-                style={styles.navItem}>
-                <MaterialCommunityIcons name={`${currentScreen === "home" ? "home-variant": "home-variant-outline"}`} size={24} color={`${currentScreen === "home" ? "#d81b60" : "#000"}`} />
-                <Text style={styles.navText}>Home</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "home" ? 1 : 0}} />
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-                onPress={()=>setCurScreen('network')}
-                style={styles.navItem}>
-                <Ionicons name={`${currentScreen === "network" ? "heart": "heart-outline"}`} size={24} color={`${currentScreen === "network" ? "#d81b60" : "#000"}`} />
-                <Text style={styles.navText}>Network</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "network" ? 1 : 0}} />
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-                onPress={()=>setCurScreen('chat')}
-                style={styles.navItem}>
-                <Ionicons name={`${currentScreen === "chat" ? "notifications-sharp": "notifications-outline"}`} size={24} color={`${currentScreen === "chat" ? "#d81b60" : "#000"}`} />
-                <Text style={styles.navText}>Chat</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "chat" ? 1 : 0}} />
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-                onPress={()=>setCurScreen('wallet')}
-                style={styles.navItem}>
-                <MaterialCommunityIcons name={`${currentScreen === "wallet" ? "wallet": "wallet-outline"}`} size={24} color={`${currentScreen === "wallet" ? "#d81b60" : "#000"}`} />
-                <Text style={styles.navText}>Wallet</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "wallet" ? 1 : 0}} />
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-                onPress={()=>setCurScreen('profile')}
-                style={styles.navItem}>
-                <MaterialCommunityIcons name={`${currentScreen === "profile" ? "account": "account-outline"}`} size={24} color={`${currentScreen === "profile" ? "#d81b60" : "#000"}`} />
-                <Text style={styles.navText}>Profile</Text>
-                <Image source={selTab} style={{...styles.navSelector, opacity: currentScreen === "profile" ? 1 : 0}} />
-            </TouchableOpacity>
-
+            {navItems.map((item) => (
+                <TouchableOpacity
+                    key={item.key}
+                    onPress={() => setCurScreen(item.key)}
+                    style={styles.navItem}
+                    activeOpacity={0.8}
+                >
+                    {currentScreen === item.key && (
+                        <View style={styles.circleHighlight} />
+                    )}
+                    {item.iconLib === 'MaterialCommunityIcons' ? (
+                        <MaterialCommunityIcons
+                            name={currentScreen === item.key ? item.iconActive : item.iconInactive}
+                            size={24}
+                            color={currentScreen === item.key ? "#FFD000" : "#909090"}
+                        />
+                    ) : (
+                        <Ionicons
+                            name={currentScreen === item.key ? item.iconActive : item.iconInactive}
+                            size={24}
+                            color={currentScreen === item.key ? "#FFD000" : "#909090"}
+                        />
+                    )}
+                    <Text style={styles.navText}>{item.label}</Text>
+                </TouchableOpacity>
+            ))}
         </View>
     );
 };
 
+const navItems = [
+    {
+        key: 'home',
+        label: 'Home',
+        iconLib: 'MaterialCommunityIcons',
+        iconActive: 'home-variant',
+        iconInactive: 'home-variant-outline',
+    },
+    {
+        key: 'network',
+        label: 'Follow',
+        iconLib: 'Ionicons',
+        iconActive: 'heart',
+        iconInactive: 'heart-outline',
+    },
+    {
+        key: 'AddPost',
+        label: 'Create',
+        iconLib: 'Ionicons',
+        iconActive: 'add',
+        iconInactive: 'add-outline',
+    },
+    {
+        key: 'Alert',
+        label: 'Alert',
+        iconLib: 'MaterialCommunityIcons',
+        iconActive: 'bell',
+        iconInactive: 'bell-outline',
+    },
+    {
+        key: 'profile',
+        label: 'Profile',
+        iconLib: 'MaterialCommunityIcons',
+        iconActive: 'account',
+        iconInactive: 'account-outline',
+    },
+];
 
 const styles = StyleSheet.create({
     navBar: {
@@ -62,24 +82,32 @@ const styles = StyleSheet.create({
         justifyContent: 'space-around',
         alignItems: 'center',
         paddingTop: 10,
-        backgroundColor: '#fff',
+        paddingBottom: 5,
+        backgroundColor: '#212121',
         borderTopColor: '#eaeaea',
     },
     navItem: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        width: width/5,
-        paddingHorizontal: width/30
-    },
-    navSelector: {
-        width: "100%",
-        height: 10,
-        marginTop: 5,
+        justifyContent: 'center',
+        width: width / 5,
+        paddingVertical: 5,
     },
     navText: {
         fontSize: 12,
-        color: '#000',
+        color: '#D9D9D9',
+        marginTop: 2,
+    },
+    circleHighlight: {
+        position: 'absolute',
+        top: -8,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: '#FFD000',
+        opacity: 0.25,
+        zIndex: -1,
     },
 });
 

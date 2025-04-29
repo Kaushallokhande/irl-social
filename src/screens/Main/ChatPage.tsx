@@ -303,6 +303,11 @@ export default function ChatPage() {
           }
           <Text style={styles.name}>{user?.username}</Text>
         </TouchableOpacity>
+        <View style={{flex:1,alignItems:'flex-end'}}>
+          <TouchableOpacity>
+            <MaterialCommunityIcons name="dots-vertical" size={24} color="#000" />
+          </TouchableOpacity>
+          </View>
         <View style={{display: "flex", flexDirection: "row", gap: 20}}>
           { selectedMessage && !deleteLoading &&
             <TouchableOpacity 
@@ -361,8 +366,6 @@ export default function ChatPage() {
           </TouchableOpacity>
         </View>
       }
-      
-      {/* Message Input */}
       <View style={styles.messageInputContainer}>
         <TextInput
           style={styles.messageInput}
@@ -374,10 +377,11 @@ export default function ChatPage() {
           multiline={true}
         />
         <TouchableOpacity style={styles.sendButton} onPress={ locationSending ? null : handleSendLocation}>
-          { locationSending ? <SpinningLoader /> : <MaterialCommunityIcons name="map-marker" size={25} color="#fff" />}
+          { locationSending ? <SpinningLoader /> : <MaterialCommunityIcons name="map-marker" size={30} color="#fff" />}
         </TouchableOpacity>
         <TouchableOpacity style={styles.sendButton} onPress={ messageToReply ? handleSendReplyToMessage : handleSendMessage}>
-          <MaterialCommunityIcons name="send" size={25} color="#fff" />
+        <MaterialCommunityIcons name="send-circle-outline" size={30} color="white" />
+
         </TouchableOpacity>
       </View>
       
@@ -406,6 +410,9 @@ const styles = StyleSheet.create({
       justifyContent: "space-between",
       alignItems: "center",
       marginBottom: 10,
+      borderBottomWidth: 3,
+      borderBottomColor: '#ddd',
+      paddingBottom: 10,
     },
     messageToReplyContainer: {
       display: "flex", 
@@ -437,11 +444,18 @@ const styles = StyleSheet.create({
         padding: 5
     },
     messageInputContainer: {
-      height: 70,
+      height: 50,
       display: "flex",
+      backgroundColor:"#ffffff",
       flexDirection: "row",
       justifyContent: "flex-start",
       alignItems: "center",
+      borderRadius: 10,
+      borderTopWidth: 1,
+      borderLeftWidth: 1,
+      borderRightWidth: 2,
+      borderBottomWidth: 2,
+      marginBottom:8
     },
     messageInput: {
       flex: 1,
@@ -449,18 +463,18 @@ const styles = StyleSheet.create({
       flexDirection: "row",
       justifyContent: "flex-start",
       alignItems: "flex-start",
-      height: 50,
+      height: 40,
       maxHeight: 100,
       borderRadius: 10,
       padding: 10,
       fontSize: 16,
       color: '#000',
-      backgroundColor: "#f1f1f1"
+     // backgroundColor: "#f1f1f1"
   },
   sendButton: {
-      height: 50, 
-      width: 50,
-      backgroundColor: "#D81B60",
+      height: 40, 
+      width: 40,
+      backgroundColor: "#1C9E5E",
       borderRadius: 10,
       marginLeft: 10,
       display: "flex",

@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
         height: 10,
     },
     nextButton: {
-        backgroundColor: '#d81b60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 12,
         paddingHorizontal: 32,
         borderRadius: 10,
@@ -193,6 +193,11 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: height * 0.04,
         width: width * .9,
+        borderTopWidth: 1,
+        borderLeftWidth:1,
+        borderRightWidth:3,
+        borderBottomWidth:3,
+        //elevation:10
 
     },
     nextText: {
