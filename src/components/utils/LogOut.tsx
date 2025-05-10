@@ -52,5 +52,6 @@ const styles= StyleSheet.create({
         backgroundColor: "red",
         padding: 10,
         borderRadius: 10,
+        
     },
 });

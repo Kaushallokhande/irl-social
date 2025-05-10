@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {apiCall} from '../../utils/api';
+import Share from 'react-native-share';
 import {useDispatch, useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 const {width} = Dimensions.get('window');
@@ -20,6 +21,7 @@ import {Routes} from '../../navigators/RouteNames';
 import defaultUserImage from '../../assets/default_user.png';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import logo from '../../assets/logo.png';
+import img from '../../assets/logo.png';
 import IRLLogo from '../utils/IRLLogo';
 import {decode} from 'html-entities';
 
@@ -29,12 +31,13 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
+  console.log('posts', posts);
   // console.log(curUser);
-//   const keys = Object.keys(posts); // ['a', 'b', 'c']
-// const lastKey = keys[keys.length - 1];
-// const lastPost = posts[lastKey];
+  //   const keys = Object.keys(posts); // ['a', 'b', 'c']
+  // const lastKey = keys[keys.length - 1];
+  // const lastPost = posts[lastKey];
 
-// console.log("Last post:", lastPost);
+  // console.log("Last post:", lastPost);
 
   useEffect(() => {
     getPosts();
@@ -213,50 +216,67 @@ const HomePage = () => {
     await getPosts();
     setRefreshing(false);
   }, []);
-  const getProfileByuserID = async userID => {
+  //  const getProfileByuserID = async (userID => {
+  //   try {
+  //     const response = await apiCall(`/users/${userID}`, 'get');
+  //     if (response?.statusCode === 200) {
+  //       return response?.data;
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching user profile:', error);
+  //   }
+  //   return null;
+  // };
+
+  // const getLikeText = async (likes, curUser) => {
+  //   if (!likes || likes.length === 0) return '';
+
+  //   if (likes.length === 1) {
+  //     const likerProfile = await getProfileByuserID(likes[0]?.userID);
+  //     return `liked by ${likerProfile?.username || 'someone'}`;
+  //   }
+
+  //   const otherLikers = likes.filter(like => like?.userID !== curUser?._id);
+  //   const userLiked = likes.some(like => like?.userID === curUser?._id);
+
+  //   if (userLiked) {
+  //     if (otherLikers.length === 0) {
+  //       return 'you liked this';
+  //     } else if (otherLikers.length === 1) {
+  //       const otherUser = await getProfileByuserID(otherLikers[0]?.userID);
+  //       return `liked by you and ${otherUser?.username || '1 other'}`;
+  //     } else {
+  //       return `liked by you and ${otherLikers.length} others`;
+  //     }
+  //   } else {
+  //     const first = await getProfileByuserID(otherLikers[0]?.userID);
+  //     if (otherLikers.length === 1) {
+  //       return `liked by ${first?.username}`;
+  //     } else if (otherLikers.length === 2) {
+  //       const second = await getProfileByuserID(otherLikers[1]?.userID);
+  //       return `liked by ${first?.username} and ${second?.username}`;
+  //     } else {
+  //       return `liked by ${first?.username} and ${
+  //         otherLikers.length - 1
+  //       } others`;
+  //     }
+  //   }
+  // };
+  const sharePost = async postData => {
+    console.log('pp', postData);
+    const options = {
+      title: 'Share Post',
+      message:
+        `Hey, check out this post by ${postData?.userID.username} on IRL Social:\n\n` +
+        `https://www.app.irlsocial.in/post/${postData?._id}\n\n` +
+        `If you found this Social Networking app useful, join here:\n` +
+        `https://www.app.irlsocial.in!`,
+    };
+
     try {
-      const response = await apiCall(`/users/${userID}`, 'get');
-      if (response?.statusCode === 200) {
-        return response?.data;
-      }
+      await Share.open(options);
     } catch (error) {
-      console.error('Error fetching user profile:', error);
-    }
-    return null;
-  };
-
-  const getLikeText = async (likes, curUser) => {
-    if (!likes || likes.length === 0) return '';
-
-    if (likes.length === 1) {
-      const likerProfile = await getProfileByuserID(likes[0]?.userID);
-      return `liked by ${likerProfile?.username || 'someone'}`;
-    }
-
-    const otherLikers = likes.filter(like => like?.userID !== curUser?._id);
-    const userLiked = likes.some(like => like?.userID === curUser?._id);
-
-    if (userLiked) {
-      if (otherLikers.length === 0) {
-        return 'you liked this';
-      } else if (otherLikers.length === 1) {
-        const otherUser = await getProfileByuserID(otherLikers[0]?.userID);
-        return `liked by you and ${otherUser?.username || '1 other'}`;
-      } else {
-        return `liked by you and ${otherLikers.length} others`;
-      }
-    } else {
-      const first = await getProfileByuserID(otherLikers[0]?.userID);
-      if (otherLikers.length === 1) {
-        return `liked by ${first?.username}`;
-      } else if (otherLikers.length === 2) {
-        const second = await getProfileByuserID(otherLikers[1]?.userID);
-        return `liked by ${first?.username} and ${second?.username}`;
-      } else {
-        return `liked by ${first?.username} and ${
-          otherLikers.length - 1
-        } others`;
-      }
+      console.error('Error sharing post:', error);
     }
   };
 
@@ -352,24 +372,22 @@ const HomePage = () => {
               <Text style={styles?.buttonText}>like</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity
+          {/* <TouchableOpacity
             onPress={() => {
               navigation.navigate(Routes.main.Post, {post: item});
             }}
             style={styles?.bottomButtons}>
-            {/* <Text style={styles?.buttonText}>Comment</Text> */}
+            <Text style={styles?.buttonText}>Comment</Text>
             <MaterialCommunityIcons
               name="comment-outline"
               size={20}
               color="#000"
             />
-            {/* <Text style={styles?.buttonText}>{item?.numOfComments}</Text> */}
+            <Text style={styles?.buttonText}>{item?.numOfComments}</Text>
             <Text style={styles?.buttonText}>Comment</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <TouchableOpacity
-            onPress={() => {
-              navigation.navigate(Routes.main.Post, {post: item});
-            }}
+            onPress={() => sharePost(item)}
             style={styles?.bottomButtons}>
             <MaterialCommunityIcons
               name="share-variant"
@@ -385,15 +403,29 @@ const HomePage = () => {
           </TouchableOpacity>
         </View>
       </View>
-     
 
       <View style={styles.likesAndCommentsRow}>
         <View style={styles.likesInfo}>
           {item?.likes?.length > 0 && (
             <View style={styles.likeProfilePreview}>
-              {/* Like icon */}
-              <View style={styles.likeIconCircle}>
-                <MaterialCommunityIcons name="heart" size={14} color="#fff" />
+              {/* <View style={styles.likeIconCircle}>
+                <Image
+                  style={{width: 30, height: 30}}
+                  source={item?.likes?.[0]?.profilePic || defaultUserImage}
+                />
+              </View> */}
+              <View style={styles.avatarContainer}>
+                <Image source={img} style={styles.categoryAvatar} />
+               
+                <Image
+                  source={img}
+                  style={[styles.categoryAvatar, styles.overlappingAvatar]}
+                />
+                 <Image
+                  source={img}
+                  style={[styles.categoryAvatar,styles.overlappingAvatar2]}
+                />
+               
               </View>
               <Text style={styles.likeText}>
                 {item?.liked
@@ -401,17 +433,17 @@ const HomePage = () => {
                     ? `Liked by You and ${item?.likes?.length - 1} others`
                     : 'You liked this'
                   : item?.likes?.length > 1
-                  ? `${item?.likes?.[0]?.userID?.username || 'Someone'} and ${
+                  ? `${item?.likes?.[0]?.username || 'Someone'} and ${
                       item?.likes?.length - 1
                     } others`
-                  : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
+                  : `${item?.likes?.[0]?.username || 'Someone'}`}
               </Text>
             </View>
           )}
         </View>
-        <Text style={styles.commentCountText}>
+        {/* <Text style={styles.commentCountText}>
           {item?.numOfComments || 0} comments
-        </Text>
+        </Text> */}
       </View>
     </View>
   );
@@ -425,25 +457,31 @@ const HomePage = () => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-
-          <View style={{
-            display:'flex',
-            flexDirection:'row',
-            justifyContent:'space-between',
-            alignItems:'center',
-            padding:15,
-            backgroundColor:'#fff',
+        <View
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: 15,
+            backgroundColor: '#fff',
           }}>
-            <View>
-              {/* <Image source={logo}/> */}
-              <IRLLogo/>
-            </View>
-            <View>
-              <TouchableOpacity onPress={()=>navigation.navigate(Routes.main.ChatListPage)}>
-              <MaterialCommunityIcons name="send-outline" size={24} color="#000" />
-              </TouchableOpacity>
-            </View>
+          <View>
+            {/* <Image source={logo}/> */}
+            <IRLLogo />
           </View>
+          <View>
+            <TouchableOpacity
+              onPress={() => navigation.navigate(Routes.main.ChatListPage)}>
+              <MaterialCommunityIcons
+                name="send-outline"
+                size={30}
+                color="#000"
+                style={{transform: [{rotate: '-45deg'}]}}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
         {/* <View style={styles?.addPostSection}>
           <TouchableOpacity
             onPress={() => {
@@ -463,6 +501,7 @@ const HomePage = () => {
             <Text style={styles?.addPostButtonText}>Start a post...</Text>
           </TouchableOpacity>
         </View>  */}
+
         <View style={styles?.listContainer}>
           {posts?.map(item => (
             <View key={item?._id}>{renderProfile({item})}</View>
@@ -604,10 +643,11 @@ const styles = StyleSheet.create({
   },
 
   bottomButtons: {
-    minWidth: width * 0.22,
+    minWidth: width * 0.23,
     flex: 1,
-    height: 25,
-    borderRadius: 4,
+    height: 28,
+    borderRadius: 8,
+    padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -643,15 +683,38 @@ const styles = StyleSheet.create({
     fontWeight: 'medium',
     color: '#000',
   },
-    likeIconCircle: {
-      backgroundColor: '#D81B60',
-      borderRadius: 12,
-      width: 24,
-      height: 24,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginRight: 6,
-    },
+  likeIconCircle: {
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 6,
+  },
+  avatarContainer: {
+    flexDirection: 'row',
+    position: 'relative',
+    width: 56,
+    height: 32,
+    marginLeft:-2,
+    gap:5
+  },
+  categoryAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    position: 'absolute',
+    marginLeft:-2,
+
+  },
+  overlappingAvatar: {
+    left: 15,
+  },
+  overlappingAvatar2: {
+    left: 30,
+  },
   likesAndCommentsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

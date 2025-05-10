@@ -6,6 +6,7 @@ import {
     TouchableOpacity,
     StyleSheet,
     Dimensions,
+    ScrollView
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { apiCall } from '../../utils/api';
@@ -90,13 +91,13 @@ const LoginPage = ({navigation}) => {
 
     return (
         <View style={styles.container}>
-            {/* Title and Subtitle */}
+          {/* <View style={styles.imagePlaceholder}></View> */}
+        
+        
             <Text style={styles.title}>Welcome to IRL Social</Text>
             <Text style={styles.subtitle}>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris finibus justo nisi,
             </Text>
-
-            {/* Email Input */}
             <TextInput
                 style={[styles.input, emailFocused && styles.inputFocused]}
                 placeholder="Username or Email"
@@ -178,33 +179,51 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 30,
     },
+    imagePlaceholder: {
+        width: width ,
+        height: height * 0.37,
+       // borderRadius: 50,
+        backgroundColor: '#D9D9D9',
+        marginBottom: 30,
+        marginTop:-85,
+        borderBottomLeftRadius:50,
+        borderBottomRightRadius:50,
+    },
     input: {
         width: '100%',
-        backgroundColor: 'transparent',
+        backgroundColor: '#FCF7F1',
         borderRadius: 10,
-        padding: 15,
+        padding: 10,
         fontSize: 16,
         color: '#333',
         marginBottom: 15,
         borderWidth: 1,
-        borderColor: '#ccc',
+       
+        borderBottomWidth: 3,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
     },
     inputFocused: {
-        borderColor: '#d81b60',
+        borderColor: '#000',
         borderWidth: 1.5,
     },
     passwordContainer: {
         width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'transparent',
+        backgroundColor: '#FCF7F1',
         borderRadius: 10,
         borderWidth: 1,
         borderColor: '#ccc',
+        borderBottomWidth: 3,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
     },
     passwordInput: {
         flex: 1,
-        padding: 15,
+        padding: 10,
         fontSize: 16,
         color: '#333',
     },

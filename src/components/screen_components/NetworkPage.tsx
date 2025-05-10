@@ -1,3 +1,4 @@
+
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
@@ -23,15 +24,17 @@ const NetworkPage = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const profiles = useSelector((state: RootState) => state?.content?.profiles);
+  //console.log(profiles);
   const profilesFilter = useSelector(
     (state: RootState) => state?.filter?.profilesFilter,
   );
   const [refreshing, setRefreshing] = useState(false);
+  const curUser = useSelector((state: RootState) => state?.auth?.user);
+// console.log(curUser.profileID?.following)
   const interestColors = ['#FF728C', '#FFD000', '#7542C9', '#1C9E5E'];
   useEffect(() => {
     fetchFilteredProfiles();
   }, []);
-
   const fetchFilteredProfiles = async () => {
     try {
       const response = await apiCall('/profile/filter', 'post', profilesFilter);
@@ -40,13 +43,40 @@ const NetworkPage = () => {
       console.error('No profiles found');
     }
   };
+  const follow = async (item) => {
+      
+        try {
+         
+          const response = await apiCall('/follow/', 'post', {
+            follower_id: curUser?._id, 
+            following_id: item?.userID
+          });
+          console.log(response);
+          if(response?.success){
+            fetchFilteredProfiles();
+          }
+        } catch (err) {
+          console.error('Error following user:', err);
+        }
+      }
+
+      // const isFollowing=(item)=>{
+      //   try{
+      //     const response =await apiCall('/follow/isFollowing', 'post',{
+      //       follower_id: curUser?._id, 
+      //       following_id: item?.userID
+      //     });
+      //   }
+      // }
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchFilteredProfiles();
     setRefreshing(false);
   }, []);
-
+//  console.log(profiles);
   const renderProfile = ({item}) => (
+   
     <View style={styles?.card}>
       {/* Cover Photo */}
       {item?.profilePic && item?.profilePic != '' ? (
@@ -75,9 +105,10 @@ const NetworkPage = () => {
               size={20}
               color="#1C9E5E"
             />
+            {/* curUser?.profileID?.following */}
             <View style={{flex: 1, alignItems: 'flex-end'}}>
-              <TouchableOpacity style={styles?.followButton}>
-                <Text style={styles?.followButtonText}>Follow</Text>
+              <TouchableOpacity style={styles?.followButton} onPress={()=>follow(item)}>
+                <Text style={styles?.followButtonText}>{item.followers.some(id=>curUser?.profileID?.following.includes(id))?"Following":"Follow"}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -145,7 +176,9 @@ const NetworkPage = () => {
       </View>
     </View>
   );
+ // console.log("p",profiles.followers);
   if (profiles === null) return <Text style={styles.ErrorText}>Loading</Text>;
+  
   else if (profiles?.length === 0)
     return <Text style={styles.ErrorText}>No profiles found</Text>;
   else if (profiles && profiles?.length !== 0)

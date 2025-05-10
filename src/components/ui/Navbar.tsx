@@ -54,8 +54,8 @@ const navItems = [
         iconInactive: 'heart-outline',
     },
     {
-        key: 'AddPost',
-        label: 'Create',
+        key: 'wallet',
+        label: 'Wallet',
         iconLib: 'Ionicons',
         iconActive: 'add',
         iconInactive: 'add-outline',

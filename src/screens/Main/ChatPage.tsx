@@ -13,7 +13,8 @@ import { getLocationUrl } from '../../utils/get_location';
 import { useSocket } from '../../sockets/SocketContext';
 import defaultUserImage from "../../assets/default_user.png";
 import { Routes } from '../../navigators/RouteNames';
-
+import { Keyboard } from 'react-native';
+import EmojiSelector from 'react-native-emoji-selector';
 export default function ChatPage() {
   const navigation = useNavigation();
   const { socket } = useSocket();
@@ -30,6 +31,8 @@ export default function ChatPage() {
   const user = route?.params?.userData || "";
   const [MESSAGES, setMESSAGES] = useState<any>(chatData?.[conversationID] || []);
   const [messageLoading, setMessageLoading] = useState(true);
+  const [showEmojiPicker, setShowEmojiPicker]=useState(false);
+  const inputRef=useRef(null);
   const scrollViewRef = useRef(null);
 
   useEffect(() => {
@@ -367,6 +370,10 @@ export default function ChatPage() {
         </View>
       }
       <View style={styles.messageInputContainer}>
+        <TouchableOpacity onPress={()=>{
+          Keyboard.dismiss();
+          setShowEmojiPicker(!showEmojiPicker);
+        }}><MaterialCommunityIcons name="emoticon-outline" size={30} color="#aaa" style={{ marginHorizontal: 5 }} /></TouchableOpacity>
         <TextInput
           style={styles.messageInput}
           placeholder="Type a message..."
@@ -375,15 +382,27 @@ export default function ChatPage() {
           value={messageInput}
           onChangeText={(text) => setMessageInput(text)}
           multiline={true}
+          onFocus={() => setShowEmojiPicker(false)}
         />
         <TouchableOpacity style={styles.sendButton} onPress={ locationSending ? null : handleSendLocation}>
           { locationSending ? <SpinningLoader /> : <MaterialCommunityIcons name="map-marker" size={30} color="#fff" />}
         </TouchableOpacity>
         <TouchableOpacity style={styles.sendButton} onPress={ messageToReply ? handleSendReplyToMessage : handleSendMessage}>
-        <MaterialCommunityIcons name="send-circle-outline" size={30} color="white" />
+        <MaterialCommunityIcons style={{transform:[{rotate:'-45deg'}]}}  name="send-circle-outline" size={30} color="white" />
 
         </TouchableOpacity>
       </View>
+      {showEmojiPicker&&(
+        <EmojiSelector onEmojiSelected={(emoji)=>
+          setMessageInput((prev)=>prev+ emoji)
+        }
+        showSearchBar={false}
+        showTabs={true}
+        categories={['all']}
+        columns={8}
+        style={{height:250}}
+        />
+      )}
       
     </View>
   )
@@ -393,7 +412,7 @@ const styles = StyleSheet.create({
     container: {
       flex: 1,
       display: "flex",
-      backgroundColor: "#fff",
+      backgroundColor: "#FCF7F1",
       padding: 15,
       paddingBottom: 0
     },

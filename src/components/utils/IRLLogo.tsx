@@ -15,7 +15,7 @@ const IRLLogo = () => {
           marginRight: 2,
           borderRadius: 3,
         }}>
-        <Text style={{ color: '#FF7DA4', fontSize: 22, fontWeight: 'bold' }}>I</Text>
+        <Text style={{ color: '#FF7DA4', fontSize: 28, fontWeight: 'bold' }}>I</Text>
       </View>
 
       {/* r */}
@@ -29,7 +29,7 @@ const IRLLogo = () => {
           
           borderRadius: 3,
         }}>
-        <Text style={{ color: '#FFCC00', fontSize: 22, fontWeight: 'bold' }}>r</Text>
+        <Text style={{ color: '#FFCC00', fontSize: 28, fontWeight: 'bold' }}>r</Text>
       </View>
 
       {/* l */}
@@ -40,15 +40,15 @@ const IRLLogo = () => {
         //  backgroundColor: '#6D3FC6',
           justifyContent: 'center',
           alignItems: 'center',
-          marginRight: 6, // increased gap between "irl" and "Social"
+          marginRight: 6, 
           borderRadius: 3,
         }}>
-        <Text style={{ color: '#6D3FC6', fontSize: 22, fontWeight: 'bold' }}>l</Text>
+        <Text style={{ color: '#6D3FC6', fontSize: 28, fontWeight: 'bold' }}>l</Text>
       </View>
 
       {/* Social */}
       <View>
-        <Text style={{ fontSize: 20, fontWeight: '800', color: '#000' }}>Social</Text>
+        <Text style={{ fontSize: 30, fontWeight: '800', color: '#000' }}>Social</Text>
       </View>
     </View>
   );

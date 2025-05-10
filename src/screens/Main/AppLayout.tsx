@@ -13,6 +13,7 @@ import WalletPage from '../../components/screen_components/WalletPage';
 import SearchPage from '../../components/screen_components/SearchPage';
 import NotificationPage from './NotificationPage';
 import AddPost from '../Main/AddPost';
+import SearchCategoryPage from '../../components/screen_components/SearchCategoryPage';
 
 const AppLayout = ({navigation}) => {
   const token = useSelector((state: RootState) => state?.auth?.token);
@@ -30,7 +31,7 @@ const AppLayout = ({navigation}) => {
   return (
     <View style={styles.container}>
       {/* top bar */}
-      {(curScreen !== 'home' && curScreen !== 'Alert') && (
+      {curScreen !== 'home' && curScreen !== 'Alert' && (
         <Topbar
           navigation={navigation}
           currentScreen={curScreen}
@@ -44,6 +45,7 @@ const AppLayout = ({navigation}) => {
       <View style={styles.content}>
         {curScreen === 'home' && <HomePage />}
         {curScreen === 'network' && <NetworkPage />}
+        {/* {curScreen === 'network' && <SearchCategoryPage />} */}
         {curScreen === 'profile' && (
           <ProfilePage
             userData={curUser}
@@ -52,7 +54,8 @@ const AppLayout = ({navigation}) => {
           />
         )}
         {/* {curScreen === 'chat' && <ChatListPage />} */}
-        {curScreen === 'AddPost' && <AddPost />}
+        {curScreen === 'wallet' && <WalletPage />}
+        {/* {curScreen === 'AddPost' && <AddPost />} */}
         {curScreen === 'Alert' && <NotificationPage navigation={navigation} />}
         {curScreen === 'search' && <SearchPage inputSearch={inputSearch} />}
       </View>

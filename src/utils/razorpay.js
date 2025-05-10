@@ -1,6 +1,8 @@
 import { apiCall } from "./api";
 import { showToast } from "./error";
 import RazorpayCheckout from "react-native-razorpay";
+import { decrypt } from "./encryption";
+// import CryptoJS from 'crypto-js';
 
 const verifyRazorpayPayment = async (paymentResponse, userID, amount, onSuccess) => {
     try {
@@ -26,12 +28,14 @@ const verifyRazorpayPayment = async (paymentResponse, userID, amount, onSuccess)
 };
 
 export const handlePayment = async (amount, userID, email, mobile, onSuccess, ...otherProps) => {
+
     try {
-        
+        console.log("amount",amount);
+        console.log("userID",userID);
         const orderData = await apiCall("/payments/create-order", "post", { amount, userID });
-
-        if (!orderData.data) throw new Error("Order creation failed");
-
+        // console.log("orderData", orderData);
+        const decryptedAmount = decrypt(orderData?.encrypted);
+        console.log("decryptedAmount", decryptedAmount);
         const options = {
             key: process.env.NEXT_PUBLIC_RZP_ID, // Ensure this is correctly set in your .env file
             amount: orderData.data.amount,

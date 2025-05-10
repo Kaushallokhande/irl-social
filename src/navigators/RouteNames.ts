@@ -30,5 +30,6 @@ export const Routes = {
         ProfileFFCDetails: "ProfileFFCDetails",
         WalletPage:"WalletPage",
         ChatListPage:"ChatListPage",
+        SearchCategoryPage:"SearchCategoryPage",
     },
 };

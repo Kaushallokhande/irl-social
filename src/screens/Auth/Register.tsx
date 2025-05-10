@@ -70,6 +70,7 @@ const Register = ({navigation}) => {
                 contentContainerStyle={styles.scrollContainer}
                 keyboardShouldPersistTaps="handled"
             >
+                <View style={styles.imagePlaceholder}></View>
                 {/* Title and Subtitle */}
                 <Text style={styles.title}>Welcome to IRL Social</Text>
                 <Text style={styles.subtitle}>
@@ -202,11 +203,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: width * 0.05,
     },
+    imagePlaceholder: {
+        width: width ,
+        height: height * 0.5,
+       // borderRadius: 50,
+        backgroundColor: '#D9D9D9',
+        marginBottom: 30,
+        marginTop:-85,
+        borderBottomLeftRadius:50,
+        borderBottomRightRadius:50,
+    },
     title: {
         fontSize: 32,
         fontWeight: '700',
         color: '#333',
-        marginTop: height * 0.08,
+        marginTop: height * 0.02,
         marginBottom: 10,
     },
     subtitle: {
@@ -217,14 +228,18 @@ const styles = StyleSheet.create({
     },
     input: {
         width: '100%',
-        backgroundColor: 'transparent',
+        backgroundColor: '#FCF7F1',
         borderRadius: 10,
-        padding: 15,
+        padding: 8,
         fontSize: 16,
-        color: '#333',
+        color: '#000',
         marginBottom: 15,
         borderWidth: 1,
-        borderColor: '#ccc',
+        borderColor: '#000',
+        borderTopWidth:1,
+        borderLeftWidth:1,
+        borderRightWidth:3,
+        borderBottomWidth:3,
     },
     inputFocused: {
         borderColor: 'black',
@@ -238,15 +253,20 @@ const styles = StyleSheet.create({
         width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'transparent',
+        backgroundColor: '#FCF7F1',
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#ccc',
+       // borderColor: '#ccc',
         marginBottom: 15,
+        borderColor: '#000',
+        borderTopWidth:1,
+        borderLeftWidth:1,
+        borderRightWidth:3,
+        borderBottomWidth:3,
     },
     passwordInput: {
         flex: 1,
-        padding: 15,
+        padding: 8,
         fontSize: 16,
         color: '#333',
     },
@@ -269,7 +289,8 @@ const styles = StyleSheet.create({
     },
     loginButton: {
         marginTop: 20,
-        flexDirection: "row"
+        flexDirection: "row",
+        marginBottom:10,
     },
     loginText: {
         fontSize: 14,
