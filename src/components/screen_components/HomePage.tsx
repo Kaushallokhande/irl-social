@@ -416,16 +416,15 @@ const HomePage = () => {
               </View> */}
               <View style={styles.avatarContainer}>
                 <Image source={img} style={styles.categoryAvatar} />
-               
+
                 <Image
                   source={img}
                   style={[styles.categoryAvatar, styles.overlappingAvatar]}
                 />
-                 <Image
+                <Image
                   source={img}
-                  style={[styles.categoryAvatar,styles.overlappingAvatar2]}
+                  style={[styles.categoryAvatar, styles.overlappingAvatar2]}
                 />
-               
               </View>
               <Text style={styles.likeText}>
                 {item?.liked
@@ -466,9 +465,12 @@ const HomePage = () => {
             padding: 15,
             backgroundColor: '#fff',
           }}>
-          <View>
-            {/* <Image source={logo}/> */}
-            <IRLLogo />
+          <View style={styles.logo}>
+            <Image
+              source={logo}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
           <View>
             <TouchableOpacity
@@ -522,6 +524,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
     width: width * 0.82,
+  },
+  logo: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    
+  },
+  logoImage: {
+    width: 70,  // adjust as needed
+    height: 50,
   },
   card: {
     width: width * 0.9,
@@ -696,8 +707,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: 56,
     height: 32,
-    marginLeft:-2,
-    gap:5
+    marginLeft: -2,
+    gap: 5,
   },
   categoryAvatar: {
     width: 30,
@@ -706,8 +717,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     position: 'absolute',
-    marginLeft:-2,
-
+    marginLeft: -2,
   },
   overlappingAvatar: {
     left: 15,

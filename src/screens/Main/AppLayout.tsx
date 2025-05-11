@@ -35,6 +35,7 @@ const AppLayout = ({navigation}) => {
         <Topbar
           navigation={navigation}
           currentScreen={curScreen}
+          setCurScreen={setCurScreen}
           modalVisible={modalVisible}
           inputSearch={inputSearch}
           setModalVisible={setModalVisible}

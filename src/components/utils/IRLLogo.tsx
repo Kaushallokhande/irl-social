@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text ,Image} from 'react-native';
+import logo from '../../assets/logo.png';
 
 const IRLLogo = () => {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {/* i */}
-      <View
+      {/* <View
         style={{
           width: 5,
           height: 40,
@@ -16,10 +17,10 @@ const IRLLogo = () => {
           borderRadius: 3,
         }}>
         <Text style={{ color: '#FF7DA4', fontSize: 28, fontWeight: 'bold' }}>I</Text>
-      </View>
+      </View> */}
 
       {/* r */}
-      <View
+      {/* <View
         style={{
           width:10,
           height: 40,
@@ -33,7 +34,7 @@ const IRLLogo = () => {
       </View>
 
       {/* l */}
-      <View
+      {/* <View
         style={{
           width: 5,
           height: 40,
@@ -47,9 +48,10 @@ const IRLLogo = () => {
       </View>
 
       {/* Social */}
-      <View>
+      {/* <View>
         <Text style={{ fontSize: 30, fontWeight: '800', color: '#000' }}>Social</Text>
-      </View>
+      </View> */} 
+      {/* <Image source={logo} style={}/> */}
     </View>
   );
 };

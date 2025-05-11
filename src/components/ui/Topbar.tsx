@@ -1,149 +1,178 @@
-import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, StyleSheet, Dimensions, Modal } from 'react-native';
+import React, {useState} from 'react';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Dimensions,
+  Modal,
+} from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FiltersModal from '../modals/FilterModal';
-import { Routes } from '../../navigators/RouteNames';
+import {Routes} from '../../navigators/RouteNames';
 
-const Topbar = ({navigation, currentScreen='home', modalVisible, setModalVisible, inputSearch, setInputSearch}) => {
-    
-    if(currentScreen === 'chat' || currentScreen === 'profile' || currentScreen === 'wallet') return null;
-    return (
-            <View style={styles.topBar}>
-                <View style={styles.searchInputContainer}>
-                    <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search"
-                        placeholderTextColor="#aaa"
-                        maxLength={100}
-                        value={inputSearch}
-                        onChangeText={(text) => setInputSearch(text)}
-                    />
-                </View>
-                
-                { currentScreen === 'network' && 
-                    <TouchableOpacity 
-                        onPress={()=>setModalVisible(true)}
-                        style={styles.filterButton}>
-                        <MaterialCommunityIcons name="filter" size={24} color="#d81b60" />
-                    </TouchableOpacity>
-                }
-                { currentScreen !== 'search' && <TouchableOpacity 
-                    onPress={()=>navigation.navigate(Routes.main.Notification)}
-                    style={styles.iconButton} >
-                        <MaterialCommunityIcons name="bell" size={24} color="#d81b60" />
-                </TouchableOpacity>}
-                <FiltersModal
-                    modalVisible={modalVisible}
-                    setModalVisible={setModalVisible} 
-                />
-            </View>
-    );
+const Topbar = ({
+  navigation,
+  currentScreen = 'home',
+  setCurScreen,
+  modalVisible,
+  setModalVisible,
+  inputSearch,
+  setInputSearch,
+}) => {
+  if (
+    currentScreen === 'chat' ||
+    currentScreen === 'profile' ||
+    currentScreen === 'wallet'
+  )
+    return null;
+  return (
+    <View style={styles.topBar}>
+      <View style={styles.searchInputContainer}>
+        <MaterialCommunityIcons
+          style={styles.searchIcon}
+          name="magnify"
+          size={24}
+          color="#aaa"
+        />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search"
+          placeholderTextColor="#aaa"
+          maxLength={100}
+          value={inputSearch}
+          onChangeText={text => setInputSearch(text)}
+        />
+      </View>
+{/* 
+      if(inputSearch!="") {
+        setCurScreen('searchCategoryPage')
+      } */}
+
+      {currentScreen === 'network'&&(
+        <TouchableOpacity
+          onPress={() => setModalVisible(true)}
+          style={styles.filterButton}>
+          <MaterialCommunityIcons name="filter" size={24} color="#d81b60" />
+        </TouchableOpacity>
+      )}
+      {currentScreen !== 'search' && (
+        <TouchableOpacity
+          onPress={() => navigation.navigate(Routes.main.Notification)}
+          style={styles.iconButton}>
+          <MaterialCommunityIcons name="bell" size={24} color="#d81b60" />
+        </TouchableOpacity>
+      )}
+      <FiltersModal
+        modalVisible={modalVisible}
+        setModalVisible={setModalVisible}
+      />
+    </View>
+  );
 };
 
-
 const styles = StyleSheet.create({
-    topBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#fff',
-        paddingVertical: 10,
-        paddingHorizontal: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: '#eaeaea',
-    },
-    searchIcon: {
-        position: 'absolute',
-        left:10,
-        top: 8,
-        zIndex: 1,
-    },
-    searchInputContainer: {
-        flex: 1,
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "flex-start",
-        alignItems: "center",
-        marginHorizontal: 10,
-        height: 42,
-        backgroundColor: '#f1f1f1',
-        borderRadius: 10,
-        paddingVertical: 5,
-        paddingHorizontal: 10,
-        paddingLeft: 40,
-        fontSize: 16,
-        color: '#000',
-    },
-    searchInput: {
-        flex: 1,
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "flex-start",
-        alignItems: "flex-start",
-        height: 42,
-        fontSize: 16,
-        color: '#000',
-    },
-    filterButton: {
-        height: 42,
-        backgroundColor: '#f1f1f1',
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 12,
-        borderRadius: 10,
-        marginRight: 10,
-    },
-    filterBadge: {
-        // position: 'absolute',
-        backgroundColor: '#fff',
-        borderRadius: 10,
-        width: 16,
-        height: 16,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    badgeText: {
-        fontSize: 10,
-        color: '#d81b60',
-        fontWeight: '600',
-    },
-    addButton: {
-        height: 42,
-        marginRight: 10,
-        backgroundColor: '#000',
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 12,
-        borderRadius: 5,
-    },
-    iconButton: {
-        height: 42,
-        backgroundColor: '#f1f1f1',
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 10,
-        borderRadius: 10,
-    },
-    addIcon: {
-        backgroundColor: '#fff',
-        borderRadius: 3,
-    },
-    content: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    placeholderText: {
-        fontSize: 18,
-        color: '#aaa',
-    },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eaeaea',
+  },
+  searchIcon: {
+    position: 'absolute',
+    left: 10,
+    top: 8,
+    zIndex: 1,
+  },
+  searchInputContainer: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    marginHorizontal: 10,
+    height: 42,
+    backgroundColor: '#f1f1f1',
+    borderRadius: 10,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingLeft: 40,
+    fontSize: 16,
+    color: '#000',
+  },
+  searchInput: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    height: 42,
+    fontSize: 16,
+    color: '#000',
+  },
+  filterButton: {
+    height: 42,
+    backgroundColor: '#f1f1f1',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    marginRight: 10,
+  },
+  filterBadge: {
+    // position: 'absolute',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    width: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  badgeText: {
+    fontSize: 10,
+    color: '#d81b60',
+    fontWeight: '600',
+  },
+  addButton: {
+    height: 42,
+    marginRight: 10,
+    backgroundColor: '#000',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 5,
+  },
+  iconButton: {
+    height: 42,
+    backgroundColor: '#f1f1f1',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    borderRadius: 10,
+  },
+  addIcon: {
+    backgroundColor: '#fff',
+    borderRadius: 3,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  placeholderText: {
+    fontSize: 18,
+    color: '#aaa',
+  },
 });
 
 export default Topbar;

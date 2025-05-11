@@ -14,6 +14,7 @@ import Share from "react-native-share";
 import defaultUserImage from "../../assets/default_user.png";
 import PostCarousel from '../../components/ui/PostCarousel';
 import SpinningLoader from '../../components/ui/SpinningLoader';
+import img from '../../assets/logo.png'
 import LinearGradient from 'react-native-linear-gradient';
 
 export default function PostPage({navigation}) {
@@ -257,19 +258,19 @@ export default function PostPage({navigation}) {
             </TouchableOpacity>
             <View style={{flexDirection: "row", gap: 14}}>
               { isMyPost && <TouchableOpacity 
-                style={{backgroundColor: "#fff", borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
+                style={{backgroundColor: "#fff", borderRadius: 10, flexDirection: "row", aligncurrPosts: "center", padding: 10, elevation: 4}}
                 onPress={()=>navigation.navigate(Routes.main.EditPost, {postData: currPost})}>
                 <MaterialCommunityIcons name="pencil" size={22} color="#D81B60" />
               </TouchableOpacity>}
               { isMyPost && <TouchableOpacity 
-                style={{backgroundColor: "#D81B60", borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
+                style={{backgroundColor: "#D81B60", borderRadius: 10, flexDirection: "row", aligncurrPosts: "center", padding: 10, elevation: 4}}
                 onPress={handleDeletePost}>
                 <MaterialCommunityIcons name="trash-can" size={22} color="#FFF" />
               </TouchableOpacity>}
             </View>
             
             { isMyPost==false && <TouchableOpacity 
-              style={{backgroundColor: "#D81B60", gap: 10,  borderRadius: 10, flexDirection: "row", alignItems: "center", padding: 10, elevation: 4}}
+              style={{backgroundColor: "#D81B60", gap: 10,  borderRadius: 10, flexDirection: "row", aligncurrPosts: "center", padding: 10, elevation: 4}}
               onPress={()=>{
                 if(!loading)
                   setisReportModalVisible(true);
@@ -323,7 +324,7 @@ export default function PostPage({navigation}) {
               <PostCarousel images={currPost?.media} />
               {/* <Image source={{ uri: currPost?.media[0] }} style={styles?.coverPhoto} resizeMode='contain' /> */}
               
-              { currPost?.comments?.length > 0 && 
+              {/* { currPost?.comments?.length > 0 && 
                 <View style={styles?.commentOuterContainer}>
                   <Text style={styles?.commentsTitle}>Comments ({numOfComments})</Text>
                   <View>
@@ -353,23 +354,44 @@ export default function PostPage({navigation}) {
                     </ScrollView>
                   </View>
                 </View>
-              }
+              } */}
               {/* Bottom Button */}
               <View style={styles?.bottomButtonsContainer}>
-                  { currPost?.liked
+                  {/* { currPost?.liked
                       ? <TouchableOpacity 
                           onPress={()=>handleDislikePost(curUser?._id, currPost?._id)}
                           style={styles?.focusedBottomButtons}>
-                          <MaterialCommunityIcons name="heart" size={22} color="#FFF" />
+                          <MaterialCommunityIcons name="heart" size={22} color="#000" />
                           <Text style={styles?.focusedButtonText}>{numOfLikes}</Text>
                       </TouchableOpacity>
                       : <TouchableOpacity 
                           onPress={()=>handleLikePost(curUser?._id, currPost?._id)}
                           style={styles?.bottomButtons}>
-                          <MaterialCommunityIcons name="heart-outline" size={22} color="#D81B60" />
+                          <MaterialCommunityIcons name="heart-outline" size={22} color="#000" />
                           <Text style={styles?.buttonText}>{numOfLikes}</Text>
                       </TouchableOpacity>
-                  }
+                  } */}
+                   {currPost?.liked ? (
+                              <TouchableOpacity
+                                onPress={() => handleDislikePost(curUser?._id, currPost?._id)}
+                                style={styles?.focusedBottomButtons}>
+                                <MaterialCommunityIcons name="heart" size={22} color="#D81B60" />
+                                {/* <Text style={styles?.focusedButtonText}>{currPost?.numOfLikes}</Text> */}
+                                <Text style={styles?.buttonText}>like</Text>
+                              </TouchableOpacity>
+                            ) : (
+                              <TouchableOpacity
+                                onPress={() => handleLikePost(curUser?._id, currPost?._id)}
+                                style={styles?.bottomButtons}>
+                                <MaterialCommunityIcons
+                                  name="heart-outline"
+                                  size={22}
+                                  color="#000"
+                                />
+                                {/* <Text style={styles?.buttonText}>{currPost?.numOfLikes}</Text> */}
+                                <Text style={styles?.buttonText}>like</Text>
+                              </TouchableOpacity>
+                            )}
                   <TouchableOpacity 
                       onPress={()=>{
                         sharePost();
@@ -378,7 +400,50 @@ export default function PostPage({navigation}) {
                       <Text style={styles?.buttonText}>Share</Text>
                   </TouchableOpacity>
               </View>
-              <View style={styles?.bottomButtonsContainer}>
+
+
+               <View style={styles.likesAndCommentsRow}>
+                      <View style={styles.likesInfo}>
+                        {currPost?.likes?.length > 0 && (
+                          <View style={styles.likeProfilePreview}>
+                            {/* <View style={styles.likeIconCircle}>
+                              <Image
+                                style={{width: 30, height: 30}}
+                                source={currPost?.likes?.[0]?.profilePic || defaultUserImage}
+                              />
+                            </View> */}
+                            <View style={styles.avatarContainer}>
+                              <Image source={img} style={styles.categoryAvatar} />
+              
+                              <Image
+                                source={img}
+                                style={[styles.categoryAvatar, styles.overlappingAvatar]}
+                              />
+                              <Image
+                                source={img}
+                                style={[styles.categoryAvatar, styles.overlappingAvatar2]}
+                              />
+                            </View>
+                            <Text style={styles.likeText}>
+                              {currPost?.liked
+                                ? currPost?.likes?.length > 1
+                                  ? `Liked by You and ${currPost?.likes?.length - 1} others`
+                                  : 'You liked this'
+                                : currPost?.likes?.length > 1
+                                ? `${currPost?.likes?.[0]?.username || 'Someone'} and ${
+                                    currPost?.likes?.length - 1
+                                  } others`
+                                : `${currPost?.likes?.[0]?.username || 'Someone'}`}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      {/* <Text style={styles.commentCountText}>
+                        {currPost?.numOfComments || 0} comments
+                      </Text> */}
+                    </View>
+                  </View>
+              {/* <View style={styles?.bottomButtonsContainer}>
                 <TextInput 
                   style={styles?.commentInput}
                   placeholder="Write a comment..."
@@ -395,8 +460,8 @@ export default function PostPage({navigation}) {
                         size={25} 
                         color={comment.length>0 ? "#fff" : "#D81B60"} />
                   </TouchableOpacity>
-              </View>
-            </View>
+              </View> */}
+            {/* </View> */}
             {/* Modal Component */}
             <Modal
               animationType="fade"
@@ -473,7 +538,7 @@ const styles = StyleSheet.create({
   profileInfo: {
       display: 'flex',
       flexDirection: 'row',
-      alignItems: 'center',
+      aligncurrPosts: 'center',
       gap: 8,
       marginBottom: 12,
       width: width * 0.82,
@@ -481,7 +546,7 @@ const styles = StyleSheet.create({
   profileDetails: {
       display: 'flex',
       flexDirection: 'column',
-      alignItems: 'flex-start',
+      aligncurrPosts: 'flex-start',
       gap: 0,
       width: width * 0.66,
       marginLeft: 10,
@@ -520,7 +585,7 @@ const styles = StyleSheet.create({
       marginBottom: 16,
       display: 'flex',
       flexDirection: 'row',
-      alignItems: 'center',
+      aligncurrPosts: 'center',
       flexWrap: 'wrap',
       width: width * 0.82,
       gap: 8,
@@ -536,7 +601,7 @@ const styles = StyleSheet.create({
   interestsList: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      alignItems: 'center',
+      aligncurrPosts: 'center',
   },
   interest: {
       backgroundColor: '#f0f0f0',
@@ -553,17 +618,21 @@ const styles = StyleSheet.create({
       display: "flex",
       flexDirection: "row",
       paddingVertical: 12,
-      alignItems: 'center',
+      aligncurrPosts: 'center',
       justifyContent: 'space-between',
   },
   bottomButtons: {
       width: width * 0.40,
       height: 40,
       borderRadius: 8,
-      alignItems: 'center',
+      aligncurrPosts: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#D81B60',
+      borderColor: '#000',
+      borderTopWidth:1,
+      borderLeftWidth:1,
+      borderRightWidth:2,
+      borderBottomWidth:2,
       flexDirection: "row",
       gap: 10,
   },
@@ -571,8 +640,13 @@ const styles = StyleSheet.create({
       width: width * 0.40,
       height: 40,
       borderRadius: 8,
-      backgroundColor: '#D81B60',
-      alignItems: 'center',
+      //backgroundColor: '#D81B60',
+      borderTopWidth:1,
+      borderLeftWidth:1,
+      borderRightWidth:2,
+      borderBottomWidth:2,
+      borderWidth:1,
+      aligncurrPosts: 'center',
       justifyContent: 'center',
       flexDirection: "row",
       gap: 10,
@@ -581,11 +655,13 @@ const styles = StyleSheet.create({
       fontSize: 14,
       fontWeight: 'bold',
       color: "#FFFFFF"
+    
   },
   buttonText: {
       fontSize: 14,
       fontWeight: 'medium',
-      color: "#D81B60"
+      color: "#000",
+      
   },
   ErrorText: {
       color: '#888',
@@ -596,14 +672,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
     justifyContent: "center",
-    alignItems: "center",
+    aligncurrPosts: "center",
   },
   modalContent: {
     backgroundColor: "white",
     padding: 20,
     borderRadius: 10,
     width: "90%",
-    alignItems: "center",
+    aligncurrPosts: "center",
   },
   modalText: {
     fontSize: 18,
@@ -618,7 +694,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     display: "flex",
     justifyContent: "center",
-    alignItems: "center"
+    aligncurrPosts: "center"
   },
   closeButtonText: {
     color: "#fff",
@@ -632,7 +708,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     display: "flex",
     justifyContent: "center",
-    alignItems: "center"
+    aligncurrPosts: "center"
   },
   disabledReportButton: {
     flex: 1,
@@ -642,7 +718,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     display: "flex",
     justifyContent: "center",
-    alignItems: "center"
+    aligncurrPosts: "center"
   },
   reportButtonText: {
     color: "#fff",
@@ -689,7 +765,7 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     justifyContent: "flex-start",
-    alignItems: "center",
+    aligncurrPosts: "center",
     gap: 10,
     marginBottom: 5
   },
@@ -712,7 +788,7 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    aligncurrPosts: "center",
   }, 
   commentInput: {
     width: "80%",
@@ -732,7 +808,7 @@ const styles = StyleSheet.create({
     width: "15%",
     height: 45,
     borderRadius: 10,
-    alignItems: 'center',
+    aligncurrPosts: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#D81B60',
@@ -741,8 +817,51 @@ const styles = StyleSheet.create({
     width: "15%",
     height: 45,
     borderRadius: 8,
-    alignItems: 'center',
+    aligncurrPosts: 'center',
     justifyContent: 'center',
     backgroundColor: '#D81B60',
   },
+  avatarContainer: {
+    flexDirection: 'row',
+    position: 'relative',
+    width: 56,
+    height: 32,
+    marginLeft: -2,
+    gap: 5,
+  },
+  categoryAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    position: 'absolute',
+    marginLeft: -2,
+  },
+  overlappingAvatar: {
+    left: 15,
+  },
+  overlappingAvatar2: {
+    left: 30,
+  },
+  likesAndCommentsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    marginTop: 10,
+  },
+  likesInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  likeProfilePreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  likeText: {
+    color: '#555',
+    fontSize: 13,
+  },
+ 
 });

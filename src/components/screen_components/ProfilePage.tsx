@@ -365,9 +365,10 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 //justifyContent: 'flex-end',
-                marginBottom: 15,
+                marginBottom: 30,
+              
               }}>
-              <Text style={{color: 'black', fontSize: 25}}>Ayushsrc</Text>
+              <Text style={{color: 'black', fontSize: 25}}>{curUser.handle}</Text>
             </View>
             <View
               style={{
@@ -730,7 +731,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
             </TouchableOpacity>  */}
 
             {/* Log Out */}
-            <LogoutButton navigation={navigation} />
+            {/* <LogoutButton navigation={navigation} /> */}
           </View>
         )}
 
