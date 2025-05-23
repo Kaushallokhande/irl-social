@@ -30,17 +30,17 @@ const verifyRazorpayPayment = async (paymentResponse, userID, amount, onSuccess)
 export const handlePayment = async (amount, userID, email, mobile, onSuccess, ...otherProps) => {
 
     try {
-        console.log("amount",amount);
-        console.log("userID",userID);
         const orderData = await apiCall("/payments/create-order", "post", { amount, userID });
-        // console.log("orderData", orderData);
-        const decryptedAmount = decrypt(orderData?.encrypted);
-        console.log("decryptedAmount", decryptedAmount);
+        
+        if(orderData?.encrypted) {
+            const decryptedAmount = decrypt(orderData?.encrypted);
+            console.log("decryptedAmount", decryptedAmount);
+        }
         const options = {
             key: process.env.NEXT_PUBLIC_RZP_ID, // Ensure this is correctly set in your .env file
-            amount: orderData.data.amount,
+            amount: orderData?.data?.amount,
             currency: "INR",
-            order_id: orderData.data.id,
+            order_id: orderData?.data?.id,
             name: "IRL Social",
             description: "Payment for service",
             prefill: {
