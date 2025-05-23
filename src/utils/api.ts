@@ -1,7 +1,7 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decrypt } from "./encryption.js";
-import {BACKEND_URL} from '@env';
+import { BACKEND_URL } from './config';
 import Toast from 'react-native-toast-message';
 
 function onSaveSuccess(data: any) {
@@ -41,6 +41,7 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
             config.data = body;
         }
         console.log("API CALL", config);
+        console.log("BACKEND_URL", BACKEND_URL);
         const response = await apiClient(config);
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
@@ -48,8 +49,8 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
         }
         return response?.data;
     } catch (error) {
+        onSaveSuccess(error?.response?.data || error?.message);
         console.error("[API ERROR]", error);
         return error?.response?.data || error?.message;
-     //sdfsdf
     }
 };

@@ -31,7 +31,6 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
-  console.log('posts', posts);
   // console.log(curUser);
   //   const keys = Object.keys(posts); // ['a', 'b', 'c']
   // const lastKey = keys[keys.length - 1];
