@@ -231,7 +231,7 @@ const AadhaarVerification = ({navigation}) => {
 
                 {/* Verify Button */}
                 <TouchableOpacity style={styles.verifyButton} onPress={handleVerify}>
-                    <Text style={styles.verifyButtonText}>Verify</Text>
+                    <Text style={styles.verifyButtonText}>SendOtp</Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>
@@ -272,6 +272,9 @@ const styles = StyleSheet.create({
     inputContainer: {
         width: '100%',
         marginBottom: 20,
+        borderRightWidth:3,
+        borderBottomWidth:3,
+        borderRadius:10,
     },
     inputLabel: {
         fontSize: 14,
@@ -290,13 +293,18 @@ const styles = StyleSheet.create({
         color: '#000',
     },
     verifyButton: {
-        backgroundColor: '#D81B60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 15,
         borderRadius: 8,
         width: '100%',
         alignItems: 'center',
         position: 'absolute',
         bottom: height * 0.05,
+        borderRightWidth:3,
+        borderBottomWidth:3,
+        borderTopWidth:1,
+        borderLeftWidth:1,
+        borderColor:'#000',
     },
     verifyButtonText: {
         color: '#FFF',

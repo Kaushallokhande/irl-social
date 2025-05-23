@@ -112,6 +112,7 @@ const SLOT_TIME_OBJ_ARRAY = [
 const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export default function EditPlan({navigation}) {
+   
     const route = useRoute();
     const plan = route?.params?.plan || null;
     const task = route?.params?.task || null;

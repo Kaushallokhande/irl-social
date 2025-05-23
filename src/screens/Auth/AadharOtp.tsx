@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef,useEffect } from 'react';
 import {
     View,
     Text,
@@ -8,6 +8,7 @@ import {
     Dimensions,
     KeyboardAvoidingView,
     ScrollView,
+    Image,
     Platform,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -15,6 +16,7 @@ import { showToast } from '../../utils/error';
 import { apiCall } from '../../utils/api';
 import { useRoute } from '@react-navigation/native';
 import { Routes } from '../../navigators/RouteNames';
+import Aadhaar from '../../assets/Aadhar.png';
 const { width, height } = Dimensions.get('window');
 
 const AadhaarOtpVerification = ({navigation}) => {
@@ -22,9 +24,32 @@ const AadhaarOtpVerification = ({navigation}) => {
     const { reference_id, access_token, email } = route.params;
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [focusedIndex, setFocusedIndex] = useState(null);
+    const [timeLeft, setTimeLeft] = useState<any>(60);
+    const [lastOTPSentTime, setLastOTPSentTime] = useState<any>(null);
     const otpInputs = useRef([]);
     console.log(reference_id, access_token, email);
+    useEffect(() => {
+        if (lastOTPSentTime) {
+            const interval = setInterval(() => {
+                const timeLeft = Math.ceil((60000 - (Date.now() - lastOTPSentTime)) / 1000);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    setTimeLeft(0);
+                } else {
+                    setTimeLeft(timeLeft);
+                }
+            }, 1000);
+            return () => clearInterval(interval);
+        }
+    }, [lastOTPSentTime]);
     
+
+    useEffect(()=>{
+        if(lastOTPSentTime==null)
+        setLastOTPSentTime(new Date());
+    },[]);
+
 
     const handleOtpChange = (text, index) => {
         const newOtp = [...otp];
@@ -34,6 +59,16 @@ const AadhaarOtpVerification = ({navigation}) => {
 
         if (text.length === 1 && index < otp.length - 1) {
             otpInputs.current[index + 1].focus();
+        }
+    };
+    const handleResend = async () => {
+        if ( timeLeft === 0 ) {
+            const otpSent =  await handleEmailOTPSend(email, isforgotmail);
+            if(!otpSent) return;
+            setLastOTPSentTime(Date.now());
+            setTimeLeft(60);
+        } else {
+            showToast(`You can resend after ${timeLeft} seconds`);
         }
     };
 
@@ -88,6 +123,9 @@ const AadhaarOtpVerification = ({navigation}) => {
                     style={styles.backButton}>
                     <MaterialCommunityIcons name="arrow-left" size={24} color="#000" />
                 </TouchableOpacity>
+                <Image source={Aadhaar} style={{margin:40}}>
+
+                </Image>
 
                 {/* Title and Subtitle */}
                 <Text style={styles.title}>Verify your Aadhar</Text>
@@ -116,10 +154,24 @@ const AadhaarOtpVerification = ({navigation}) => {
                         />
                     ))}
                 </View>
+                <View style={styles.resendContainer}>
+                    {/* <TouchableOpacity>
+                        <Text style={styles.editText}>Edit Number</Text>
+                    </TouchableOpacity> */}
+                    <Text style={styles.resendText}>I didn’t receive a code ? </Text>
+                    <TouchableOpacity onPress={handleResend}>
+                        <Text 
+                            style={ 
+                                ( timeLeft == 0 ) 
+                                    ? styles.resendHighlight
+                                    : styles.editText
+                        }>{ timeLeft==0 ? "Resend" : `Resend in ${timeLeft} seconds`}</Text>
+                    </TouchableOpacity>
+                </View>
 
                 {/* Verify Button */}
                 <TouchableOpacity style={styles.verifyButton} onPress={handleVerify}>
-                    <Text style={styles.verifyButtonText}>Verify</Text>
+                    <Text style={styles.verifyButtonText}>Proceed</Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>
@@ -166,15 +218,21 @@ const styles = StyleSheet.create({
         width: 50,
         height: 50,
         borderWidth: 1.5,
-        borderColor: '#ccc',
+        borderColor: '#000',
         borderRadius: 10,
         textAlign: 'center',
         fontSize: 18,
         color: '#000',
+         marginHorizontal: 'auto',
+        padding:4,
         backgroundColor: 'transparent',
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
     },
     focusedOtpInput: {
-        borderColor: '#d81b60',
+        borderColor: '#1C9E5E',
         borderWidth: 2,
     },
     resendContainer: {
@@ -194,11 +252,12 @@ const styles = StyleSheet.create({
     },
     resendHighlight: {
         fontSize: 14,
-        color: '#d81b60',
+        color: '#2147F2',
         fontWeight: '600',
     },
+    
     verifyButton: {
-        backgroundColor: '#d81b60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 14,
         borderRadius: 10,
         width: width * 0.9,
@@ -206,6 +265,10 @@ const styles = StyleSheet.create({
         marginTop: 20,
         position: 'absolute',
         bottom: height * 0.05,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
     },
     verifyButtonText: {
         color: '#fff',

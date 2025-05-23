@@ -5,15 +5,18 @@ import {
     TextInput,
     TouchableOpacity,
     StyleSheet,
+    Image,
     Dimensions,
     KeyboardAvoidingView,
     ScrollView,
     Platform,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import {Routes} from '../../navigators/RouteNames';
 import { useRoute } from '@react-navigation/native';
 import { handleEmailOTPSend, handleEmailOTPVerification } from '../../utils/functions';
 import { showToast } from '../../utils/error';
+import background from '../../assets/VerifyPhoneNumber.png'
 
 const { width, height } = Dimensions.get('window');
 
@@ -84,6 +87,7 @@ const OtpVerification = ({ navigation }) => {
         if(otpVerified) {
             navigation.navigate(nextPath, {email});
         }
+       
     };
 
     return (
@@ -99,6 +103,9 @@ const OtpVerification = ({ navigation }) => {
                 <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}> 
                     <MaterialCommunityIcons name="arrow-left" size={24} color="#000" />
                 </TouchableOpacity>
+                <Image source={background} style={{margin:40}}>
+
+                </Image>
 
                 {/* Title and Subtitle */}
                 <Text style={styles.title}>Verify your Email</Text>
@@ -146,7 +153,7 @@ const OtpVerification = ({ navigation }) => {
 
                 {/* Verify Button */}
                 <TouchableOpacity style={styles.verifyButton} onPress={handleVerify}>
-                    <Text style={styles.verifyButtonText}>Verify</Text>
+                    <Text style={styles.verifyButtonText}>Proceed</Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>
@@ -193,15 +200,19 @@ const styles = StyleSheet.create({
         width: 50,
         height: 50,
         borderWidth: 1.5,
-        borderColor: '#ccc',
         borderRadius: 10,
         textAlign: 'center',
         fontSize: 18,
-        color: '#000',
+       // color: '#000',
         backgroundColor: 'transparent',
+        borderTopWidth:1,
+        borderLeftWidth:1,
+        borderRightWidth:3,
+        borderBottomWidth:3,
+        borderColor:'#000',
     },
     focusedOtpInput: {
-        borderColor: '#d81b60',
+        borderColor: '#1C9E5E',
         borderWidth: 2,
     },
     resendContainer: {
@@ -221,11 +232,11 @@ const styles = StyleSheet.create({
     },
     resendHighlight: {
         fontSize: 14,
-        color: '#d81b60',
+        color: '#2147F2',
         fontWeight: '600',
     },
     verifyButton: {
-        backgroundColor: '#d81b60',
+        backgroundColor: '#1C9E5E',
         paddingVertical: 14,
         borderRadius: 10,
         width: width * 0.9,
@@ -233,6 +244,11 @@ const styles = StyleSheet.create({
         marginTop: 20,
         position: 'absolute',
         bottom: height * 0.05,
+        borderTopWidth: 1,
+        borderLeftWidth:1,
+        borderRightWidth:3,
+        borderBottomWidth:3,
+        borderColor:'#000',
     },
     verifyButtonText: {
         color: '#fff',

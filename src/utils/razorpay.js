@@ -32,7 +32,7 @@ export const handlePayment = async (amount, userID, email, mobile, onSuccess, ..
     try {
         console.log("amount",amount);
         console.log("userID",userID);
-        const orderData = await apiCall("/payments/create-order", "post", { amount, userID });
+        const orderData = await apiCall("/payments/create-order", "post", { amount, userID,key_id: process.env.NEXT_PUBLIC_RZP_ID,key_secret:process.env.NEXT_PUBLIC_RZP_SECRET});
         // console.log("orderData", orderData);
         const decryptedAmount = decrypt(orderData?.encrypted);
         console.log("decryptedAmount", decryptedAmount);

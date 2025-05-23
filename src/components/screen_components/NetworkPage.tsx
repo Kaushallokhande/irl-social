@@ -24,13 +24,14 @@ const NetworkPage = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const profiles = useSelector((state: RootState) => state?.content?.profiles);
-  //console.log(profiles);
+  console.log("profiles",profiles);
   const profilesFilter = useSelector(
     (state: RootState) => state?.filter?.profilesFilter,
   );
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
 // console.log(curUser.profileID?.following)
+console.log(curUser);
   const interestColors = ['#FF728C', '#FFD000', '#7542C9', '#1C9E5E'];
   useEffect(() => {
     fetchFilteredProfiles();

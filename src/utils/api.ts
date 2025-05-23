@@ -53,7 +53,7 @@ import { decrypt } from "./encryption.js";
 
 const apiClient = axios.create({
     baseURL: `${process.env.BACKEND_URL}/api`,
-    timeout: 50000,
+    // timeout: 50000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -79,10 +79,10 @@ export const apiCall = async (endpoint, type = "post", body: any = null) => {
         }
         console.log("API CALL", config);
         const response = await apiClient(config);
-        console.log("API RESPONSE", response?.data);
+      //  console.log("API RESPONSE", response?.data);
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
-          //  console.log("DECRYPTED DATA", decryptedData);
+        //    console.log("DECRYPTED DATA", decryptedData);
             return JSON.parse(decryptedData as string);
         }
         return response?.data;

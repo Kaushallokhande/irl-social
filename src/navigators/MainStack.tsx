@@ -12,6 +12,7 @@ import EditPlan from '../screens/Main/EditPlan';
 import BookPlan from '../screens/Main/BookPlan';
 import PlansForMe from '../screens/Main/PlansForMe';
 import PlansByMe from '../screens/Main/PlansByMe';
+import OfferedPlans from '../screens/Main/OfferedPlans';
 import NotificationPage from '../screens/Main/NotificationPage';
 import BookingRequestPage from '../screens/Main/BookingRequestPage';
 import ConnectionRequestPage from '../screens/Main/ConnectionRequestPage';
@@ -33,6 +34,8 @@ const MainStack = () => {
             <MainStackNavigator.Screen name={Routes.main.Post} component={PostPage} />
             <MainStackNavigator.Screen name={Routes.main.EditProfile} component={EditProfile} />
             <MainStackNavigator.Screen name={Routes.main.Plans} component={PlansPage} />
+            <MainStackNavigator.Screen name={Routes.main.OfferedPlans} component={OfferedPlans} />
+
             <MainStackNavigator.Screen name={Routes.main.EditPlan} component={EditPlan} />
             <MainStackNavigator.Screen name={Routes.main.BookPlan} component={BookPlan} />
             <MainStackNavigator.Screen name={Routes.main.PlansForMe} component={PlansForMe} />

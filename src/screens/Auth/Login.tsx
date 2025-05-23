@@ -6,7 +6,10 @@ import {
     TouchableOpacity,
     StyleSheet,
     Dimensions,
-    ScrollView
+    Image,
+    ScrollView,
+    KeyboardAvoidingView,
+    Platform
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { apiCall } from '../../utils/api';
@@ -16,11 +19,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { showToast } from '../../utils/error';
 import { handleEmailOTPSend } from '../../utils/functions';
 import { Routes } from '../../navigators/RouteNames';
+import LoginImage from '../../assets/LoginBackgroundImage.png';
+import irlSocial from '../../assets/irl-social.png';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+
 
 const { width, height } = Dimensions.get('window');
 
-const LoginPage = ({navigation}) => {
+const LoginPage = ({ navigation }) => {
     const dispatch = useDispatch();
+    
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -28,25 +36,23 @@ const LoginPage = ({navigation}) => {
     const [passwordFocused, setPasswordFocused] = useState(false);
 
     const handleLogin = async () => {
-        if(!email || !password) {
+        if (!email || !password) {
             showToast('Please fill in all fields.');
             return;
         }
-        console.log(email,password);
+
         const response = await apiCall("/auth/login", "post", {
             identifier: email,
             password: password,
         });
-        console.log("hey login", response?.statusCode);
-        
-        if(response.success){
-            
+
+        if (response.success) {
             if (!response.data.user.isEmailVerified && !response.data.user.isAadharVerified) {
                 showToast("Email & Aadhar not verified! Please verify to login.");
                 showToast("Email OTP sent successfully!");
                 const otpSent = await handleEmailOTPSend(email, false);
-                if(otpSent)
-                    navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.Aadhaar});
+                if (otpSent)
+                    navigation.navigate(Routes.auth.Otp, { email: email, nextPath: Routes.auth.Aadhaar });
                 else
                     showToast('Failed to send OTP. Try logging in later');
                 return;
@@ -56,13 +62,13 @@ const LoginPage = ({navigation}) => {
                 showToast("Email not verified! Please verify your email.");
                 showToast("OTP sent successfully!");
                 const otpSent = await handleEmailOTPSend(email, false);
-                if(otpSent)
-                    navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.Login});
+                if (otpSent)
+                    navigation.navigate(Routes.auth.Otp, { email: email, nextPath: Routes.auth.Login });
                 else
                     showToast('Failed to send OTP. Try logging in later');
                 return;
             }
-    
+
             if (!response.data.user.isAadharVerified) {
                 showToast("Aadhar not verified! Please verify your aadhar.");
                 navigation.navigate(Routes.auth.Aadhaar);
@@ -80,92 +86,109 @@ const LoginPage = ({navigation}) => {
     };
 
     const handleForgotPassword = async () => {
-        if(!email) {
+        if (!email) {
             showToast('Please enter your Email ID');
             return;
         }
         const otpSent = await handleEmailOTPSend(email, true);
-        if(otpSent)
-            navigation.navigate(Routes.auth.Otp, {email: email, nextPath: Routes.auth.ResetPassword });
+        if (otpSent)
+            navigation.navigate(Routes.auth.Otp, { email: email, nextPath: Routes.auth.ResetPassword });
     };
 
     return (
-        <View style={styles.container}>
-          {/* <View style={styles.imagePlaceholder}></View> */}
-        
-        
-            <Text style={styles.title}>Welcome to IRL Social</Text>
-            <Text style={styles.subtitle}>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris finibus justo nisi,
-            </Text>
-            <TextInput
-                style={[styles.input, emailFocused && styles.inputFocused]}
-                placeholder="Username or Email"
-                placeholderTextColor="#aaa"
-                value={email}
-                maxLength={100}
-                onChangeText={setEmail}
-                onFocus={() => setEmailFocused(true)}
-                onBlur={() => setEmailFocused(false)}
-            />
-
-            {/* Password Input */}
-            <View style={[styles.passwordContainer, passwordFocused && styles.inputFocused]}>
-                <TextInput
-                    style={styles.passwordInput}
-                    placeholder="Password"
-                    placeholderTextColor="#aaa"
-                    maxLength={100}
-                    secureTextEntry={!passwordVisible}
-                    value={password}
-                    onChangeText={setPassword}
-                    onFocus={() => setPasswordFocused(true)}
-                    onBlur={() => setPasswordFocused(false)}
-                />
-                <TouchableOpacity
-                    style={styles.iconContainer}
-                    onPress={() => setPasswordVisible(!passwordVisible)}
-                >
-                    <MaterialCommunityIcons
-                        name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
-                        size={24}
-                        color="#aaa"
-                    />
-                </TouchableOpacity>
-            </View>
-
-            {/* Forget Password Link */}
-            <TouchableOpacity style={styles.forgotPasswordButton} onPress={handleForgotPassword}>
-                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-            </TouchableOpacity>
-
-            {/* Login Button */}
-            <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-                <Text style={styles.loginButtonText}>Log In</Text>
-            </TouchableOpacity>
-
-            {/* Signup Link */}
-            <View style={styles.signupButton}>
-                <Text style={styles.signupText}>
-                    Don’t have an account? 
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+            <ScrollView
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <Image source={irlSocial} style={{marginTop:60}} />
+                
+                <Image source={LoginImage} style={[styles.imageContainer]} />
+               
+                <Text style={styles.title}>Welcome to IRL Social</Text>
+                <Text style={styles.subtitle}>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris finibus justo nisi,
                 </Text>
-                <Text 
-                        onPress={()=>{ navigation.navigate('Register') }}
+
+                <TextInput
+                    style={[styles.input, emailFocused && styles.inputFocused]}
+                    placeholder="Username or Email"
+                    placeholderTextColor="#aaa"
+                    value={email}
+                    maxLength={100}
+                    onChangeText={setEmail}
+                    onFocus={() => setEmailFocused(true)}
+                    onBlur={() => setEmailFocused(false)}
+                />
+
+                <View style={[styles.passwordContainer, passwordFocused && styles.inputFocused]}>
+                    <TextInput
+                        style={styles.passwordInput}
+                        placeholder="Password"
+                        placeholderTextColor="#aaa"
+                        maxLength={100}
+                        secureTextEntry={!passwordVisible}
+                        value={password}
+                        onChangeText={setPassword}
+                        onFocus={() => setPasswordFocused(true)}
+                        onBlur={() => setPasswordFocused(false)}
+                    />
+                    <TouchableOpacity
+                        style={styles.iconContainer}
+                        onPress={() => setPasswordVisible(!passwordVisible)}
+                    >
+                        <MaterialCommunityIcons
+                            name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
+                            size={24}
+                            color="#aaa"
+                        />
+                    </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity style={styles.forgotPasswordButton} onPress={handleForgotPassword}>
+                    <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+                    <Text style={styles.loginButtonText}>Log In</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.GoogleButton} onPress={handleLogin}>
+                    <MaterialCommunityIcons style={styles.GoogleButtonText} name="google" size={28} color="#000" />
+                    <Text style={styles.GoogleButtonText}>Continue with Google</Text>
+                </TouchableOpacity>
+
+                <View style={styles.signupButton}>
+                    <Text style={styles.signupText}>
+                        Don’t have an account?
+                    </Text>
+                    <Text
+                        onPress={() => { navigation.navigate('Register') }}
                         style={styles.signupHighlight}>
                         Sign up
                     </Text>
-            </View>
-        </View>
+                </View>
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
         backgroundColor: '#f9f7f4',
         alignItems: 'center',
-        justifyContent: 'center',
         paddingHorizontal: width * 0.05,
+        paddingBottom: 60
+    },
+    imageContainer: {
+        margin:20,
+        alignSelf: 'center',
+        resizeMode:'contain',
+        padding:10,
     },
     title: {
         fontSize: 32,
@@ -179,16 +202,6 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 30,
     },
-    imagePlaceholder: {
-        width: width ,
-        height: height * 0.37,
-       // borderRadius: 50,
-        backgroundColor: '#D9D9D9',
-        marginBottom: 30,
-        marginTop:-85,
-        borderBottomLeftRadius:50,
-        borderBottomRightRadius:50,
-    },
     input: {
         width: '100%',
         backgroundColor: '#FCF7F1',
@@ -198,7 +211,6 @@ const styles = StyleSheet.create({
         color: '#333',
         marginBottom: 15,
         borderWidth: 1,
-       
         borderBottomWidth: 3,
         borderTopWidth: 1,
         borderLeftWidth: 1,
@@ -251,28 +263,45 @@ const styles = StyleSheet.create({
         borderLeftWidth: 1,
         borderRightWidth: 3,
         borderBottomWidth: 3
-
+    },
+    GoogleButton: {
+        marginTop: 20,
+        backgroundColor: '#fff',
+        paddingVertical: 12,
+        paddingHorizontal: 32,
+        borderRadius: 10,
+        elevation: 3,
+        width: width * .9,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    GoogleButtonText: {
+        color: '#000',
+        fontWeight: '600',
+        marginLeft: 22
     },
     loginButtonText: {
         color: '#fff',
         fontWeight: '600',
         fontSize: 16,
-        display: 'flex',
         textAlign: 'center',
-        justifyContent: 'center',
     },
     signupButton: {
         marginTop: 20,
-        position: 'absolute',
-        bottom: height * 0.04,
-        flexDirection: "row"
+        flexDirection: "row",
+        justifyContent: 'center',
     },
     signupText: {
         fontSize: 14,
         color: '#666',
     },
     signupHighlight: {
-        color: '#1C9E5E',
+        color: 'blue',
         fontWeight: '600',
         marginLeft: 10,
     },

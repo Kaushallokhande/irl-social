@@ -523,7 +523,7 @@ const WalletPage = () => {
                         <View style={styles.balanceCard}>
                             <View style={styles.balanceCardContent}>
                                 <Text style={styles.balanceLabel}>Available balance</Text>
-                                <Text style={styles.balanceAmount}>₹ {balance.toFixed(2)}</Text>
+                                <Text style={styles.balanceAmount}>₹ {balance?.toFixed(2)}</Text>
                             </View>
                             <View style={styles.walletIconContainer}>
                                 <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />
