@@ -31,7 +31,7 @@ const AppLayout = ({navigation}) => {
   return (
     <View style={styles.container}>
       {/* top bar */}
-      {curScreen !== 'home' && curScreen !== 'Alert' && (
+      {curScreen !== 'Alert' && (
         <Topbar
           navigation={navigation}
           currentScreen={curScreen}

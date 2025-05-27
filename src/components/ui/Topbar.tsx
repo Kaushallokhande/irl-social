@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   TextInput,
@@ -6,11 +6,14 @@ import {
   StyleSheet,
   Dimensions,
   Modal,
+  Image,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FiltersModal from '../modals/FilterModal';
-import {Routes} from '../../navigators/RouteNames';
+import { Routes } from '../../navigators/RouteNames';
+import logo from '../../assets/irl-social.png';
+import chatIcon from '../../assets/chat-icon.png'
 
 const Topbar = ({
   navigation,
@@ -28,7 +31,23 @@ const Topbar = ({
   )
     return null;
   return (
-    <View style={styles.topBar}>
+    <View
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: 10,
+        paddingHorizontal: 5,
+        backgroundColor: '#fff',
+      }}>
+      <View style={styles.logo}>
+        <Image
+          source={logo}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
+      </View>
       <View style={styles.searchInputContainer}>
         <MaterialCommunityIcons
           style={styles.searchIcon}
@@ -45,25 +64,23 @@ const Topbar = ({
           onChangeText={text => setInputSearch(text)}
         />
       </View>
-{/* 
-      if(inputSearch!="") {
-        setCurScreen('searchCategoryPage')
-      } */}
-
-      {currentScreen === 'network'&&(
+      {currentScreen === "home" && <View>
+        <TouchableOpacity
+          onPress={() => navigation.navigate(Routes.main.ChatListPage)}>
+          <Image
+            source={chatIcon}
+            style={styles.chatIconImage}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+      </View>}
+      {currentScreen === "network" && <View>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={styles.filterButton}>
-          <MaterialCommunityIcons name="filter" size={24} color="#d81b60" />
+          <MaterialCommunityIcons name="filter-outline" size={35} color="#000" />
         </TouchableOpacity>
-      )}
-      {currentScreen !== 'search' && (
-        <TouchableOpacity
-          onPress={() => navigation.navigate(Routes.main.Notification)}
-          style={styles.iconButton}>
-          <MaterialCommunityIcons name="bell" size={24} color="#d81b60" />
-        </TouchableOpacity>
-      )}
+      </View>}
       <FiltersModal
         modalVisible={modalVisible}
         setModalVisible={setModalVisible}
@@ -81,6 +98,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#eaeaea',
+  },
+  logo: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoImage: {
+    width: 50,
+    height: 30,
+  },
+  chatIconImage: {
+    width: 50,
+    height: 26,
   },
   searchIcon: {
     position: 'absolute',
@@ -116,12 +145,12 @@ const styles = StyleSheet.create({
   },
   filterButton: {
     height: 42,
-    backgroundColor: '#f1f1f1',
+    // backgroundColor: '#f1f1f1',
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingLeft: 5,
     borderRadius: 10,
     marginRight: 10,
   },
