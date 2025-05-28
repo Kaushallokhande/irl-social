@@ -1,5 +1,5 @@
 
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,13 +10,13 @@ import {
   Dimensions,
   RefreshControl,
 } from 'react-native';
-import {apiCall} from '../../utils/api';
-const {width} = Dimensions.get('window');
-import {useDispatch, useSelector} from 'react-redux';
-import {setProfiles} from '../../redux/slices/contentSlice';
-import {RootState} from '../../redux/store';
-import {Routes} from '../../navigators/RouteNames';
-import {useNavigation} from '@react-navigation/native';
+import { apiCall } from '../../utils/api';
+const { width } = Dimensions.get('window');
+import { useDispatch, useSelector } from 'react-redux';
+import { setProfiles } from '../../redux/slices/contentSlice';
+import { RootState } from '../../redux/store';
+import { Routes } from '../../navigators/RouteNames';
+import { useNavigation } from '@react-navigation/native';
 import defaultUserImage from '../../assets/default_user.png';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -30,8 +30,7 @@ const NetworkPage = () => {
   );
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
-// console.log(curUser.profileID?.following)
-console.log(curUser);
+  // console.log(curUser.profileID?.following)
   const interestColors = ['#FF728C', '#FFD000', '#7542C9', '#1C9E5E'];
   useEffect(() => {
     fetchFilteredProfiles();
@@ -39,58 +38,58 @@ console.log(curUser);
   const fetchFilteredProfiles = async () => {
     try {
       const response = await apiCall('/profile/filter', 'post', profilesFilter);
-      dispatch(setProfiles({profiles: response?.data?.profiles}));
+      dispatch(setProfiles({ profiles: response?.data?.profiles }));
     } catch (err) {
       console.error('No profiles found');
     }
   };
   const follow = async (item) => {
-      
-        try {
-         
-          const response = await apiCall('/follow/', 'post', {
-            follower_id: curUser?._id, 
-            following_id: item?.userID
-          });
-          console.log(response);
-          if(response?.success){
-            fetchFilteredProfiles();
-          }
-        } catch (err) {
-          console.error('Error following user:', err);
-        }
-      }
 
-      // const isFollowing=(item)=>{
-      //   try{
-      //     const response =await apiCall('/follow/isFollowing', 'post',{
-      //       follower_id: curUser?._id, 
-      //       following_id: item?.userID
-      //     });
-      //   }
-      // }
+    try {
+
+      const response = await apiCall('/follow/', 'post', {
+        follower_id: curUser?._id,
+        following_id: item?.userID
+      });
+      console.log(response);
+      if (response?.success) {
+        fetchFilteredProfiles();
+      }
+    } catch (err) {
+      console.error('Error following user:', err);
+    }
+  }
+
+  // const isFollowing=(item)=>{
+  //   try{
+  //     const response =await apiCall('/follow/isFollowing', 'post',{
+  //       follower_id: curUser?._id, 
+  //       following_id: item?.userID
+  //     });
+  //   }
+  // }
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchFilteredProfiles();
     setRefreshing(false);
   }, []);
-//  console.log(profiles);
-  const renderProfile = ({item}) => (
-   
+  //  console.log(profiles);
+  const renderProfile = ({ item }) => (
+
     <View style={styles?.card}>
       {/* Cover Photo */}
       {item?.profilePic && item?.profilePic != '' ? (
-        <Image source={{uri: item?.profilePic}} style={styles?.coverPhoto} />
+        <Image source={{ uri: item?.profilePic }} style={styles?.coverPhoto} />
       ) : (
         <Image source={defaultUserImage} style={styles?.coverPhoto} />
       )}
-  
+
       <View style={styles?.profileInfo}>
         <View style={styles?.profilePicContainer}>
           {item?.profilePic ? (
             <Image
-              source={{uri: item?.profilePic}}
+              source={{ uri: item?.profilePic }}
               style={styles?.profilePic}
             />
           ) : (
@@ -107,9 +106,9 @@ console.log(curUser);
               color="#1C9E5E"
             />
             {/* curUser?.profileID?.following */}
-            <View style={{flex: 1, alignItems: 'flex-end'}}>
-              <TouchableOpacity style={styles?.followButton} onPress={()=>follow(item)}>
-                <Text style={styles?.followButtonText}>{item.followers.some(id=>curUser?.profileID?.following.includes(id))?"Following":"Follow"}</Text>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <TouchableOpacity style={styles?.followButton} onPress={() => follow(item)}>
+                <Text style={styles?.followButtonText}>{item.followers.some(id => curUser?.profileID?.following.includes(id)) ? "Following" : "Follow"}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -117,8 +116,8 @@ console.log(curUser);
             {item?.profession} at {item?.company}
           </Text>
           <Text style={styles?.description}>
-            {item?.bio?.length > 60
-              ? item?.bio?.slice(0, 60) + '...'
+            {item?.bio?.length > 55
+              ? item?.bio?.slice(0, 55) + '...'
               : item?.bio}
           </Text>
         </View>
@@ -129,7 +128,7 @@ console.log(curUser);
         <View style={styles?.interestsContainer}>
           <Text style={styles?.interestsLabel}>Can you help me with:</Text>
           <View style={styles?.interestsList}>
-            
+
             {item?.interests?.map((interest, index) => (
               <View
                 key={index}
@@ -138,17 +137,16 @@ console.log(curUser);
                   {
                     backgroundColor:
                       interestColors[index % interestColors.length],
-                      marginRight: 8,
-                       marginBottom: 8,
-                      borderRadius: 4,
-                      paddingVertical: 6,
-                     paddingHorizontal: 12,
-                     minWidth: 80,
-                     height: 32, 
-                     borderTopWidth: 1,
-                      borderLeftWidth: 1,
-                      borderRightWidth: 3,
-                      borderBottomWidth: 3,
+                    marginRight: 8,
+                    marginBottom: 8,
+                    borderRadius: 4,
+                    paddingVertical: 3,
+                    paddingHorizontal: 6,
+                    height: 28,
+                    borderTopWidth: 1,
+                    borderLeftWidth: 1,
+                    borderRightWidth: 3,
+                    borderBottomWidth: 3,
                   })
                 }>
                 <Text style={styles?.interestText}>{interest}</Text>
@@ -168,18 +166,17 @@ console.log(curUser);
         <TouchableOpacity
           // TODO : Implement going to the profile
           onPress={() => {
-            navigation.navigate(Routes.main.Profile, {userID: item?.userID});
+            navigation.navigate(Routes.main.Profile, { userID: item?.userID });
           }}
           style={styles?.knowMoreButton}>
           <Text style={styles?.knowMoreText}>Know More</Text>
-          {/* <MaterialCommunityIcons name="menu-right" size={28} color="#000" /> */}
         </TouchableOpacity>
       </View>
     </View>
   );
- // console.log("p",profiles.followers);
+  // console.log("p",profiles.followers);
   if (profiles === null) return <Text style={styles.ErrorText}>Loading</Text>;
-  
+
   else if (profiles?.length === 0)
     return <Text style={styles.ErrorText}>No profiles found</Text>;
   else if (profiles && profiles?.length !== 0)
@@ -201,7 +198,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   card: {
-    width: width * 0.9,
+    width: width * 0.95,
     backgroundColor: '#fff',
     borderRadius: 20,
     overflow: 'hidden',
@@ -209,7 +206,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     shadowColor: '#999',
-    shadowOffset: {width: 0, height: 1},
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 7,
@@ -220,7 +217,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   coverPhoto: {
-    width: width * 0.9,
+    width: width * 0.95,
     height: width * 0.7,
     // borderTopStartRadius: 15,
 
@@ -234,10 +231,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 12,
+    marginTop: 6,
     // borderWidth: 1,
     // borderColor: '#ccc',
-    width: width * 0.82,
+    width: width * 0.88,
   },
 
   profileDetails: {
@@ -247,14 +244,14 @@ const styles = StyleSheet.create({
     gap: 0,
     // borderWidth: 1,
     // borderColor: '#ccc',
-    width: width * 0.66,
+    width: width * 0.88,
   },
   profileDetailsContainer: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    width: width * 0.66,
+    width: width * 0.73,
   },
   followButton: {
     backgroundColor: '#1C9E5E',
@@ -279,6 +276,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderBottomWidth: 2,
     borderRadius: 8,
+    marginTop: 6
   },
   profilePic: {
     width: 60,
@@ -306,7 +304,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    width: width * 0.82,
+    width: width * 0.86,
     gap: 8,
     borderTopWidth: 1,
     borderTopColor: '#ddd',
@@ -325,10 +323,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   interest: {
-   // backgroundColor: '#f0f0f0',
-   display: 'flex',
-   alignItems: 'center',
-   justifyContent: 'center',
+    // backgroundColor: '#f0f0f0',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
 
     // flexDirection: 'row',
     // flexWrap: 'wrap',
@@ -336,7 +334,7 @@ const styles = StyleSheet.create({
   },
   interestText: {
     fontSize: 12,
-    color: '#555',
+    color: '#000',
   },
   knowMoreButton: {
     paddingVertical: 5,

@@ -45,6 +45,7 @@ const LoginPage = ({ navigation }) => {
             identifier: email,
             password: password,
         });
+<<<<<<< HEAD
 
         if (response.success) {
             if (!response.data.user.isEmailVerified && !response.data.user.isAadharVerified) {
@@ -53,12 +54,24 @@ const LoginPage = ({ navigation }) => {
                 const otpSent = await handleEmailOTPSend(email, false);
                 if (otpSent)
                     navigation.navigate(Routes.auth.Otp, { email: email, nextPath: Routes.auth.Aadhaar });
+=======
+        console.log("login response = ", response);
+        
+        if(response?.success){
+            console.log("response success");
+            if (!response?.data?.user?.isEmailVerified && !response?.data?.user?.isAadharVerified) {
+                showToast("Email & Aadhar not verified! Please verify to login.");
+                showToast("Email OTP sent successfully!");
+                const otpSent = await handleEmailOTPSend(email, false);
+                if(otpSent)
+                    navigation.navigate(Routes?.auth?.Otp, {email: email, nextPath: Routes.auth?.Aadhaar});
+>>>>>>> c613f9e2cd4ee1506bf9689e47ce2028728d22ba
                 else
                     showToast('Failed to send OTP. Try logging in later');
                 return;
             }
 
-            if (!response.data.user.isEmailVerified) {
+            if (!response?.data?.user?.isEmailVerified) {
                 showToast("Email not verified! Please verify your email.");
                 showToast("OTP sent successfully!");
                 const otpSent = await handleEmailOTPSend(email, false);
@@ -68,20 +81,26 @@ const LoginPage = ({ navigation }) => {
                     showToast('Failed to send OTP. Try logging in later');
                 return;
             }
+<<<<<<< HEAD
 
             if (!response.data.user.isAadharVerified) {
+=======
+    
+            if (!response?.data?.user?.isAadharVerified) {
+>>>>>>> c613f9e2cd4ee1506bf9689e47ce2028728d22ba
                 showToast("Aadhar not verified! Please verify your aadhar.");
                 navigation.navigate(Routes.auth.Aadhaar);
                 return;
             }
 
             const userData = response.data.user;
-            AsyncStorage.setItem('token', JSON.stringify(response.data.accessToken));
+            AsyncStorage.setItem('token', JSON.stringify(response?.data?.accessToken));
             AsyncStorage.setItem('user', JSON.stringify(userData));
-            dispatch(setUser({ user: userData, token: response.data.accessToken }));
+            dispatch(setUser({ user: userData, token: response?.data?.accessToken }));
             navigation.replace("Main");
         } else {
-            showToast(response?.message);
+            console.log("response failed");
+            showToast(response?.message || "Login failed");
         }
     };
 

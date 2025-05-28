@@ -5,6 +5,7 @@ import AppNavigation from './AppNavigation';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SocketProvider } from './src/sockets/SocketContext';
+import Toast from 'react-native-toast-message';
 
 const App = () => {
 
@@ -13,6 +14,7 @@ const App = () => {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SocketProvider>
           <AppNavigation />
+          <Toast />
         </SocketProvider>
       </GestureHandlerRootView>
     </Provider>
