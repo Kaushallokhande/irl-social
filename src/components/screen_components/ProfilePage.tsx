@@ -11,24 +11,24 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
-import {useDispatch, useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import {showToast} from '../../utils/error';
-import {apiCall} from '../../utils/api';
-import {Routes} from '../../navigators/RouteNames';
-import {LogoutButton} from '../utils/LogOut';
+import { showToast } from '../../utils/error';
+import { apiCall } from '../../utils/api';
+import { Routes } from '../../navigators/RouteNames';
+import { LogoutButton } from '../utils/LogOut';
 import Share from 'react-native-share';
 import UpdateCurrentUserReduxData from '../utils/UpdateCurrentUserReduxData';
 import defaultUserImage from '../../assets/default_user.png';
 import LinearGradient from 'react-native-linear-gradient';
-import {useFocusEffect} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {setUser} from '../../redux/slices/authSlice';
-const {width} = Dimensions.get('window');
+import { setUser } from '../../redux/slices/authSlice';
+const { width } = Dimensions.get('window');
 
-export default function ProfilePage({userData, profileData, navigation}) {
+export default function ProfilePage({ userData, profileData, navigation }) {
   const dispatch = useDispatch();
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const isSelfProfile = curUser?._id == userData?._id;
@@ -220,11 +220,9 @@ export default function ProfilePage({userData, profileData, navigation}) {
   const shareProfile = async () => {
     const options = {
       title: 'Share Profile',
-      message: `Hey, check out this profile of ${
-        isSelfProfile ? 'mine' : userData?.username
-      } on IRL Social: https://www.app.irlsocial.in/${
-        userData?.handle
-      } \n \nIf you found this Social Networking app useful, join : https://www.app.irlsocial.in!`,
+      message: `Hey, check out this profile of ${isSelfProfile ? 'mine' : userData?.username
+        } on IRL Social: https://www.app.irlsocial.in/${userData?.handle
+        } \n \nIf you found this Social Networking app useful, join : https://www.app.irlsocial.in!`,
     };
 
     try {
@@ -271,7 +269,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
         accessToken: token,
       });
       if (response.statusCode === 200) {
-        dispatch(setUser({user: response?.data, token: token || ''}));
+        dispatch(setUser({ user: response?.data, token: token || '' }));
         return true;
       } else {
         await AsyncStorage.removeItem('token');
@@ -318,7 +316,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
         <UpdateCurrentUserReduxData />
 
         {/* TOP LEFT REPORT PROFILE BUTTON */}
-        {!isSelfProfile && (
+        {/* {!isSelfProfile && (
           <View
             style={{
               position: 'absolute',
@@ -342,70 +340,81 @@ export default function ProfilePage({userData, profileData, navigation}) {
               </View>
             </TouchableOpacity>
           </View>
-        )}
+        )} */}
 
         {/* TOP RIGHT BUTTONS */}
-        {isSelfProfile && (
+        {/* {isSelfProfile && ( */}
+        <View
+          style={{
+            top: 5,
+            right: 2,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginHorizontal: 10,
+            marginVertical: 5,
+          }}>
+
           <View
             style={{
-              top: 10,
-              right: 2,
+              top: 0,
+              left: 5,
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              marginHorizontal: 10,
-              marginVertical: 5,
+              gap: 5,
+              marginBottom: 10,
             }}>
-            <View
-              style={{
-                top: 10,
-                right: 2,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                //justifyContent: 'flex-end',
-                marginBottom: 30,
-              
-              }}>
-              <Text style={{color: 'black', fontSize: 25}}>{curUser.handle}</Text>
-            </View>
-            <View
-              style={{
-                // position: 'absolute',
-                //   top: 10,
-                //   right: 2,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                zIndex: 10,
-                marginBottom: 15,
-              }}>
-              <TouchableOpacity
-                onPress={async () => {
-                  navigation.navigate(Routes.main.AddPost);
-                }}>
-                <View style={styles.addIcon}>
-                  <MaterialCommunityIcons name="plus" size={25} color="#000" />
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={async () => {
-                  navigation.navigate(Routes.main.Settings);
-                }}>
-                <View style={{padding: 5, marginHorizontal: 5}}>
-                  <MaterialCommunityIcons name="menu" size={35} color="#000" />
-                </View>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
+              <MaterialCommunityIcons name="arrow-left" size={27} color="#000" />
+            </TouchableOpacity>
+            <Text style={{ color: 'black', fontSize: 20 }}>{userData.handle}</Text>
           </View>
-        )}
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              zIndex: 10,
+              marginBottom: 15,
+            }}>
+            {isSelfProfile ? <TouchableOpacity
+              onPress={async () => {
+                navigation.navigate(Routes.main.AddPost);
+              }}>
+              <View style={styles.addIcon}>
+                <MaterialCommunityIcons name="plus" size={25} color="#000" />
+              </View>
+            </TouchableOpacity> : <TouchableOpacity
+              onPress={async () => {
+                if (!loading) setisReportModalVisible(true);
+              }}>
+              <View style={styles.addIcon}>
+                <MaterialCommunityIcons
+                  name="alert"
+                  size={25}
+                  color="#d81b60"
+                />
+              </View>
+            </TouchableOpacity>}
+            {isSelfProfile && <TouchableOpacity
+              onPress={async () => {
+                navigation.navigate(Routes.main.Settings);
+              }}>
+              <View style={{ padding: 5, marginHorizontal: 5 }}>
+                <MaterialCommunityIcons name="menu" size={35} color="#000" />
+              </View>
+            </TouchableOpacity>}
+          </View>
+        </View>
+        {/* )} */}
 
         {/* COVER IMAGE SECTION */}
         <View>
           <Image
-            source={{uri: profileData?.coverPic}}
+            source={{ uri: profileData?.coverPic }}
             style={styles.coverImage}
           />
         </View>
@@ -414,7 +423,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
         <View style={styles.profileContainer}>
           {profileData?.profilePic ? (
             <Image
-              source={{uri: profileData?.profilePic}}
+              source={{ uri: profileData?.profilePic }}
               style={styles.profileImage}
             />
           ) : (
@@ -422,15 +431,15 @@ export default function ProfilePage({userData, profileData, navigation}) {
           )}
           <View style={styles.infoContainer}>
             <View>
-              <Text style={{fontSize: 17, fontWeight: '600', color: '#000'}}>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: '#000' }}>
                 {userData?.username}
               </Text>
-              <Text style={{fontSize: 12, fontWeight: '500', color: '#666'}}>
+              <Text style={{ fontSize: 12, fontWeight: '500', color: '#666' }}>
                 {profileData?.profession} at {profileData?.company}
               </Text>
             </View>
 
-            <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+            <Text style={{ fontSize: 12, fontWeight: '400', color: '#000' }}>
               {profileData?.bio?.length > 100
                 ? profileData?.bio?.slice(0, 100) + '...'
                 : profileData?.bio}
@@ -439,7 +448,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
         </View>
 
         {/* CONNECTIONS & PORTFOLIO */}
-        {/* <View style={styles.connectionContainer}>
+        <View style={styles.connectionContainer}>
           <Text
             onPress={() =>
               navigation.navigate(Routes.main.ProfileFFCDetails, {
@@ -456,7 +465,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
           {profileData?.website && profileData?.website != '' && (
             <TouchableOpacity
               onPress={openWebsite}
-              style={{flexDirection: 'row', alignItems: 'center', gap: 5}}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Text style={styles.connectionText}>Portfolio</Text>
               <MaterialCommunityIcons
                 name="open-in-new"
@@ -465,16 +474,16 @@ export default function ProfilePage({userData, profileData, navigation}) {
               />
             </TouchableOpacity>
           )}
-        </View> */}
+        </View>
 
         {/* EXTRA INFO */}
-        {/* {
+        {
           <View style={styles.extraInfoContainer}>
             <View style={styles.extraInfoInnerContainer}>
-              <Text style={{fontSize: 18, fontWeight: '700', color: '#000'}}>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>
                 {posts != null ? posts?.length : '-'}
               </Text>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Posts
               </Text>
             </View>
@@ -488,10 +497,10 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 })
               }
               style={styles.extraInfoInnerContainer}>
-              <Text style={{fontSize: 18, fontWeight: '700', color: '#000'}}>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>
                 {userFollowings != null ? userFollowings?.length : ' - '}
               </Text>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Following
               </Text>
             </TouchableOpacity>
@@ -505,15 +514,15 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 })
               }
               style={styles.extraInfoInnerContainer}>
-              <Text style={{fontSize: 18, fontWeight: '700', color: '#000'}}>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>
                 {userFollowers != null ? userFollowers?.length : ' - '}
               </Text>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Followers
               </Text>
             </TouchableOpacity>
           </View>
-        } */}
+        }
 
         {/* INTERESTS */}
         {profileData?.interests && profileData?.interests?.length > 0 && (
@@ -528,18 +537,18 @@ export default function ProfilePage({userData, profileData, navigation}) {
                       index % interestColors.length === 0
                         ? interestColors[0]
                         : interestColors[index % interestColors.length],
-                    marginRight: 8,
-                    marginBottom: 8,
-                    borderRadius: 4,
-                    paddingVertical: 6,
-                    paddingHorizontal: 12,
-                    minWidth: 80,
-                    height: 32,
+                    marginRight: 0,
+                    marginBottom: 0,
+                    borderRadius: 5,
+                    paddingVertical: 3,
+                    paddingHorizontal: 6,
+                    minWidth: 0,
+                    // height: 10,
                     alignItems: 'center',
                     justifyContent: 'center',
                   },
                 ]}>
-                <Text style={{fontSize: 12, fontWeight: '400', color: '#000'}}>
+                <Text style={{ fontSize: 12, fontWeight: '400', color: '#000' }}>
                   {interest || interest?.label}
                 </Text>
               </View>
@@ -596,14 +605,33 @@ export default function ProfilePage({userData, profileData, navigation}) {
               {/* Follow */}
               <TouchableOpacity
                 onPress={() => {
-                 !isFollowed? shareProfile():'';
+                  !isFollowed ? shareProfile() : '';
                 }}
-                style={[styles.extraActionsContainer, {width: '100%'}]}>
-                <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
-                 {isFollowed?'Following': 'Follow'}
+                style={[styles.extraActionsContainer]}>
+                <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
+                  {isFollowed ? 'Following' : 'Follow'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  if (connectedStatus == 'not-connected') handleConnectUser();
+                }}
+                style={
+                  connectedStatus == 'not-connected'
+                    ? styles.extraActionsContainer
+                    : styles.extraActionsContainer
+                }>
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: '400',
+                    color: '#000',
+                  }}>
+                  {connectedStatus == 'not-connected' ? 'Connect' : 'Pending'}
                 </Text>
               </TouchableOpacity>
             </View>
+
             <View style={styles.extraActionsButtonContainer}>
             {/* EDIT PROFILES */}
             <TouchableOpacity
@@ -630,10 +658,10 @@ export default function ProfilePage({userData, profileData, navigation}) {
           </View>
         )}
 
-        {!isSelfProfile && connectedStatus != null && (
-          <View style={styles.extraActionsButtonContainer}>
-            {/* Connect */}
-            {connectedStatus != 'connected' && (
+        {/* {!isSelfProfile && connectedStatus != null && (
+          <View style={styles.extraActionsButtonContainer}> */}
+        {/* Connect */}
+        {/* {connectedStatus != 'connected' && (
               <TouchableOpacity
                 onPress={() => {
                   if (connectedStatus == 'not-connected') handleConnectUser();
@@ -652,10 +680,10 @@ export default function ProfilePage({userData, profileData, navigation}) {
                   {connectedStatus == 'not-connected' ? 'Connect' : 'Pending'}
                 </Text>
               </TouchableOpacity>
-            )}
+            )} */}
 
-            {/* Message */}
-            {/* {connectedStatus == 'connected' && (
+        {/* Message */}
+        {/* {connectedStatus == 'connected' && (
               <TouchableOpacity
                 onPress={() => {
                   showToast('Feature coming soon');
@@ -666,10 +694,10 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 </Text>
               </TouchableOpacity>
             )} */}
-            
 
-          </View>
-        )}
+
+        {/* </View>
+        )} */}
 
         {/* SELF PROFILE EXTRA ACTIONS BUTTONS */}
         {isSelfProfile && (
@@ -680,7 +708,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 navigation.navigate(Routes.main.EditProfile);
               }}
               style={styles.extraActionsContainer}>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Edit Profile
               </Text>
             </TouchableOpacity>
@@ -690,7 +718,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
                 navigation.navigate(Routes.main.Plans, {userID: userData?._id});
               }}
               style={styles.extraActionsContainer}>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Edit Plans
               </Text>
             </TouchableOpacity>
@@ -736,14 +764,14 @@ export default function ProfilePage({userData, profileData, navigation}) {
         )}
 
         {isSelfProfile && (
-          <View style={styles.extraActionsButtonContainer}>
+          <View style={{ marginTop: 1, width: width * .95, marginHorizontal: 'auto' }}>
             {/* Share */}
             <TouchableOpacity
               onPress={() => {
                 shareProfile();
               }}
-              style={[styles.extraActionsContainer, {width: '100%'}]}>
-              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+              style={[styles.extraActionsContainer, { width: '100%' }]}>
+              <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
                 Share
               </Text>
             </TouchableOpacity>
@@ -767,29 +795,29 @@ export default function ProfilePage({userData, profileData, navigation}) {
         {/* POSTS */}
         <View style={styles.postsContainer}>
           {posts && posts.length > 0 && (
-            <View style={{flexDirection: 'row', gap: 2}}>
+            <View style={{ flexDirection: 'row', gap: 2 }}>
               {/* First large image */}
               <TouchableOpacity
                 style={styles.firstPostImage}
                 onPress={() =>
-                  navigation.navigate(Routes.main.Post, {post: posts[0]})
+                  navigation.navigate(Routes.main.Post, { post: posts[0] })
                 }>
                 <Image
-                  source={{uri: posts[0]?.media[0]}}
+                  source={{ uri: posts[0]?.media[0] }}
                   height={width * 0.325 * 2 + 2}
                   width={width * 0.66}
-                  style={{resizeMode: 'cover'}}
+                  style={{ resizeMode: 'cover' }}
                 />
                 <LinearGradient
                   colors={['#000', 'rgba(0,0,0,0.6)', '#00000000']}
-                  start={{x: 0.5, y: 1}}
-                  end={{x: 0.5, y: 0}}
-                  style={[styles.postTextContainer, {width: width * 0.66}]}>
+                  start={{ x: 0.5, y: 1 }}
+                  end={{ x: 0.5, y: 0 }}
+                  style={[styles.postTextContainer, { width: width * 0.66 }]}>
                   {/* ... gradient content ... */}
                   <LinearGradient
                     colors={['#000', 'rgba(0,0,0,0.6)', '#00000000']} // White to Transparent
-                    start={{x: 0.5, y: 1}}
-                    end={{x: 0.5, y: 0}}
+                    start={{ x: 0.5, y: 1 }}
+                    end={{ x: 0.5, y: 0 }}
                     style={styles.postTextContainer}>
                     <MaterialCommunityIcons
                       name="cards-heart-outline"
@@ -797,14 +825,14 @@ export default function ProfilePage({userData, profileData, navigation}) {
                       color="#FFF"
                     />
                     <Text style={styles.postText}>{posts?.likes?.length}</Text>
-                    <MaterialCommunityIcons
+                    {/* <MaterialCommunityIcons
                       name="comment-outline"
                       size={18}
                       color="#FFF"
                     />
                     <Text style={styles.postText}>
                       {posts?.comments?.length}
-                    </Text>
+                    </Text> */}
                   </LinearGradient>
                 </LinearGradient>
               </TouchableOpacity>
@@ -816,18 +844,18 @@ export default function ProfilePage({userData, profileData, navigation}) {
                     key={index + 1}
                     style={styles.postImage}
                     onPress={() =>
-                      navigation.navigate(Routes.main.Post, {post})
+                      navigation.navigate(Routes.main.Post, { post })
                     }>
                     <Image
-                      source={{uri: post?.media[0]}}
+                      source={{ uri: post?.media[0] }}
                       height={width * 0.325}
                       width={width * 0.325}
-                      style={{resizeMode: 'cover'}}
+                      style={{ resizeMode: 'cover' }}
                     />
                     <LinearGradient
                       colors={['#000', 'rgba(0,0,0,0.6)', '#00000000']} // White to Transparent
-                      start={{x: 0.5, y: 1}}
-                      end={{x: 0.5, y: 0}}
+                      start={{ x: 0.5, y: 1 }}
+                      end={{ x: 0.5, y: 0 }}
                       style={styles.postTextContainer}>
                       <MaterialCommunityIcons
                         name="cards-heart-outline"
@@ -835,14 +863,14 @@ export default function ProfilePage({userData, profileData, navigation}) {
                         color="#FFF"
                       />
                       <Text style={styles.postText}>{post?.likes?.length}</Text>
-                      <MaterialCommunityIcons
+                      {/* <MaterialCommunityIcons
                         name="comment-outline"
                         size={18}
                         color="#FFF"
                       />
                       <Text style={styles.postText}>
                         {post?.comments?.length}
-                      </Text>
+                      </Text> */}
                     </LinearGradient>
                   </TouchableOpacity>
                 ))}
@@ -854,17 +882,17 @@ export default function ProfilePage({userData, profileData, navigation}) {
               <TouchableOpacity
                 key={index + 3}
                 style={styles.postImage}
-                onPress={() => navigation.navigate(Routes.main.Post, {post})}>
+                onPress={() => navigation.navigate(Routes.main.Post, { post })}>
                 <Image
-                  source={{uri: post?.media[0]}}
+                  source={{ uri: post?.media[0] }}
                   height={width * 0.325}
                   width={width * 0.325}
-                  style={{resizeMode: 'cover'}}
+                  style={{ resizeMode: 'cover' }}
                 />
                 <LinearGradient
                   colors={['#000', 'rgba(0,0,0,0.6)', '#00000000']} // White to Transparent
-                  start={{x: 0.5, y: 1}}
-                  end={{x: 0.5, y: 0}}
+                  start={{ x: 0.5, y: 1 }}
+                  end={{ x: 0.5, y: 0 }}
                   style={styles.postTextContainer}>
                   <MaterialCommunityIcons
                     name="cards-heart-outline"
@@ -872,28 +900,28 @@ export default function ProfilePage({userData, profileData, navigation}) {
                     color="#FFF"
                   />
                   <Text style={styles.postText}>{post?.likes?.length}</Text>
-                  <MaterialCommunityIcons
+                  {/* <MaterialCommunityIcons
                     name="comment-outline"
                     size={18}
                     color="#FFF"
                   />
-                  <Text style={styles.postText}>{post?.comments?.length}</Text>
+                  <Text style={styles.postText}>{post?.comments?.length}</Text> */}
                 </LinearGradient>
               </TouchableOpacity>
             ))}
 
           {(!profileData?.posts ||
             (profileData?.posts && profileData?.posts?.length == 0)) && (
-            <View
-              style={{
-                height: 100,
-                width: '100%',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <Text style={styles.ErrorText}>No Posts</Text>
-            </View>
-          )}
+              <View
+                style={{
+                  height: 100,
+                  width: '100%',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text style={styles.ErrorText}>No Posts</Text>
+              </View>
+            )}
           {profileData?.posts &&
             profileData?.posts?.length > 0 &&
             (!posts || posts?.length == 0) && (
@@ -964,7 +992,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: width,
     backgroundColor: '#fff',
     overflow: 'scroll',
   },
@@ -977,7 +1005,7 @@ const styles = StyleSheet.create({
   },
   addIcon: {
     //  backgroundColor: '#f1f1f1',
-    borderRadius: 10,
+    borderRadius: 5,
     padding: 3,
     marginHorizontal: 10,
     borderTopWidth: 1,
@@ -986,8 +1014,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   coverImage: {
-    width: '100%',
-    height: 200,
+    width: width,
+    height: 170,
     resizeMode: 'cover',
     borderBottomRightRadius: 20,
     borderBottomLeftRadius: 20,
@@ -1000,48 +1028,49 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   profileImage: {
-    width: 100,
-    height: 120,
+    width: 110,
+    height: 110,
     resizeMode: 'cover',
-    borderRadius: 10,
+    borderRadius: 15,
   },
   profileContainer: {
     display: 'flex',
-    height: 120,
-    width: '90%',
+    height: 110,
+    width: width * 0.95,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginHorizontal: 'auto',
-    borderRadius: 10,
+    borderRadius: 15,
     marginTop: -30,
-    //marginHorizontal: 30,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     elevation: 10,
     borderBottomWidth: 3,
     borderRightWidth: 3,
-    borderLeftWidth: 1,
-    borderTopWidth: 1,
-    // borderColor: "#d81b60"
+    borderLeftWidth: 0,
+    borderTopWidth: 0,
   },
   infoContainer: {
     display: 'flex',
     width: '70%',
-    height: 120,
+    height: 100,
     flexDirection: 'column',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
+    gap: 2,
     marginHorizontal: 10,
     paddingVertical: 5,
+    paddingRight: 5
   },
   interestOuterContainer: {
+    width: width * 0.95,
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginHorizontal: 20,
+    marginHorizontal: 'auto',
     marginTop: 10,
-    gap: 5,
+    gap: 8,
   },
   interestInnerContainer: {
     display: 'flex',
@@ -1049,24 +1078,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#ccc',
     borderRadius: 10,
-    paddingHorizontal: 15,
-    paddingVertical: 3,
-    marginRight: 10,
+    paddingHorizontal: 1,
+    paddingVertical: 1,
     borderTopWidth: 1,
     borderRightWidth: 3,
     borderLeftWidth: 1,
     borderBottomWidth: 3,
   },
   extraInfoContainer: {
+    width: width * 0.95,
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    marginHorizontal: 30,
+    marginHorizontal: 'auto',
     marginTop: 10,
-    backgroundColor: '#f1f1f1',
-    padding: 10,
-    borderRadius: 10,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#000',
+    padding: 7,
+    borderRadius: 5,
   },
   extraInfoInnerContainer: {
     display: 'flex',
@@ -1074,22 +1105,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   extraActionsButtonContainer: {
+    width: width * 0.95,
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginHorizontal: 20,
+    marginHorizontal: 'auto',
     marginTop: 10,
-    gap: 10,
+    gap: 8,
   },
   extraActionsContainer: {
-    width: '48%',
+    width: '49%',
     display: 'flex',
+    color: '#000',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     backgroundColor: '#FCF7F1',
-    padding: 10,
+    padding: 7,
     borderRadius: 5,
     borderWidth: 1,
     borderColor: '#000',
@@ -1132,37 +1165,36 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
   },
+
   postImage: {
-    height: width * 0.325,
-    width: width * 0.325,
+    height: width * 0.95 * .33 - 4,
+    width: width * 0.95 * .33 - 4,
     overflow: 'hidden',
-    marginHorizontal: 3,
     borderRadius: 10,
-    marginVertical: 2,
+    margin: 3, // Add margin to create gap
     borderColor: 'black',
     borderWidth: 2,
   },
   postsContainer: {
+    width: width * 0.96,
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
     marginVertical: 10,
-    marginHorizontal: 2,
-    backgroundColor: '#fff',
-    gap: 2,
+    marginHorizontal: 'auto',
   },
   firstPostImage: {
-    height: width * 0.325 * 2 + 2,
-    width: width * 0.66,
+    height: ((width * 0.95) * .33) * 2 - 4,
+    width: ((width * 0.95) * .33) * 2 - 4,
     overflow: 'hidden',
     borderRadius: 10,
     borderColor: 'black',
     borderWidth: 2,
-    marginLeft: -2,
-    // marginVertical:5,
+    margin: 3,
   },
+
   ErrorText: {
     color: '#888',
     fontSize: 14,
@@ -1258,16 +1290,17 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   connectionContainer: {
+    width: width * 0.95,
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 10,
-    marginHorizontal: 30,
+    marginHorizontal: 'auto',
   },
   connectionText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#d81b60',
+    color: '#000',
   },
 });
