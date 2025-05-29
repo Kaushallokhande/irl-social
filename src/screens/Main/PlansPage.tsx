@@ -15,6 +15,7 @@ export default function PlansPage({navigation}) {
     const [plans, setPlans] = useState<any>(null);
     const curUser = useSelector((state: RootState) => state.auth.user);
     const isSelfPlans = userID == curUser?._id;
+    const backgroundPLanColor=["#FFD000","#FF728C","#7542C9"];
 
     useFocusEffect(
         useCallback(() => {
@@ -51,10 +52,9 @@ export default function PlansPage({navigation}) {
         }
     };
 
-    function PlanBlock(incomingPlan: any) {
-        const plan = incomingPlan?.plan;
+    function PlanBlock({plan,index}:{plan:any,index:number}) {
         return (
-            <View style={styles.planBlockContainer}>
+            <View style={[styles.planBlockContainer,{backgroundColor:backgroundPLanColor[index%backgroundPLanColor.length]}]}>
                 <Text style={styles.planNameText}>{plan?.planname || "No Plan Name"}</Text>
                 <Text style={styles.planDescText}>{plan?.description || "No Description"}</Text>
                 <Text style={styles.planPriceText}>̥₹ {plan?.price || "-"}</Text>
@@ -71,7 +71,7 @@ export default function PlansPage({navigation}) {
                             navigation.navigate(Routes.main.BookPlan, {plan});
                         }}
                         style={styles.focusedPlanBottomButton}>
-                        <Text style={styles.focusedButtonText}>Book Now</Text>
+                        <Text style={styles.focusedButtonText}>I need this one</Text>
                     </TouchableOpacity>
                 </View>}
                 { isSelfPlans && <View style={styles.bottomButtonContainer}>
@@ -95,7 +95,24 @@ export default function PlansPage({navigation}) {
     if(plans==null)
         return <View style={styles.errorContainer}><Text style={styles.ErrorText}>Loading...</Text></View>
     else if(plans?.length===0)
-        return <View style={styles.errorContainer}><Text style={styles.ErrorText}>No Plans</Text></View>
+        return (
+    <>  
+        {/* <View style={styles.errorContainer}><Text style={styles.ErrorText}>No Plans</Text></View> */}
+        <View style={styles.header}>
+                    <Text style={styles.headerText}>{isSelfPlans ? "My" : `${plans[0]?.userID?.fullName}'s`} Plans</Text>
+                    { isSelfPlans && <TouchableOpacity 
+                        onPress={()=>navigation.navigate(Routes.main.EditPlan, {task: "create"})}
+                        style={styles.addPlanButton}>
+                        <MaterialCommunityIcons 
+                            name="plus" 
+                            size={25} color="#FFFFFF" 
+                        />
+                        <Text style={styles.addPlanButtonText}>Add Plan</Text>
+                    </TouchableOpacity>}
+                </View>
+
+        </>
+        )
     else
         return (
             <ScrollView style={{backgroundColor: "#fff", flex: 1}}>
@@ -114,8 +131,8 @@ export default function PlansPage({navigation}) {
                 </View>
 
                 {/* PLANS SECTION */}
-                { plans && plans.length>0 && plans.map((plan)=> (
-                    <PlanBlock plan={plan} />
+                { plans && plans.length>0 && plans.map((plan,index)=> (
+                    <PlanBlock  plan={plan} index={index} key={plan._id}/>
                 ))}
                 
             </ScrollView>
@@ -156,7 +173,6 @@ const styles= StyleSheet.create({
         borderRadius: 15,
         borderWidth: 1,
         borderColor: "#ccc",
-        backgroundColor: "#f1f1f1"
     },
     planNameText: {
         color: "#000",
@@ -187,36 +203,44 @@ const styles= StyleSheet.create({
     bottomButtonContainer: {
         display: "flex",
         flexDirection: "row",
+        borderRadius: 15,
         gap: 10,
-        marginTop: 10
+        marginTop: 10,
+       
+       
     },
     planBottomButton: {
         flex: 1,
         height: 40,
         borderRadius: 15,
-        backgroundColor: "#fff",
+      backgroundColor: "#fff",
         borderWidth: 1,
         borderColor: "#ccc",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        color: "#000"
+        color: "#000",
+        
     },
     focusedPlanBottomButton: {
         flex: 1,
         height: 40,
-        borderRadius: 15,
-        backgroundColor: "#D81B60",
+        borderRadius: 10,
+        backgroundColor: "#ffff",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        color: "#fff"
+        color: "#fff",
+        borderTopWidth: 1,
+        borderBottomWidth: 3,
+        borderRightWidth:3,
+        borderLeftWidth:1,
     },
     buttonText: {
-        color: "#000"
+        color: "black"
     },
     focusedButtonText: {
-        color: "#FFF"
+        color: "#000"
     },
     addPlanButton: {
         display: "flex",

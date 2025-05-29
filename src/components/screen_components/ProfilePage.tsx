@@ -608,7 +608,7 @@ export default function ProfilePage({userData, profileData, navigation}) {
             {/* EDIT PROFILES */}
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate(Routes.main.EditProfile);
+                navigation.navigate(Routes.main.Plans, {userID: userData?._id});
               }}
               style={styles.extraActionsContainer}>
               <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
