@@ -13,7 +13,7 @@ const ProfileScreen = ({navigation}) => {
     const userID = route?.params?.userID || curUser?._id;
     const [profileData, setProfileData] = useState(null);
     const [userData, setUserData] = useState(null);
-    console.log(userData);
+    console.log(userData)
     
 
     useEffect(() => {    

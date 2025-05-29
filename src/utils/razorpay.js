@@ -31,14 +31,14 @@ export const handlePayment = async (amount, userID, email, mobile, onSuccess, ..
 
     try {
         const orderData = await apiCall("/payments/create-order", "post", { amount, userID });
-        
+        console.log(orderData);
         if(orderData?.encrypted) {
             const decryptedAmount = decrypt(orderData?.encrypted);
             console.log("decryptedAmount", decryptedAmount);
         }
         const options = {
-            key: process.env.NEXT_PUBLIC_RZP_ID, // Ensure this is correctly set in your .env file
-            amount: orderData?.data?.amount,
+            key: process.env.NEXT_PUBLIC_RZP_ID, 
+            amount: orderData?.data?.amount||3000,
             currency: "INR",
             order_id: orderData?.data?.id,
             name: "IRL Social",

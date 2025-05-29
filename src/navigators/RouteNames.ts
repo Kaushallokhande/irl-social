@@ -16,6 +16,7 @@ export const Routes = {
         Post: "Post",
         EditProfile: "EditProfile",
         Plans: "Plans",
+        OfferedPlans:"OfferedPlans",
         EditPlan: "EditPlan",
         BookPlan: "BookPlan",
         PlansForMe: "PlansForMe",

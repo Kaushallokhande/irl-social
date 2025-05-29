@@ -24,7 +24,7 @@ const NetworkPage = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const profiles = useSelector((state: RootState) => state?.content?.profiles);
-  //console.log(profiles);
+  console.log("profiles",profiles);
   const profilesFilter = useSelector(
     (state: RootState) => state?.filter?.profilesFilter,
   );
