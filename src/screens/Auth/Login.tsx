@@ -45,16 +45,6 @@ const LoginPage = ({ navigation }) => {
             identifier: email,
             password: password,
         });
-<<<<<<< HEAD
-
-        if (response.success) {
-            if (!response.data.user.isEmailVerified && !response.data.user.isAadharVerified) {
-                showToast("Email & Aadhar not verified! Please verify to login.");
-                showToast("Email OTP sent successfully!");
-                const otpSent = await handleEmailOTPSend(email, false);
-                if (otpSent)
-                    navigation.navigate(Routes.auth.Otp, { email: email, nextPath: Routes.auth.Aadhaar });
-=======
         console.log("login response = ", response);
         
         if(response?.success){
@@ -65,7 +55,6 @@ const LoginPage = ({ navigation }) => {
                 const otpSent = await handleEmailOTPSend(email, false);
                 if(otpSent)
                     navigation.navigate(Routes?.auth?.Otp, {email: email, nextPath: Routes.auth?.Aadhaar});
->>>>>>> c613f9e2cd4ee1506bf9689e47ce2028728d22ba
                 else
                     showToast('Failed to send OTP. Try logging in later');
                 return;
@@ -81,13 +70,8 @@ const LoginPage = ({ navigation }) => {
                     showToast('Failed to send OTP. Try logging in later');
                 return;
             }
-<<<<<<< HEAD
-
-            if (!response.data.user.isAadharVerified) {
-=======
     
             if (!response?.data?.user?.isAadharVerified) {
->>>>>>> c613f9e2cd4ee1506bf9689e47ce2028728d22ba
                 showToast("Aadhar not verified! Please verify your aadhar.");
                 navigation.navigate(Routes.auth.Aadhaar);
                 return;

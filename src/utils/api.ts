@@ -43,15 +43,8 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
         console.log("API CALL", config);
         console.log("BACKEND_URL", BACKEND_URL);
         const response = await apiClient(config);
-<<<<<<< HEAD
-      //  console.log("API RESPONSE", response?.data);
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
-        //    console.log("DECRYPTED DATA", decryptedData);
-=======
-        if (response?.data?.encrypted) {
-            const decryptedData = await decrypt(response?.data?.encrypted);
->>>>>>> c613f9e2cd4ee1506bf9689e47ce2028728d22ba
             return JSON.parse(decryptedData as string);
         }
         return response?.data;
