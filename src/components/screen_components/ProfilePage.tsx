@@ -605,7 +605,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               {/* Follow */}
               <TouchableOpacity
                 onPress={() => {
-                  !isFollowed ? shareProfile() : '';
+                  !isFollowed ? handleFollowUser() : '';
                 }}
                 style={[styles.extraActionsContainer]}>
                 <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>

@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
+import { View,Modal, Text,TextInput, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
+
 import React, { useEffect, useState } from 'react'
 import { useRoute } from '@react-navigation/native'
 import { apiCall } from '../../utils/api';
@@ -15,6 +16,8 @@ export default function PlansPage({navigation}) {
     const [plans, setPlans] = useState<any>(null);
     const curUser = useSelector((state: RootState) => state.auth.user);
     const isSelfPlans = userID == curUser?._id;
+    const [modalVisible,setModalVisible]=useState<boolean>(false);
+    const [selectedPlan, setSelectedPlan] = useState<any>(null);
     const backgroundPLanColor=["#FFD000","#FF728C","#7542C9"];
 
     useFocusEffect(
@@ -67,9 +70,10 @@ export default function PlansPage({navigation}) {
                 ))}
                 { !isSelfPlans && <View style={styles.bottomButtonContainer}>
                     <TouchableOpacity 
-                        onPress={()=> {
-                            navigation.navigate(Routes.main.BookPlan, {plan});
-                        }}
+                       onPress={() => {
+                        setSelectedPlan(plan);
+                        setModalVisible(true);
+                    }}
                         style={styles.focusedPlanBottomButton}>
                         <Text style={styles.focusedButtonText}>I need this one</Text>
                     </TouchableOpacity>
@@ -134,8 +138,63 @@ export default function PlansPage({navigation}) {
                 { plans && plans.length>0 && plans.map((plan,index)=> (
                     <PlanBlock  plan={plan} index={index} key={plan._id}/>
                 ))}
+                <Modal
+                animationType="slide"
+                transparent={true}
+                visible={modalVisible}
+                onRequestClose={()=>setModalVisible(false)}
+                >
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContent}>
+                          <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>
+                                {selectedPlan?.planname || "No Plan Name"}
+                            </Text>
+                            <TouchableOpacity onPress={() => setModalVisible(false)}>
+                        <MaterialCommunityIcons name="close" size={24} color="#000" />
+                    </TouchableOpacity>
+                          </View>
+                          <Text style={styles.modalPrice}>
+                          ₹{selectedPlan?.price}
+                          </Text>
+                          <View style={styles.inputContainer}>
+                            <View style={styles.inputRow}>
+                                <TextInput placeholder='Location'
+                                placeholderTextColor='#666'  style={styles.input}/>
+                                <MaterialCommunityIcons style={{display:'flex-end'}} name="map-marker" size={24} color="#1C9E5E" />
+                               
+                            </View>
+                            
+                            <View style={styles.inputRow}>
+                        <TextInput
+                            placeholder="Date & Time"
+                            placeholderTextColor="#666"
+                            style={styles.input}
+                        />
+                        <MaterialCommunityIcons name="calendar" size={24} color="#1C9E5E" />
+                    </View>
+                    <TextInput
+                        placeholder="Additional Note"
+                        placeholderTextColor="#666"
+                        multiline
+                        style={styles.noteInput}
+                    />
+
+                          </View>
+                          <TouchableOpacity 
+                    style={styles.proceedButton}
+                    onPress={() => {
+                        setModalVisible(false);
+                        navigation.navigate(Routes.main.BookPlan, { plan: selectedPlan });
+                    }}>
+                    <Text style={styles.proceedButtonText}>Proceed to payment</Text>
+                </TouchableOpacity>
+                        </View>
+                    </View>
                 
+                </Modal>
             </ScrollView>
+          
         )
 }
 
@@ -256,5 +315,71 @@ const styles= StyleSheet.create({
     addPlanButtonText: {
         color: "#FFF",
         fontSize: 16,
-    }
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+    modalContent: {
+        backgroundColor: '#FFF',
+        width: '100%',
+        borderRadius: 20,
+        padding: 20,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    modalTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    modalPrice: {
+        fontSize: 20,
+        color: '#000',
+        marginBottom: 20,
+    },
+    inputContainer: {
+        gap: 15,
+    },
+    inputRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 10,
+        paddingHorizontal: 15,
+    },
+    input: {
+        flex: 1,
+        color: '#000',
+        padding: 12,
+    },
+    noteInput: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 10,
+        padding: 15,
+        color: '#000',
+        height: 150,
+        textAlignVertical: 'top',
+    },
+    proceedButton: {
+        backgroundColor: '#1C9E5E',
+        padding: 15,
+        borderRadius: 10,
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    proceedButtonText: {
+        color: '#FFF',
+        fontSize: 16,
+        fontWeight: '600',
+    },
 })

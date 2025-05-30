@@ -443,7 +443,7 @@ const styles= StyleSheet.create({
         alignItems: "center",
         marginVertical: 5,
         height: 45,
-        backgroundColor: '#D81B60',
+        backgroundColor: '#1C9E5E',
         borderRadius: 15,
         paddingVertical: 10,
         paddingHorizontal: 10,
