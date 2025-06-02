@@ -66,6 +66,21 @@ export default function Settings() {
       color: '#7542C9',
       onPress: () => setCurrentPage(8),
     },
+    {
+      id:'booking by me',
+      icon:'book-open',
+      title: 'Bookings by me',
+      color: '#000',
+      onPress: () => setCurrentPage(9),
+
+    },
+    {
+      id: 'booking for me',
+      title: 'Bookings for me',
+      icon: 'book-open-variant',
+      color: '#000',
+      onPress:()=> setCurrentPage(10),
+    },
   ];
 
   const supportOptions = [
@@ -131,7 +146,8 @@ export default function Settings() {
                           ? 'Appearance'
                           : currentPage === 8
                             ? 'Saved Posts'
-                            : 'Settings'}
+                            : 'Settings'
+                            }
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -141,7 +157,6 @@ export default function Settings() {
           {currentPage === 3 && <HelpCenter />}
           {currentPage === 4 && <TermsAndConditions />}
           {currentPage === 5 && <PaymentPolicy />}
-          {/* Add other pages as needed */}
         </ScrollView>
       </View>
     );
