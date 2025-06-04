@@ -1,398 +1,33 @@
-// import React, { useCallback, useEffect, useState } from 'react';
-// import { View, Text, TouchableOpacity, TextInput, ScrollView, ActivityIndicator, RefreshControl , StyleSheet, Dimensions } from 'react-native';
-// import { useSelector } from 'react-redux';
-// import { handlePayment } from '../../utils/razorpay';
-// import { RootState } from '../../redux/store';
-// import { showToast } from '../../utils/error';
-// import { apiCall } from '../../utils/api';
-// import { decrypt } from '../../utils/encryption';
-// import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-// import { handleFormatDateToString, handleFormatTimeToString } from '../../utils/functions';
-// const height = Dimensions.get('window').height;
-
-// const WalletPage = () => {
-
-//     const [wallet, setWallet] = useState(null);
-
-//     const [balance, setBalance] = useState(0);
-//     const [withdrawableAmount, setWithdrawableAmount] = useState(0);
-//     const [transactions, setTransactions] = useState([]);
-
-//     const [showAddFundSection, setShowAddFundSection] = useState(false);
-//     const [showWithdrawSection, setShowWithdrawSection] = useState(false);
-//     const [withdrawalAmount, setWithdrawalAmount] = useState('');
-//     const [addFundAmount, setAddFundAmount] = useState('');
-
-//     const [withdrawMethod, setWithdrawMethod] = useState('upi');
-//     const [loading, setLoading] = useState(false);
-//     const curUser = useSelector((state: RootState) => state?.auth?.user);
-//     const [refreshing, setRefreshing] = useState(false);
-
-//     useEffect(() => {
-//         if (curUser?._id) {
-//             getWallet();
-//         }
-//     }, [curUser]);
-
-//     useEffect(() => {
-//         if (wallet) {
-//             setBalance(wallet?.availableAmount);
-//             setWithdrawableAmount(wallet?.withdrawableAmount);
-//             setTransactions(wallet?.transactions);
-//         }
-//     }, [wallet]);
-
-    
-//     const getWallet = async () => {
-//         try {
-//             setLoading(true);
-//             const { data, statusCode } = await apiCall('/wallet/get', "post", { userID: curUser?._id });
-//             if (statusCode === 200) {
-//                 setWallet(data);
-//             }
-//         } catch (error) {
-//             console.error('Failed to fetch wallet!');
-//         } finally {
-//             setLoading(false);
-//         }
-//     };
-
-//     const createWallet = async () => {
-//         try {
-//             setLoading(true);
-//             const { data, statusCode } = await apiCall('/wallet/create', "post", { userID: curUser?._id });
-//             if (statusCode === 200 || statusCode === 201) {
-//                 setWallet(data);
-//                 showToast('Wallet setup successful!');
-//             }
-//         } catch (error) {
-//             showToast('Failed to create wallet!');
-//             console.error('Failed to create wallet!');
-//         } finally {
-//             setLoading(false);
-//         }
-//     };
-
-//     const handleWithdraw = async () => {
-//         try {
-//             setLoading(true);
-//             const { data, statusCode } = await apiCall('/wallet/withdraw', "post", {
-//                 userID: curUser?._id,
-//                 amount: withdrawalAmount,
-//                 method: withdrawMethod,
-//             });
-//             if (statusCode === 200) {
-//                 setWallet(data);
-//                 showToast('Withdrawal successful!');
-//             }
-//         } catch (error) {
-//             showToast('Failed to withdraw!');
-//         } finally {
-//             setLoading(false);
-//             setShowWithdrawSection(false);
-//             setWithdrawalAmount('');
-//         }
-//     };
-
-//     const handleAddFunds = async () => {
-//         if (!addFundAmount || addFundAmount=='' || addFundAmount <= 0) return showToast('Please enter a valid amount');
-//         await handlePayment(addFundAmount, curUser?._id, curUser?.email, curUser?.mobile, () => setWallet((prev) => ({ ...prev, availableAmount: prev.availableAmount + parseFloat(addFundAmount) })));
-//         setShowAddFundSection(false);
-//         setAddFundAmount('');
-//         await getWallet();
-//     };
-//     const onRefresh = useCallback(async () => {
-//         setRefreshing(true);
-//         await getWallet();
-//         setRefreshing(false);
-//     }, []);
-    
-
-//     if (loading) {
-//         return <ActivityIndicator size="large" color="#d81b60" style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }} />;
-//     }
-
-//     return (
-//         <ScrollView 
-//             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-//             style={styles.container}>
-//             {!wallet ? (
-//                 <View style={{ flex: 1, display: "flex", height: height, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-//                     <TouchableOpacity style={styles.simpleButtonContainer} onPress={createWallet}>
-//                         <Text style={styles.simpleButtonText}>Create Wallet</Text>
-//                     </TouchableOpacity>
-//                 </View>
-//             ) : (
-//                 <View>
-//                     <View style={styles.upperContainer}>
-//                         <View style={styles.balanceContainer}>
-//                             <Text style={{ color: '#888' }}>Available Balance</Text>
-//                             <Text style={{ fontSize: 32, fontWeight: 'bold', color: 'white' }}>₹{balance.toFixed(2)}</Text>
-//                         </View>
-//                         <View style={styles.balanceContainer}>
-//                             <Text style={{ color: '#888' }}>Withdrawable Balance</Text>
-//                             <Text style={{ fontSize: 32, fontWeight: 'bold', color: 'white' }}>₹{withdrawableAmount.toFixed(2)}</Text>
-//                         </View>
-//                         <View style={styles.fundButtonsContainer}>
-//                             <View style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-//                                 <TouchableOpacity style={styles.fundButtonsBox} onPress={() => {
-//                                         setShowAddFundSection(!showAddFundSection);
-//                                         setShowWithdrawSection(false);
-//                                         setWithdrawalAmount('');
-//                                     }}>
-//                                     { showAddFundSection
-//                                         ? <MaterialCommunityIcons name="close" size={26} color="#d81b60" />
-//                                         : <MaterialCommunityIcons name="call-made" size={26} color="#d81b60" />
-//                                     }
-//                                 </TouchableOpacity>
-//                                 <Text style={{ color: 'white' }}>{showAddFundSection ? "Cancel" : "Add Funds"}</Text>
-//                             </View>
-//                             <View style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-//                                 <TouchableOpacity style={styles.fundButtonsBox} onPress={() => {
-//                                     setShowWithdrawSection(!showWithdrawSection)
-//                                     setShowAddFundSection(false);
-//                                     setAddFundAmount('');
-//                                     }}>
-//                                     { showWithdrawSection
-//                                         ? <MaterialCommunityIcons name="close" size={26} color="#d81b60" />
-//                                         : <MaterialCommunityIcons name="call-received" size={26} color="#d81b60" />
-//                                     }
-//                                 </TouchableOpacity>
-//                                 <Text style={{ color: 'white' }}>{showWithdrawSection ? "Cancel" : "Withdraw"}</Text>
-//                             </View>
-//                         </View>
-
-//                         {showAddFundSection && (
-//                             <View style={styles.inputContainer}>
-//                                 <Text style={styles.simpleButtonText}>Add Funds</Text>
-//                                 <TextInput 
-//                                     placeholder="Enter Amount" 
-//                                     placeholderTextColor={"#888"}
-//                                     keyboardType="numeric" 
-//                                     maxLength={10}
-//                                     value={addFundAmount} 
-//                                     onChangeText={setAddFundAmount} 
-//                                     style={styles.inputField} 
-//                                 />
-//                                 <TouchableOpacity style={styles.simpleButtonContainer} onPress={handleAddFunds}>
-//                                     <Text style={styles.simpleButtonText}>Add Funds</Text>
-//                                 </TouchableOpacity>
-//                             </View>
-//                         )}
-
-//                         {showWithdrawSection && (
-//                             <View style={styles.inputContainer}>
-//                                 <Text style={styles.simpleButtonText}>Withdraw Amount</Text>
-//                                 <TextInput 
-//                                     placeholder="Enter Amount" 
-//                                     placeholderTextColor={"#888"}
-//                                     keyboardType="numeric" 
-//                                     maxLength={10}
-//                                     value={withdrawalAmount} 
-//                                     onChangeText={setWithdrawalAmount} 
-//                                     style={styles.inputField} 
-//                                 />
-//                                 <TouchableOpacity style={styles.simpleButtonContainer} onPress={handleWithdraw}>
-//                                     <Text style={styles.simpleButtonText}>Withdraw</Text>
-//                                 </TouchableOpacity>
-//                             </View>
-//                         )}
-//                     </View>
-                    
-//                     <View style={styles.lowerContainer}>
-//                         { transactions.length > 0 && <Text style={styles.headerText}>Latest Transactions</Text>}
-//                         <View>
-//                         {transactions.length > 0 ? transactions
-//                             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)) // Sort by timestamp in descending order
-//                             .map((transaction, index) => (
-//                                 <View key={index} style={styles.transactionCard}>
-//                                     <View style={{display: "flex", flexDirection: "row", alignItems: "center", gap: 10, width: "75%"}}>
-//                                         <View style={styles.transactionIcon}>
-//                                             { transaction?.type === "credit" 
-//                                                 ? <MaterialCommunityIcons name="call-made" size={22} color="#d81b60" /> 
-//                                                 : <MaterialCommunityIcons name="call-received" size={22} color="#d81b60" /> 
-//                                             }
-//                                         </View>
-//                                         <View style={{maxWidth: "80%"}}>
-//                                             { transaction?.type === "debit" 
-//                                             ? <Text style={styles.boldText}>Withdrawn</Text>
-//                                             : <Text style={styles.boldText}>Credited via {transaction?.method?.source} </Text>
-//                                             }
-//                                             <Text style={styles.timeText}>{handleFormatDateToString(transaction?.timestamp)} {handleFormatTimeToString(transaction?.timestamp)}</Text>
-//                                         </View>
-//                                     </View>
-//                                     <Text style={styles.transAmountText}>
-//                                         {transaction?.type === "credit" ? `+ ₹${transaction?.amount}` : `- ₹${transaction?.amount}`}
-//                                     </Text>
-//                                 </View>
-//                             )) 
-//                             : <Text style={styles.alertText}>No transactions found</Text>
-//                         }
-
-//                         </View>
-//                     </View>
-//                 </View>
-//             )}
-//         </ScrollView>
-//     );
-// };
-
-// const styles= StyleSheet.create({
-//     container: {
-//         width: "100%",
-//         backgroundColor: "#fff",
-//         overflow: "scroll",
-//     },
-//     upperContainer : {
-//         display: 'flex',
-//         flexDirection: 'column',
-//         alignItems: 'center',
-//         justifyContent: 'flex-start',
-//         paddingVertical: 50,
-//         gap: 30,
-//         backgroundColor: "#27262B",
-//         borderBottomRightRadius: 20,
-//         borderBottomLeftRadius: 20,
-//     },
-//     balanceContainer: {
-//         display: 'flex',
-//         flexDirection: 'column',
-//         alignItems: 'center',
-//         justifyContent: 'flex-start',
-//     },
-//     fundButtonsContainer: {
-//         width: "80%",
-//         display: 'flex',
-//         flexDirection: 'row',
-//         alignItems: 'center',
-//         justifyContent: 'space-around',
-//         backgroundColor: "#888",
-//         borderWidth: 2,
-//         borderColor: "#ccc",
-//         borderRadius: 15,
-//         paddingHorizontal: 25,
-//         paddingVertical: 15
-//     },
-//     fundButtonsBox: {
-//         display: 'flex',
-//         flexDirection: 'column',
-//         alignItems: 'center',
-//         justifyContent: 'center',
-//         backgroundColor: "#fff",
-//         borderRadius: 15,
-//         height: 60,
-//         width: 60
-//     },
-//     simpleButtonContainer: {
-//         display: 'flex',
-//         flexDirection: 'row',
-//         alignItems: 'center',
-//         justifyContent: 'center',
-//         paddingVertical: 12,
-//         paddingHorizontal: 40,
-//         backgroundColor: '#d81b60',
-//         borderRadius: 13
-//     },
-//     simpleButtonText: {
-//         fontSize: 16,
-//         color: "#FFF",
-//         fontWeight: "700"
-//     },
-//     lowerContainer: {
-//         padding: 20,
-//         display: "flex",
-//         flexDirection: "column",
-//         overflow: "scroll"
-//     },
-//     headerText: {
-//         fontSize: 20,
-//         fontWeight: "600",
-//         color: "#000",
-//         marginBottom: 10,
-//     }, 
-//     simpleText: {
-//         fontSize: 16,
-//         color: "#000"
-//     },
-//     boldText: {
-//         fontSize: 16,
-//         color: "#000",
-//         fontWeight: "600",
-//         marginLeft: 10,
-//     },
-//     alertText: {
-//         fontSize: 16,
-//         color: "#888",
-//         fontWeight: "600",
-//         textAlign: "center",
-//         paddingVertical: 50
-//     },
-//     inputContainer: {
-//         display: 'flex',
-//         flexDirection: 'column',
-//         alignItems: 'center',
-//         justifyContent: 'center',
-//         gap: 10,
-//         width: "80%",
-//         marginHorizontal: 20,
-//     },
-//     inputField: {
-//         width: "100%",
-//         borderWidth: 1,
-//         borderColor: "#FFF",
-//         borderRadius: 10,
-//         paddingVertical: 10,
-//         paddingHorizontal: 20,
-//         marginBottom: 10,
-//         backgroundColor: "#f1f1f1",
-//         color: "#000"
-//     },
-//     transactionCard: {
-//         display: 'flex',
-//         flexDirection: 'row',
-//         alignItems: 'center',
-//         justifyContent: 'space-between',
-//         paddingVertical: 12,
-//         paddingHorizontal: 20,
-//         backgroundColor: "#f1f1f1",
-//         borderRadius: 10,
-//         marginBottom: 10
-//     },
-//     transactionIcon: {
-//         display: 'flex',
-//         alignItems: 'center',
-//         justifyContent: 'center',
-//         backgroundColor: "#FFF",
-//         borderRadius: 20,
-//         height: 40,
-//         width: 40,
-//     },
-//     transAmountText: {
-//         fontSize: 16,
-//         color: "#000",
-//         backgroundColor: "#fff",
-//         paddingHorizontal: 12,
-//         paddingVertical: 7,
-//         borderRadius: 10
-//     },
-//     timeText: {
-//         fontSize: 13,
-//         color: "#888",
-//         marginLeft: 10,
-//     },
-// });
-
-// export default WalletPage;
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView, ActivityIndicator, RefreshControl, StyleSheet, Dimensions, Image } from 'react-native';
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    TextInput,
+    ScrollView,
+    ActivityIndicator,
+    RefreshControl,
+    StyleSheet,
+    Dimensions,
+    Image,
+    Modal,
+    Switch
+} from 'react-native';
 import { useSelector } from 'react-redux';
-import { handlePayment } from '../../utils/razorpay';
+import {
+    handlePayment,
+    addBankAccount,
+    addUPIAccount,
+    initiateWithdrawal,
+    checkWithdrawalStatus
+} from '../../utils/razorpay';
 import { RootState } from '../../redux/store';
 import { showToast } from '../../utils/error';
 import { apiCall } from '../../utils/api';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { handleFormatDateToString } from '../../utils/functions';
-const height = Dimensions.get('window').height;
+import { handleFormatDateToString, handleFormatTimeToString } from '../../utils/functions';
+
+const { height, width } = Dimensions.get('window');
 
 const WalletPage = () => {
     const [wallet, setWallet] = useState(null);
@@ -403,10 +38,26 @@ const WalletPage = () => {
     const [showWithdrawSection, setShowWithdrawSection] = useState(false);
     const [withdrawalAmount, setWithdrawalAmount] = useState('');
     const [addFundAmount, setAddFundAmount] = useState('');
-    const [withdrawMethod, setWithdrawMethod] = useState('upi');
+    const [withdrawMethod, setWithdrawMethod] = useState('IMPS');
     const [loading, setLoading] = useState(false);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const [refreshing, setRefreshing] = useState(false);
+
+    // Bank account details
+    const [showBankDetailsModal, setShowBankDetailsModal] = useState(false);
+    const [accountNumber, setAccountNumber] = useState('');
+    const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
+    const [ifscCode, setIfscCode] = useState('');
+    const [accountHolderName, setAccountHolderName] = useState('');
+    const [accountType, setAccountType] = useState('savings');
+
+    // UPI details
+    const [showUpiDetailsModal, setShowUpiDetailsModal] = useState(false);
+    const [upiId, setUpiId] = useState('');
+
+    // Withdrawal method selection
+    const [showWithdrawMethodModal, setShowWithdrawMethodModal] = useState(false);
+    const [isSavingsAccount, setIsSavingsAccount] = useState(true);
 
     useEffect(() => {
         if (curUser?._id) {
@@ -416,9 +67,9 @@ const WalletPage = () => {
 
     useEffect(() => {
         if (wallet) {
-            setBalance(wallet?.availableAmount);
-            setWithdrawableAmount(wallet?.withdrawableAmount);
-            setTransactions(wallet?.transactions);
+            setBalance((wallet?.earnAmount || 0) + (wallet?.addedAmount || 0) || wallet?.totalAvailableAmount);
+            setWithdrawableAmount(wallet?.withdrawableAmount || 0);
+            setTransactions(wallet?.transactions || []);
         }
     }, [wallet]);
 
@@ -453,19 +104,30 @@ const WalletPage = () => {
     };
 
     const handleWithdraw = async () => {
+        if (!withdrawalAmount || parseFloat(withdrawalAmount) <= 0) {
+            return showToast('Please enter a valid amount');
+        }
+
+        if (parseFloat(withdrawalAmount) > withdrawableAmount) {
+            return showToast('Insufficient withdrawable balance');
+        }
+
         try {
             setLoading(true);
-            const { data, statusCode } = await apiCall('/wallet/withdraw', "post", {
-                userID: curUser?._id,
-                amount: withdrawalAmount,
-                method: withdrawMethod,
-            });
-            if (statusCode === 200) {
-                setWallet(data);
-                showToast('Withdrawal successful!');
-            }
+
+            // Use the Razorpay payout API
+            await initiateWithdrawal(
+                curUser?._id,
+                parseFloat(withdrawalAmount),
+                withdrawMethod,
+                async (data) => {
+                    // On successful withdrawal initiation
+                    await getWallet(); // Refresh wallet data
+                }
+            );
         } catch (error) {
             showToast('Failed to withdraw!');
+            console.error('Withdrawal error:', error);
         } finally {
             setLoading(false);
             setShowWithdrawSection(false);
@@ -474,11 +136,85 @@ const WalletPage = () => {
     };
 
     const handleAddFunds = async () => {
-        if (!addFundAmount || addFundAmount === '' || addFundAmount <= 0) return showToast('Please enter a valid amount');
-        await handlePayment(addFundAmount, curUser?._id, curUser?.email, curUser?.mobile, () => setWallet((prev) => ({ ...prev, availableAmount: prev.availableAmount + parseFloat(addFundAmount) })));
-        setShowAddFundSection(false);
-        setAddFundAmount('');
-        await getWallet();
+        if (!addFundAmount || addFundAmount === '' || parseFloat(addFundAmount) <= 0) {
+            return showToast('Please enter a valid amount');
+        }
+
+        try {
+            await handlePayment(
+                addFundAmount,
+                curUser?._id,
+                curUser?.email,
+                curUser?.mobile,
+                async () => {
+                    await getWallet(); // Refresh wallet data after successful payment
+                }
+            );
+            setShowAddFundSection(false);
+            setAddFundAmount('');
+        } catch (error) {
+            console.error('Add funds error:', error);
+        }
+    };
+
+    const handleAddBankAccount = async () => {
+        if (!accountNumber || !confirmAccountNumber || !ifscCode || !accountHolderName) {
+            return showToast('Please fill all required fields');
+        }
+
+        if (accountNumber !== confirmAccountNumber) {
+            return showToast('Account numbers do not match');
+        }
+
+        try {
+            setLoading(true);
+            const response = await addBankAccount(
+                curUser?._id,
+                {
+                    accountNumber,
+                    ifscCode,
+                    accountHolderName,
+                    accountType: isSavingsAccount ? 'savings' : 'current'
+                },
+                () => {
+                    setShowBankDetailsModal(false);
+                    // Reset form fields
+                    setAccountNumber('');
+                    setConfirmAccountNumber('');
+                    setIfscCode('');
+                    setAccountHolderName('');
+                    setIsSavingsAccount(true);
+                }
+            );
+            console.log('Bank account API Resp:', response);
+        } catch (error) {
+            console.error('Add bank account error:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleAddUpiAccount = async () => {
+        if (!upiId) {
+            return showToast('Please enter a valid UPI ID');
+        }
+
+        try {
+            setLoading(true);
+            const response = await addUPIAccount(
+                curUser?._id,
+                upiId,
+                () => {
+                    setShowUpiDetailsModal(false);
+                    setUpiId('');
+                }
+            );
+            console.log('UPI Resp:', response);
+        } catch (error) {
+            console.error('Add UPI account error:', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const onRefresh = useCallback(async () => {
@@ -506,11 +242,11 @@ const WalletPage = () => {
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
-                            <Image 
-                                source={{ uri: curUser?.profileImage || 'https://via.placeholder.com/40' }} 
-                                style={styles.profileImage} 
+                            <Image
+                                source={{ uri: curUser?.profileID?.profilePic || 'https://via.placeholder.com/40' }}
+                                style={styles.profileImage}
                             />
-                            <Text style={styles.welcomeText}>Hello {curUser?.name || 'User'}</Text>
+                            <Text style={styles.welcomeText}>Hello {curUser?.username?.slice(0, curUser?.username.indexOf(' ')) || 'User'}</Text>
                         </View>
                         <TouchableOpacity style={styles.notificationButton}>
                             <MaterialCommunityIcons name="bell-outline" size={24} color="#000" />
@@ -523,7 +259,7 @@ const WalletPage = () => {
                         <View style={styles.balanceCard}>
                             <View style={styles.balanceCardContent}>
                                 <Text style={styles.balanceLabel}>Available balance</Text>
-                                <Text style={styles.balanceAmount}>₹ {balance?.toFixed(2)}</Text>
+                                <Text style={styles.balanceAmount}>₹ {balance?.toLocaleString('en-IN')}</Text>
                             </View>
                             <View style={styles.walletIconContainer}>
                                 <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />
@@ -538,38 +274,7 @@ const WalletPage = () => {
 
                         {/* Action Buttons */}
                         <View style={styles.actionButtonsContainer}>
-                            <TouchableOpacity style={styles.actionButton}
-                            onPress={()=>{
-                                setShowAddFundSection(!showAddFundSection);
-                                setShowWithdrawSection(false);
-                            }}>
-                                <View style={styles.actionButtonIcon}>
-                                    <MaterialCommunityIcons name="currency-usd" size={22} color="#000" />
-                                </View>
-                                <Text style={styles.actionButtonText}>Request</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity 
-                                style={styles.actionButton}
-                                onPress={() => {
-                                    setShowWithdrawSection(!showWithdrawSection);
-                                    setShowAddFundSection(false);
-                                }}
-                            >
-                                <View style={styles.actionButtonIcon}>
-                                    <MaterialCommunityIcons name="bank-transfer-out" size={22} color="#000" />
-                                </View>
-                                <Text style={styles.actionButtonText}>Withdraw</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity style={styles.actionButton}>
-                                <View style={styles.actionButtonIcon}>
-                                    <MaterialCommunityIcons name="qrcode" size={22} color="#000" />
-                                </View>
-                                <Text style={styles.actionButtonText}>QR</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 style={styles.actionButton}
                                 onPress={() => {
                                     setShowAddFundSection(!showAddFundSection);
@@ -579,6 +284,38 @@ const WalletPage = () => {
                                 <View style={styles.actionButtonIcon}>
                                     <MaterialCommunityIcons name="bank-transfer-in" size={22} color="#000" />
                                 </View>
+                                <Text style={styles.actionButtonText}>Add Money</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => {
+                                    setShowWithdrawMethodModal(true);
+                                }}
+                            >
+                                <View style={styles.actionButtonIcon}>
+                                    <MaterialCommunityIcons name="bank-transfer-out" size={22} color="#000" />
+                                </View>
+                                <Text style={styles.actionButtonText}>Withdraw</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => setShowBankDetailsModal(true)}
+                            >
+                                <View style={styles.actionButtonIcon}>
+                                    <MaterialCommunityIcons name="bank-outline" size={22} color="#000" />
+                                </View>
+                                <Text style={styles.actionButtonText}>Bank</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => setShowUpiDetailsModal(true)}
+                            >
+                                <View style={styles.actionButtonIcon}>
+                                    <MaterialCommunityIcons name="qrcode" size={22} color="#000" />
+                                </View>
                                 <Text style={styles.actionButtonText}>UPI</Text>
                             </TouchableOpacity>
                         </View>
@@ -586,14 +323,14 @@ const WalletPage = () => {
                         {showAddFundSection && (
                             <View style={styles.inputContainer}>
                                 <Text style={styles.inputLabel}>Add Funds</Text>
-                                <TextInput 
-                                    placeholder="Enter Amount" 
+                                <TextInput
+                                    placeholder="Enter Amount"
                                     placeholderTextColor="#888"
-                                    keyboardType="numeric" 
+                                    keyboardType="numeric"
                                     maxLength={10}
-                                    value={addFundAmount} 
-                                    onChangeText={setAddFundAmount} 
-                                    style={styles.inputField} 
+                                    value={addFundAmount}
+                                    onChangeText={setAddFundAmount}
+                                    style={styles.inputField}
                                 />
                                 <TouchableOpacity style={styles.actionSubmitButton} onPress={handleAddFunds}>
                                     <Text style={styles.actionSubmitButtonText}>Add Funds</Text>
@@ -604,22 +341,26 @@ const WalletPage = () => {
                         {showWithdrawSection && (
                             <View style={styles.inputContainer}>
                                 <Text style={styles.inputLabel}>Withdraw Amount</Text>
-                                <TextInput 
-                                    placeholder="Enter Amount" 
+                                <TextInput
+                                    placeholder="Enter Amount"
                                     placeholderTextColor="#888"
-                                    keyboardType="numeric" 
+                                    keyboardType="numeric"
                                     maxLength={10}
-                                    value={withdrawalAmount} 
-                                    onChangeText={setWithdrawalAmount} 
-                                    style={styles.inputField} 
+                                    value={withdrawalAmount}
+                                    onChangeText={setWithdrawalAmount}
+                                    style={styles.inputField}
                                 />
+                                <View style={styles.withdrawMethodSelector}>
+                                    <Text style={styles.withdrawMethodLabel}>Withdrawal Method:</Text>
+                                    <Text style={styles.withdrawMethodValue}>{withdrawMethod}</Text>
+                                </View>
                                 <TouchableOpacity style={styles.actionSubmitButton} onPress={handleWithdraw}>
                                     <Text style={styles.actionSubmitButtonText}>Withdraw</Text>
                                 </TouchableOpacity>
                             </View>
                         )}
                     </View>
-                    
+
                     {/* Transactions Section */}
                     <View style={styles.transactionsContainer}>
                         <View style={styles.transactionsHeader}>
@@ -632,26 +373,38 @@ const WalletPage = () => {
                         {transactions.length > 0 ? (
                             transactions
                                 .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                                .slice(0, 5) // Show only the 5 most recent transactions
                                 .map((transaction, index) => (
                                     <View key={index} style={styles.transactionItem}>
                                         <View style={styles.transactionLeftContent}>
-                                            <View style={styles.transactionAvatar}>
-                                                {/* You can replace this with an actual avatar if available */}
+                                            <View style={[
+                                                styles.transactionIconContainer,
+                                                transaction?.type === "credit" ? styles.creditIconContainer : styles.debitIconContainer
+                                            ]}>
+                                                <MaterialCommunityIcons
+                                                    name={transaction?.type === "credit" ? "bank-transfer-in" : "bank-transfer-out"}
+                                                    size={20}
+                                                    color="#fff"
+                                                />
                                             </View>
                                             <View style={styles.transactionInfo}>
                                                 <Text style={styles.transactionName}>
-                                                    {transaction.recipientName || "Transaction"}
+                                                    {transaction?.type === "credit"
+                                                        ? "Money Added"
+                                                        : transaction?.transactionType === "payout"
+                                                            ? "Withdrawal"
+                                                            : "Payment"}
                                                 </Text>
                                                 <Text style={styles.transactionDate}>
-                                                    {handleFormatDateToString(transaction?.timestamp)}
+                                                    {handleFormatDateToString(transaction?.timestamp)} {handleFormatTimeToString(transaction?.timestamp)}
                                                 </Text>
                                             </View>
                                         </View>
                                         <Text style={[
                                             styles.transactionAmount,
-                                            transaction?.type === "credit" ? styles.creditAmount : {}
+                                            transaction?.type === "credit" ? styles.creditAmount : styles.debitAmount
                                         ]}>
-                                            {transaction?.type === "credit" ? "+" : ""} ₹{transaction?.amount}
+                                            {transaction?.type === "credit" ? "+" : "-"} ₹{transaction?.amount}
                                         </Text>
                                     </View>
                                 ))
@@ -661,12 +414,227 @@ const WalletPage = () => {
                     </View>
                 </View>
             )}
+
+            {/* Bank Details Modal */}
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showBankDetailsModal}
+                onRequestClose={() => setShowBankDetailsModal(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Add Bank Account</Text>
+                            <TouchableOpacity onPress={() => setShowBankDetailsModal(false)}>
+                                <MaterialCommunityIcons name="close" size={24} color="#000" />
+                            </TouchableOpacity>
+                        </View>
+
+                        <ScrollView style={styles.modalContent}>
+                            <Text style={styles.inputLabel}>Account Holder Name</Text>
+                            <TextInput
+                                placeholder="Enter full name as per bank records"
+                                placeholderTextColor="#888"
+                                value={accountHolderName}
+                                onChangeText={setAccountHolderName}
+                                style={styles.inputField}
+                            />
+
+                            <Text style={styles.inputLabel}>Account Number</Text>
+                            <TextInput
+                                placeholder="Enter account number"
+                                placeholderTextColor="#888"
+                                keyboardType="numeric"
+                                value={accountNumber}
+                                onChangeText={setAccountNumber}
+                                style={styles.inputField}
+                            />
+
+                            <Text style={styles.inputLabel}>Confirm Account Number</Text>
+                            <TextInput
+                                placeholder="Re-enter account number"
+                                placeholderTextColor="#888"
+                                keyboardType="numeric"
+                                value={confirmAccountNumber}
+                                onChangeText={setConfirmAccountNumber}
+                                style={styles.inputField}
+                            />
+
+                            <Text style={styles.inputLabel}>IFSC Code</Text>
+                            <TextInput
+                                placeholder="Enter IFSC code"
+                                placeholderTextColor="#888"
+                                autoCapitalize="characters"
+                                value={ifscCode}
+                                onChangeText={setIfscCode}
+                                style={styles.inputField}
+                            />
+
+                            <View style={styles.accountTypeContainer}>
+                                <Text style={styles.inputLabel}>Account Type</Text>
+                                <View style={styles.switchContainer}>
+                                    <Text style={isSavingsAccount ? styles.activeAccountType : styles.inactiveAccountType}>Savings</Text>
+                                    <Switch
+                                        trackColor={{ false: "#4CAF50", true: "#4CAF50" }}
+                                        thumbColor={isSavingsAccount ? "#fff" : "#fff"}
+                                        ios_backgroundColor="#3e3e3e"
+                                        onValueChange={() => setIsSavingsAccount(!isSavingsAccount)}
+                                        value={!isSavingsAccount}
+                                    />
+                                    <Text style={!isSavingsAccount ? styles.activeAccountType : styles.inactiveAccountType}>Current</Text>
+                                </View>
+                            </View>
+
+                            <TouchableOpacity
+                                style={styles.actionSubmitButton}
+                                onPress={handleAddBankAccount}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator size="small" color="#fff" />
+                                ) : (
+                                    <Text style={styles.actionSubmitButtonText}>Add Bank Account</Text>
+                                )}
+                            </TouchableOpacity>
+                        </ScrollView>
+                    </View>
+                </View>
+            </Modal>
+
+            {/* UPI Details Modal */}
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showUpiDetailsModal}
+                onRequestClose={() => setShowUpiDetailsModal(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Add UPI ID</Text>
+                            <TouchableOpacity onPress={() => setShowUpiDetailsModal(false)}>
+                                <MaterialCommunityIcons name="close" size={24} color="#000" />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.modalContent}>
+                            <Text style={styles.inputLabel}>UPI ID</Text>
+                            <TextInput
+                                placeholder="Enter your UPI ID (e.g. name@upi)"
+                                placeholderTextColor="#888"
+                                value={upiId}
+                                onChangeText={setUpiId}
+                                style={styles.inputField}
+                                autoCapitalize="none"
+                            />
+
+                            <TouchableOpacity
+                                style={styles.actionSubmitButton}
+                                onPress={handleAddUpiAccount}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator size="small" color="#fff" />
+                                ) : (
+                                    <Text style={styles.actionSubmitButtonText}>Add UPI ID</Text>
+                                )}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
+
+            {/* Withdraw Method Modal */}
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showWithdrawMethodModal}
+                onRequestClose={() => setShowWithdrawMethodModal(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Select Withdrawal Method</Text>
+                            <TouchableOpacity onPress={() => setShowWithdrawMethodModal(false)}>
+                                <MaterialCommunityIcons name="close" size={24} color="#000" />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.modalContent}>
+                            <TouchableOpacity
+                                style={styles.withdrawMethodOption}
+                                onPress={() => {
+                                    setWithdrawMethod('IMPS');
+                                    setShowWithdrawMethodModal(false);
+                                    setShowWithdrawSection(true);
+                                    setShowAddFundSection(false);
+                                }}
+                            >
+                                <View style={styles.withdrawMethodIconContainer}>
+                                    <MaterialCommunityIcons name="bank-outline" size={24} color="#4CAF50" />
+                                </View>
+                                <View style={styles.withdrawMethodDetails}>
+                                    <Text style={styles.withdrawMethodTitle}>IMPS</Text>
+                                    <Text style={styles.withdrawMethodDescription}>Instant transfer to bank account</Text>
+                                </View>
+                                {withdrawMethod === 'IMPS' && (
+                                    <MaterialCommunityIcons name="check-circle" size={24} color="#4CAF50" />
+                                )}
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.withdrawMethodOption}
+                                onPress={() => {
+                                    setWithdrawMethod('NEFT');
+                                    setShowWithdrawMethodModal(false);
+                                    setShowWithdrawSection(true);
+                                    setShowAddFundSection(false);
+                                }}
+                            >
+                                <View style={styles.withdrawMethodIconContainer}>
+                                    <MaterialCommunityIcons name="bank-outline" size={24} color="#4CAF50" />
+                                </View>
+                                <View style={styles.withdrawMethodDetails}>
+                                    <Text style={styles.withdrawMethodTitle}>NEFT</Text>
+                                    <Text style={styles.withdrawMethodDescription}>Standard bank transfer (may take time)</Text>
+                                </View>
+                                {withdrawMethod === 'NEFT' && (
+                                    <MaterialCommunityIcons name="check-circle" size={24} color="#4CAF50" />
+                                )}
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.withdrawMethodOption}
+                                onPress={() => {
+                                    setWithdrawMethod('UPI');
+                                    setShowWithdrawMethodModal(false);
+                                    setShowWithdrawSection(true);
+                                    setShowAddFundSection(false);
+                                }}
+                            >
+                                <View style={styles.withdrawMethodIconContainer}>
+                                    <MaterialCommunityIcons name="qrcode" size={24} color="#4CAF50" />
+                                </View>
+                                <View style={styles.withdrawMethodDetails}>
+                                    <Text style={styles.withdrawMethodTitle}>UPI</Text>
+                                    <Text style={styles.withdrawMethodDescription}>Instant transfer to UPI ID</Text>
+                                </View>
+                                {withdrawMethod === 'UPI' && (
+                                    <MaterialCommunityIcons name="check-circle" size={24} color="#4CAF50" />
+                                )}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </ScrollView>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
+        width: width,
         flex: 1,
         backgroundColor: "#f5f5f5",
     },
@@ -697,15 +665,14 @@ const styles = StyleSheet.create({
         padding: 8,
     },
     cardContainer: {
-        //paddingHorizontal: 16,
-      //  paddingTop: 16,
+        backgroundColor: '#FCF7F1',
         borderTopWidth: 1,
         borderLeftWidth: 1,
         borderRightWidth: 3,
         borderBottomWidth: 3,
-        borderRadius:20,
-        backgroundColor:'#FCF7F1'
-       // borderColor: '#ccc',
+        borderRadius: 20,
+        margin: 10,
+        padding: 15,
     },
     balanceCard: {
         backgroundColor: '#1C9E5E',
@@ -714,19 +681,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-         borderTopWidth:1,
-         borderLeftWidth:1,
-        borderRightWidth:3,
-         borderBottomWidth:3,
-         
-         
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
     },
     balanceCardContent: {
         flex: 1,
-        // borderTopWidth:1,
-        // borderLeftWidth:1,
-        // borderRightWidth:3,
-        // borderBottomWidth:3,
     },
     balanceLabel: {
         fontSize: 14,
@@ -745,7 +706,6 @@ const styles = StyleSheet.create({
         borderRadius: 12,
     },
     withdrawableCard: {
-      //  backgroundColor: '#fff',
         borderRadius: 16,
         padding: 16,
         marginTop: 12,
@@ -763,7 +723,6 @@ const styles = StyleSheet.create({
     actionButtonsContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        //backgroundColor: '#fff',
         borderRadius: 16,
         padding: 16,
         marginTop: 12,
@@ -777,10 +736,10 @@ const styles = StyleSheet.create({
         padding: 10,
         borderRadius: 12,
         marginBottom: 8,
-        borderTopWidth:1,
-        borderLeftWidth:1,
-        borderRightWidth:3,
-        borderBottomWidth:3,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
     },
     actionButtonText: {
         fontSize: 12,
@@ -804,6 +763,22 @@ const styles = StyleSheet.create({
         padding: 12,
         fontSize: 16,
         color: '#000',
+        marginBottom: 16,
+    },
+    withdrawMethodSelector: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    withdrawMethodLabel: {
+        fontSize: 14,
+        color: '#000',
+    },
+    withdrawMethodValue: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#4CAF50',
     },
     actionSubmitButton: {
         backgroundColor: '#4CAF50',
@@ -818,10 +793,14 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     transactionsContainer: {
-      //  backgroundColor: '#fff',
         borderRadius: 16,
-        margin: 7,
-        padding: 7,
+        margin: 10,
+        padding: 15,
+        backgroundColor: '#fff',
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+        borderBottomWidth: 3,
     },
     transactionsHeader: {
         flexDirection: 'row',
@@ -853,6 +832,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: '#f0f0f0',
     },
+    // ... existing code ...
     transactionLeftContent: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -901,6 +881,102 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
     },
+    transactionIconContainer: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: '#f0f0f0',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 12,
+    },
+    creditIconContainer: {
+        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    },
+    debitIconContainer: {
+        backgroundColor: 'rgba(244, 67, 54, 0.1)',
+    },
+    debitAmount: {
+        color: '#F44336',
+    },
+    // Modal styles
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'flex-end',
+    },
+    modalContainer: {
+        backgroundColor: '#fff',
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        paddingBottom: 20,
+        maxHeight: height * 0.8,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0f0',
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#000',
+    },
+    modalContent: {
+        padding: 16,
+    },
+    accountTypeContainer: {
+        marginBottom: 16,
+    },
+    switchContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 8,
+    },
+    activeAccountType: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#4CAF50',
+        marginHorizontal: 8,
+    },
+    inactiveAccountType: {
+        fontSize: 14,
+        color: '#888',
+        marginHorizontal: 8,
+    },
+    withdrawMethodOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0f0',
+    },
+    withdrawMethodIconContainer: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 12,
+    },
+    withdrawMethodDetails: {
+        flex: 1,
+    },
+    withdrawMethodTitle: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#000',
+    },
+    withdrawMethodDescription: {
+        fontSize: 12,
+        color: '#888',
+        marginTop: 2,
+    }
 });
 
 export default WalletPage;

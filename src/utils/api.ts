@@ -47,6 +47,7 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
             const decryptedData = await decrypt(response?.data?.encrypted);
             return JSON.parse(decryptedData as string);
         }
+        console.log("API RESPONSE", response?.data);
         return response?.data;
     } catch (error) {
         onSaveSuccess(error?.response?.data || error?.message);
