@@ -23,6 +23,7 @@ import ProfileFFCDetails from '../screens/Main/ProfileFFCDetails';
 import ChatListPage from '../components/screen_components/ChatListPage';
 import WalletPage from '../components/screen_components/WalletPage';
 import SearchCategoryPage from '../components/screen_components/SearchCategoryPage';
+import BookingsByMe from '../screens/Main/BookingsByMe';
 
 const MainStackNavigator = createStackNavigator();
 
@@ -51,6 +52,7 @@ const MainStack = () => {
             <MainStackNavigator.Screen name={Routes.main.ProfileFFCDetails} component={ProfileFFCDetails} />
             <MainStackNavigator.Screen name={Routes.main.ChatListPage} component={ChatListPage} />
             <MainStackNavigator.Screen name={Routes.main.SearchCategoryPage} component={SearchCategoryPage} />
+            <MainStackNavigator.Screen name={Routes.main.BookingsByMe} component={BookingsByMe} />
         </MainStackNavigator.Navigator>
     );
 };

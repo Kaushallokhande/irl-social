@@ -404,6 +404,7 @@ const WalletPage = () => {
     const [withdrawalAmount, setWithdrawalAmount] = useState('');
     const [addFundAmount, setAddFundAmount] = useState('');
     const [withdrawMethod, setWithdrawMethod] = useState('upi');
+    const [lockedAmount, setLockedAmount] = useState(0);
     const [loading, setLoading] = useState(false);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const [refreshing, setRefreshing] = useState(false);
@@ -416,10 +417,12 @@ const WalletPage = () => {
 
     useEffect(() => {
         if (wallet) {
-            setBalance(wallet?.availableAmount);
+            setBalance(wallet?.totalAvailableAmount);
             setWithdrawableAmount(wallet?.withdrawableAmount);
+            setLockedAmount(wallet?.lockedAmount);
             setTransactions(wallet?.transactions);
         }
+        console.log(wallet);
     }, [wallet]);
 
     const getWallet = async () => {
@@ -524,6 +527,15 @@ const WalletPage = () => {
                             <View style={styles.balanceCardContent}>
                                 <Text style={styles.balanceLabel}>Available balance</Text>
                                 <Text style={styles.balanceAmount}>₹ {balance?.toFixed(2)}</Text>
+                            </View>
+                            <View style={styles.walletIconContainer}>
+                                <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />
+                            </View>
+                        </View>
+                        <View style={styles.balanceCard}>
+                            <View style={styles.balanceCardContent}>
+                                <Text style={styles.balanceLabel}>Locked Amount</Text>
+                                <Text style={styles.balanceAmount}>₹ {lockedAmount?.toFixed(2)}</Text>
                             </View>
                             <View style={styles.walletIconContainer}>
                                 <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />
@@ -718,6 +730,7 @@ const styles = StyleSheet.create({
          borderLeftWidth:1,
         borderRightWidth:3,
          borderBottomWidth:3,
+         marginTop:3,
          
          
     },

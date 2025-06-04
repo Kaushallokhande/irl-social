@@ -18,6 +18,8 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {Routes} from '../../navigators/RouteNames';
 import {useFocusEffect} from '@react-navigation/native';
+import {SLOT_TIME_OBJ_ARRAY} from '../../utils/slotUtils';
+import { decrypt } from '../../utils/encryption';
 import {Picker} from '@react-native-picker/picker';
 
 import {useCallback} from 'react';
@@ -30,111 +32,15 @@ export default function PlansPage({navigation}) {
   const isSelfPlans = userID == curUser?._id;
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
-  const [bookedSlot, setBookedSlot] = useState<number | null>(null);
+  const [bookedSlot, setBookedSlot] = useState<String | null>(null);
   const [description, setDescription] = useState<string>('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [bookedDate, setBookedDate] = useState<Date | null>(null);
   const backgroundPLanColor = ['#FFD000', '#FF728C', '#7542C9'];
+  
   console.log(curUser);
 
-  const SLOT_TIME_OBJ_ARRAY = [
-    {
-      slot: 1,
-      slot_text: '12:00 AM - 1:00 AM',
-    },
-    {
-      slot: 2,
-      slot_text: '1:00 AM - 2:00 AM',
-    },
-    {
-      slot: 3,
-      slot_text: '2:00 AM - 3:00 AM',
-    },
-    {
-      slot: 4,
-      slot_text: '3:00 AM - 4:00 AM',
-    },
-    {
-      slot: 5,
-      slot_text: '4:00 AM - 5:00 AM',
-    },
-    {
-      slot: 6,
-      slot_text: '5:00 AM - 6:00 AM',
-    },
-    {
-      slot: 7,
-      slot_text: '6:00 AM - 7:00 AM',
-    },
-    {
-      slot: 8,
-      slot_text: '7:00 AM - 8:00 AM',
-    },
-    {
-      slot: 9,
-      slot_text: '8:00 AM - 9:00 AM',
-    },
-    {
-      slot: 10,
-      slot_text: '9:00 AM - 10:00 AM',
-    },
-    {
-      slot: 11,
-      slot_text: '10:00 AM - 11:00 AM',
-    },
-    {
-      slot: 12,
-      slot_text: '11:00 AM - 12:00 PM',
-    },
-    {
-      slot: 13,
-      slot_text: '12:00 PM - 1:00 PM',
-    },
-    {
-      slot: 14,
-      slot_text: '1:00 PM - 2:00 PM',
-    },
-    {
-      slot: 15,
-      slot_text: '2:00 PM - 3:00 PM',
-    },
-    {
-      slot: 16,
-      slot_text: '3:00 PM - 4:00 PM',
-    },
-    {
-      slot: 17,
-      slot_text: '4:00 PM - 5:00 PM',
-    },
-    {
-      slot: 18,
-      slot_text: '5:00 PM - 6:00 PM',
-    },
-    {
-      slot: 19,
-      slot_text: '6:00 PM - 7:00 PM',
-    },
-    {
-      slot: 20,
-      slot_text: '7:00 PM - 8:00 PM',
-    },
-    {
-      slot: 21,
-      slot_text: '8:00 PM - 9:00 PM',
-    },
-    {
-      slot: 22,
-      slot_text: '9:00 PM - 10:00 PM',
-    },
-    {
-      slot: 23,
-      slot_text: '10:00 PM - 11:00 PM',
-    },
-    {
-      slot: 24,
-      slot_text: '11:00 PM - 12:00 AM',
-    },
-  ];
+  
 
   useFocusEffect(
     useCallback(() => {
@@ -155,7 +61,7 @@ export default function PlansPage({navigation}) {
     }
   };
   const handleBookingRequest = async (selectedPlan,bookedSlot,description,bookedDate) => {
-    console.log(selectedPlan,bookedSlot,description,bookedDate);
+    console.log(selectedPlan,bookedSlot,description,bookedDate,curUser?._id, selectedPlan?.userID);
     console.log(curUser._id);
     if (!bookedDate || !bookedSlot || !description) {
       showToast('Please fill all the fields');
@@ -172,7 +78,7 @@ export default function PlansPage({navigation}) {
     };
     try {
       const response = await apiCall('/book/', 'post', data);
-      console.log("sd",response);
+      console.log(response);
       if (response.statusCode == 201) {
         showToast('Booking request sent successfully');
         navigation.goBack();

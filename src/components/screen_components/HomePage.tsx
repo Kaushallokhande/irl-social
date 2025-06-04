@@ -131,7 +131,7 @@ const HomePage = () => {
     dispatch(setPosts({ posts: updatedPosts }));
     try {
       const response = await apiCall('/posts/like', 'post', { userID, postID });
-
+      console.log('response', response);
       if (response?.statusCode !== 200) {
         const updatedPosts = posts.map((post: { _id: any }) =>
           post._id === postID
@@ -139,6 +139,7 @@ const HomePage = () => {
             : post,
         );
         dispatch(setPosts({ posts: updatedPosts }));
+        console.log('posts',posts);
       }
     } catch (error) {
       const updatedPosts = posts.map((post: { _id: any }) =>
@@ -404,14 +405,14 @@ const HomePage = () => {
           {item?.likes?.length > 0 && (
             <View style={styles.likeProfilePreview}>
               <View style={styles.avatarContainer}>
-                <Image source={defaultUserImage} style={styles.categoryAvatar} />
+                <Image source={item?.likes?.[item?.likes.length-1]?.profilePic||defaultUserImage} style={styles.categoryAvatar} />
 
                 <Image
-                  source={defaultUserImage}
+                  source={item?.likes?.[item?.likes.length-2]?.profilePic||defaultUserImage}
                   style={[styles.categoryAvatar, styles.overlappingAvatar]}
                 />
                 <Image
-                  source={defaultUserImage}
+                  source={item?.likes?.[item?.likes.length-3]?.profilePic||defaultUserImage}
                   style={[styles.categoryAvatar, styles.overlappingAvatar2]}
                 />
               </View>

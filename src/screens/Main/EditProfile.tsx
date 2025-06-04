@@ -31,7 +31,7 @@ const interestsOptions = [
   {value: 'Marketing', label: 'Marketing'},
 ];
 
-export default function EditProfile({navigation}) {
+export default function Editm({navigation}) {
   const dispatch = useDispatch();
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const token = useSelector((state: RootState) => state?.auth?.token) || '';
@@ -203,7 +203,7 @@ export default function EditProfile({navigation}) {
         </View>
 
         {/* COVER IMAGE SECTION */}
-        {/* <View style={styles.coverPictureContainer}>
+        <View style={styles.coverPictureContainer}>
                 <View  style={styles.coverPictureInnerContainer}>
                     <Image 
                         source={{ uri: coverImageUri }} 
@@ -216,7 +216,7 @@ export default function EditProfile({navigation}) {
                         { coverImageuploadLoading && <SpinningLoader />}
                     </TouchableOpacity>
                 </View>
-            </View> */}
+            </View>
 
         {/* PROFILE IMAGE SECTION */}
         <View style={styles.displayPictureContainer}>

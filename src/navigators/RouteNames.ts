@@ -1,5 +1,6 @@
 
 
+
 export const Routes = {
     auth: {
         SplashNewUser: "SplashNewUser",
@@ -32,5 +33,6 @@ export const Routes = {
         WalletPage:"WalletPage",
         ChatListPage:"ChatListPage",
         SearchCategoryPage:"SearchCategoryPage",
+        BookingsByMe:"BookingsByMe",
     },
 };

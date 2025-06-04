@@ -19,6 +19,8 @@ import Report from '../../components/settings_components/Report';
 import Feedback from '../../components/settings_components/Feedback';
 import { LogoutButton } from '../../components/utils/LogOut';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import BookingsByMe from './BookingsByMe';
+import BookingsForMe from './BookingsForMe';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { Routes } from '../../navigators/RouteNames';
@@ -157,6 +159,8 @@ export default function Settings() {
           {currentPage === 3 && <HelpCenter />}
           {currentPage === 4 && <TermsAndConditions />}
           {currentPage === 5 && <PaymentPolicy />}
+          {currentPage === 9 && <BookingsByMe/>}
+          {currentPage === 10 && <BookingsForMe/>}
         </ScrollView>
       </View>
     );
