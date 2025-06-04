@@ -74,11 +74,9 @@ const NetworkPage = () => {
     await fetchFilteredProfiles();
     setRefreshing(false);
   }, []);
-  //  console.log(profiles);
   const renderProfile = ({ item }) => (
 
     <View style={styles?.card}>
-      {/* Cover Photo */}
       {item?.profilePic && item?.profilePic != '' ? (
         <Image source={{ uri: item?.profilePic }} style={styles?.coverPhoto} />
       ) : (
@@ -96,7 +94,6 @@ const NetworkPage = () => {
             <Image source={defaultUserImage} style={styles?.profilePic} />
           )}
         </View>
-
         <View style={styles?.profileDetails}>
           <View style={styles?.profileDetailsContainer}>
             <Text style={styles?.name}>{item?.username}</Text>
@@ -105,7 +102,6 @@ const NetworkPage = () => {
               size={20}
               color="#1C9E5E"
             />
-            {/* curUser?.profileID?.following */}
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
               <TouchableOpacity style={styles?.followButton} onPress={() => follow(item)}>
                 <Text style={styles?.followButtonText}>{item.followers.some(id => curUser?.profileID?.following.includes(id)) ? "Following" : "Follow"}</Text>

@@ -39,6 +39,7 @@ const WalletPage = () => {
     const [withdrawalAmount, setWithdrawalAmount] = useState('');
     const [addFundAmount, setAddFundAmount] = useState('');
     const [withdrawMethod, setWithdrawMethod] = useState('IMPS');
+    const [lockedAmount, setLockedAmount] = useState(0);
     const [loading, setLoading] = useState(false);
     const curUser = useSelector((state: RootState) => state?.auth?.user);
     const [refreshing, setRefreshing] = useState(false);
@@ -69,8 +70,10 @@ const WalletPage = () => {
         if (wallet) {
             setBalance((wallet?.earnAmount || 0) + (wallet?.addedAmount || 0) || wallet?.totalAvailableAmount);
             setWithdrawableAmount(wallet?.withdrawableAmount || 0);
+            setLockedAmount(wallet?.lockedAmount);
             setTransactions(wallet?.transactions || []);
         }
+        console.log(wallet);
     }, [wallet]);
 
     const getWallet = async () => {
@@ -260,6 +263,15 @@ const WalletPage = () => {
                             <View style={styles.balanceCardContent}>
                                 <Text style={styles.balanceLabel}>Available balance</Text>
                                 <Text style={styles.balanceAmount}>₹ {balance?.toLocaleString('en-IN')}</Text>
+                            </View>
+                            <View style={styles.walletIconContainer}>
+                                <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />
+                            </View>
+                        </View>
+                        <View style={styles.balanceCard}>
+                            <View style={styles.balanceCardContent}>
+                                <Text style={styles.balanceLabel}>Locked Amount</Text>
+                                <Text style={styles.balanceAmount}>₹ {lockedAmount?.toFixed(2)}</Text>
                             </View>
                             <View style={styles.walletIconContainer}>
                                 <MaterialCommunityIcons name="wallet-outline" size={26} color="#fff" />

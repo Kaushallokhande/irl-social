@@ -605,7 +605,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               {/* Follow */}
               <TouchableOpacity
                 onPress={() => {
-                  !isFollowed ? shareProfile() : '';
+                  !isFollowed ? handleFollowUser() : '';
                 }}
                 style={[styles.extraActionsContainer]}>
                 <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
@@ -633,28 +633,28 @@ export default function ProfilePage({ userData, profileData, navigation }) {
             </View>
 
             <View style={styles.extraActionsButtonContainer}>
-              {/* EDIT PROFILES */}
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate(Routes.main.EditProfile);
-                }}
-                style={styles.extraActionsContainer}>
-                <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
-                  View Plans
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  shareProfile();
-                }}
-                style={styles.extraActionsContainer}>
-                <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
-                  Share
-                </Text>
-              </TouchableOpacity>
-
-            </View>
+            {/* EDIT PROFILES */}
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate(Routes.main.Plans, {userID: userData?._id});
+              }}
+              style={styles.extraActionsContainer}>
+              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+                View Plans
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              onPress={() => {
+               shareProfile();
+              }}
+              style={styles.extraActionsContainer}>
+              <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>
+                Share
+              </Text>
+            </TouchableOpacity>
+            
+          </View>
           </View>
         )}
 
@@ -715,7 +715,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
             {/* EDIT PLANS BUTTON */}
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate(Routes.main.OfferedPlans, {userID: userData?._id});
+                navigation.navigate(Routes.main.Plans, {userID: userData?._id});
               }}
               style={styles.extraActionsContainer}>
               <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>

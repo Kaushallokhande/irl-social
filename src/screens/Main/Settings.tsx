@@ -19,6 +19,8 @@ import Report from '../../components/settings_components/Report';
 import Feedback from '../../components/settings_components/Feedback';
 import { LogoutButton } from '../../components/utils/LogOut';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import BookingsByMe from './BookingsByMe';
+import BookingsForMe from './BookingsForMe';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { Routes } from '../../navigators/RouteNames';
@@ -65,6 +67,21 @@ export default function Settings() {
       icon: 'bookmark-outline',
       color: '#7542C9',
       onPress: () => setCurrentPage(8),
+    },
+    {
+      id:'booking by me',
+      icon:'book-open',
+      title: 'Bookings by me',
+      color: '#000',
+      onPress: () => setCurrentPage(9),
+
+    },
+    {
+      id: 'booking for me',
+      title: 'Bookings for me',
+      icon: 'book-open-variant',
+      color: '#000',
+      onPress:()=> setCurrentPage(10),
     },
   ];
 
@@ -131,7 +148,8 @@ export default function Settings() {
                           ? 'Appearance'
                           : currentPage === 8
                             ? 'Saved Posts'
-                            : 'Settings'}
+                            : 'Settings'
+                            }
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -141,7 +159,8 @@ export default function Settings() {
           {currentPage === 3 && <HelpCenter />}
           {currentPage === 4 && <TermsAndConditions />}
           {currentPage === 5 && <PaymentPolicy />}
-          {/* Add other pages as needed */}
+          {currentPage === 9 && <BookingsByMe/>}
+          {currentPage === 10 && <BookingsForMe/>}
         </ScrollView>
       </View>
     );
