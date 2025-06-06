@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -8,12 +8,12 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/store'; // Adjust path as needed
-import { apiCall } from '../../utils/api'; // Adjust path as needed
+import {useSelector} from 'react-redux';
+import {RootState} from '../../redux/store'; // Adjust path as needed
+import {apiCall} from '../../utils/api'; // Adjust path as needed
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { getSlotText } from '../../utils/slotUtils'; // Adjust path as needed
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {getSlotText} from '../../utils/slotUtils'; // Adjust path as needed
 // import { showToast } from '../../utils/toast'; // Adjust path as needed
 
 interface BookingPlan {
@@ -47,6 +47,8 @@ const BookingsByMeScreen = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [visibleOtpId, setVisibleOtpId] = useState<string | null>(null);
+
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
   const fetchBookingsByMe = async () => {
@@ -58,7 +60,10 @@ const BookingsByMeScreen = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await apiCall(`/book/bookings-by-me/${currentUser._id}`, 'get');
+      const response = await apiCall(
+        `/book/bookings-by-me/${currentUser._id}`,
+        'get',
+      );
       if (response && response.statusCode === 200) {
         setBookings(response.data || []);
       } else {
@@ -77,7 +82,7 @@ const BookingsByMeScreen = () => {
   useFocusEffect(
     useCallback(() => {
       fetchBookingsByMe();
-    }, [currentUser?._id])
+    }, [currentUser?._id]),
   );
 
   const onRefresh = useCallback(() => {
@@ -133,12 +138,13 @@ const BookingsByMeScreen = () => {
     // showToast(`Cancel booking ${bookingId} - (Implement API call)`);
   };
 
-
-  const renderBookingItem = ({ item }: { item: Booking }) => (
+  const renderBookingItem = ({item}: {item: Booking}) => (
     <View style={styles.bookingCard}>
       <View style={styles.cardHeader}>
-        <Text style={styles.planName}>{item.booking_plan?.planname || 'N/A'}</Text>
-        <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
+        <Text style={styles.planName}>
+          {item.booking_plan?.planname || 'N/A'}
+        </Text>
+        <Text style={[styles.statusText, {color: getStatusColor(item.status)}]}>
           {item.status}
         </Text>
       </View>
@@ -165,7 +171,11 @@ const BookingsByMeScreen = () => {
       </View>
 
       <View style={styles.detailRow}>
-        <MaterialCommunityIcons name="clock-time-four-outline" size={18} color="#555" />
+        <MaterialCommunityIcons
+          name="clock-time-four-outline"
+          size={18}
+          color="#555"
+        />
         <Text style={styles.detailText}>
           Slot: {getSlotText(item.booking_slot)}
         </Text>
@@ -177,7 +187,7 @@ const BookingsByMeScreen = () => {
           <Text style={styles.detailText}>Note: {item.description}</Text>
         </View>
       )}
-      
+
       <View style={styles.detailRow}>
         <MaterialCommunityIcons name="calendar-clock" size={18} color="#555" />
         <Text style={styles.detailText}>
@@ -185,15 +195,37 @@ const BookingsByMeScreen = () => {
         </Text>
       </View>
 
-      {/* Add action buttons if needed, e.g., Cancel */}
-      {(item.status === 'Pending' || item.status === 'Accepted') && (
-         <TouchableOpacity 
-            style={styles.cancelButton} 
-            onPress={() => handleCancelBooking(item._id)}
-          >
-           <Text style={styles.cancelButtonText}>Cancel Booking</Text>
-         </TouchableOpacity>
-       )}
+      {(item.booking_status === 'pending' ||
+        item.booking_status === 'accepted') && (
+        <>
+          <TouchableOpacity
+            style={styles.cancelButton}
+            onPress={() => handleCancelBooking(item._id)}>
+            <Text style={styles.cancelButtonText}>Cancel Booking</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.otpButton}
+            onPress={() =>
+              setVisibleOtpId(prev => (prev === item._id ? null : item._id))
+            }>
+            <Text style={styles.otpButtonText}>
+              {visibleOtpId === item._id ? 'Hide OTP' : 'Show OTP'}
+            </Text>
+          </TouchableOpacity>
+
+          {visibleOtpId === item._id &&
+          new Date().toDateString() ===
+            new Date(item.booking_slot_date).toDateString() ? (
+            <View style={styles.otpContainer}>
+              <Text style={styles.otpText}>{item?.booking_start_otp}</Text>
+            </View>
+          ) : visibleOtpId === item._id ? (
+            <Text style={{color: 'red', marginTop: 10}}>
+              OTP will be visible on the booking day.
+            </Text>
+          ) : null}
+        </>
+      )}
     </View>
   );
 
@@ -209,10 +241,16 @@ const BookingsByMeScreen = () => {
   if (error) {
     return (
       <View style={styles.centered}>
-        <MaterialCommunityIcons name="alert-circle-outline" size={50} color="red" />
+        <MaterialCommunityIcons
+          name="alert-circle-outline"
+          size={50}
+          color="red"
+        />
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity onPress={fetchBookingsByMe} style={styles.retryButton}>
-            <Text style={styles.retryButtonText}>Try Again</Text>
+        <TouchableOpacity
+          onPress={fetchBookingsByMe}
+          style={styles.retryButton}>
+          <Text style={styles.retryButtonText}>Try Again</Text>
         </TouchableOpacity>
       </View>
     );
@@ -229,16 +267,17 @@ const BookingsByMeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerContainer}>
-        <Text style={styles.headerTitle}>My Bookings</Text>
-      </View>
       <FlatList
         data={bookings}
         renderItem={renderBookingItem}
-        keyExtractor={(item) => item._id}
+        keyExtractor={item => item._id}
         contentContainerStyle={styles.listContentContainer}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#1C9E5E"]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#1C9E5E']}
+          />
         }
       />
     </View>
@@ -254,7 +293,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1C9E5E',
     paddingHorizontal: 20,
     paddingVertical: 15,
-    paddingTop: require('react-native').Platform.OS === 'android' ? 25 : 15, // Adjust for status bar on Android
+    paddingTop: require('react-native').Platform.OS === 'android' ? 25 : 15,
     alignItems: 'center',
   },
   headerTitle: {
@@ -279,19 +318,23 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 10,
   },
-  listContentContainer: {
-    padding: 10,
-  },
+  // listContentContainer: {
+  //   padding: 10,
+  // },
   bookingCard: {
-    backgroundColor: '#FFFFFF',
+    // backgroundColor: '#FFFFFF',
     borderRadius: 10,
     padding: 15,
     marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
+    //shadowColor: '#000',
+    //  shadowOffset: { width: 0, height: 2 },
+    //  shadowOpacity: 0.1,
+    //  shadowRadius: 4,
+    // elevation: 3,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -347,11 +390,54 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: 8,
     alignItems: 'center',
+    borderColor:'#000',
+    borderTopWidth:1,
+    borderLeftWidth:1,
+    borderRightWidth:3,
+    borderBottomWidth:3,
   },
   cancelButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
+  },
+  otpButton: {
+    marginTop: 10,
+    width: '100%',
+    backgroundColor: '#1E88E5', 
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    elevation: 2,
+    borderColor:'#000',
+    borderTopWidth:1,
+    borderLeftWidth:1,
+    borderRightWidth:3,
+    borderBottomWidth:3,
+  },
+
+  otpButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  otpContainer: {
+    marginTop: 10,
+    padding: 12,
+    backgroundColor: '#F1F8E9', // light greenish background
+    borderRadius: 8,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+  },
+
+  otpText: {
+    fontSize: 18,
+    color: '#2E7D32', // dark green
+    fontWeight: 'bold',
+    letterSpacing: 2,
   },
 });
 

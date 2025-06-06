@@ -21,6 +21,7 @@ import { LogoutButton } from '../../components/utils/LogOut';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import BookingsByMe from './BookingsByMe';
 import BookingsForMe from './BookingsForMe';
+import Bookings from './Bookings';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { Routes } from '../../navigators/RouteNames';
@@ -148,7 +149,11 @@ export default function Settings() {
                           ? 'Appearance'
                           : currentPage === 8
                             ? 'Saved Posts'
-                            : 'Settings'
+                            :currentPage === 9
+                              ? 'Bookings By Me'
+                               : currentPage === 10
+                                ? 'Bookings for me'
+                                 : 'Settings'
                             }
           </Text>
           <View style={{ width: 24 }} />
@@ -159,8 +164,9 @@ export default function Settings() {
           {currentPage === 3 && <HelpCenter />}
           {currentPage === 4 && <TermsAndConditions />}
           {currentPage === 5 && <PaymentPolicy />}
-          {currentPage === 9 && <BookingsByMe/>}
-          {currentPage === 10 && <BookingsForMe/>}
+          {/* {currentPage === 9 ? <Bookings BookingType="BookingsByMe"/>:currentPage===10? <Bookings BookingType="BookingsForMe"/> : <Bookings BookingType="BookingsByMe"/>} */}
+          {currentPage === 9 && <BookingsByMe />}
+          {currentPage === 10 && <BookingsForMe />}
         </ScrollView>
       </View>
     );

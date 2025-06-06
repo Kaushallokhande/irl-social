@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TextInput, RefreshControl  } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, RefreshControl  } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,7 +9,7 @@ import { setChatData, setChatList } from '../../redux/slices/chatSlice';
 import { useSocket } from '../../sockets/SocketContext';
 import { useFocusEffect } from '@react-navigation/native';
 
-export default function ChatListPage() {
+export default function ChatListPage({navigation}) {
   const { socket } = useSocket();
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const chatList = useSelector((state: RootState) => state?.chat?.chatList);
@@ -68,8 +68,11 @@ export default function ChatListPage() {
       <ScrollView 
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         style={styles.container}>
-
+      
         <View style={styles.header}>
+        <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
+              <MaterialCommunityIcons name="arrow-left" size={27} color="#000" />
+            </TouchableOpacity>
           <View style={styles.searchInputContainer}>
             <MaterialCommunityIcons style={styles.searchIcon} name="magnify" size={24} color="#aaa" />
             <TextInput
@@ -81,6 +84,9 @@ export default function ChatListPage() {
                 onChangeText={(text) => setSearchText(text)}
             />
           </View>
+          <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
+              <MaterialCommunityIcons name="edit" size={27} color="#000" />
+            </TouchableOpacity>
         </View>
 
         { chats && chats?.map((conversation, index) => (

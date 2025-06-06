@@ -33,7 +33,6 @@ export const handlePayment = async (amount, userID, email, mobile, onSuccess, ..
         console.log("RZP SECRET: ", process.env.NEXT_PUBLIC_RZP_SECRET);
         console.log("RZP ORDER ID: ", orderData?.data?.id);
         console.log("RZP AMOUNT: ", orderData?.data?.amount);
-        // console.log(orderData);
         if(orderData?.encrypted) {
             const decryptedAmount = decrypt(orderData?.encrypted);
             console.log("decryptedAmount", decryptedAmount);

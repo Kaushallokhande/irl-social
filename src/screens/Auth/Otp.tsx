@@ -203,6 +203,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         textAlign: 'center',
         fontSize: 18,
+        color:'#000',
        // color: '#000',
         backgroundColor: 'transparent',
         borderTopWidth:1,
