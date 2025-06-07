@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Alert
 } from 'react-native';
 
 import React, {useEffect, useState} from 'react';
@@ -22,6 +23,7 @@ import {SLOT_TIME_OBJ_ARRAY} from '../../utils/slotUtils';
 import { decrypt } from '../../utils/encryption';
 import {Picker} from '@react-native-picker/picker';
 
+
 import {useCallback} from 'react';
 
 export default function PlansPage({navigation}) {
@@ -37,10 +39,11 @@ export default function PlansPage({navigation}) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [bookedDate, setBookedDate] = useState<Date | null>(null);
   const backgroundPLanColor = ['#FFD000', '#FF728C', '#7542C9'];
+  const [loading,setLoading]=useState(false);
   
   console.log(curUser);
 
-  
+
 
   useFocusEffect(
     useCallback(() => {
@@ -50,7 +53,9 @@ export default function PlansPage({navigation}) {
 
   const fetchPlansOfUser = async () => {
     try {
+      
       const response = await apiCall(`/plan/user/${userID}`, 'get');
+      
       if (response?.statusCode == 200) {
         setPlans(response?.data || []);
         return;
@@ -77,10 +82,16 @@ export default function PlansPage({navigation}) {
       booking_slot_date: bookedDate,
     };
     try {
+      setLoading(true);
       const response = await apiCall('/book/', 'post', data);
-      console.log(response);
+      setLoading(false);
       if (response.statusCode == 201) {
         showToast('Booking request sent successfully');
+       // Alert.alert('Booking request sent successfully')
+        setSelectedPlan(null);
+        setBookedSlot(null);
+        setDescription('');
+        setBookedDate(null);
         navigation.goBack();
       } else {
         showToast('Cannot send booking request');
@@ -300,13 +311,14 @@ export default function PlansPage({navigation}) {
                 style={styles.proceedButton}
                 onPress={() => {
                   handleBookingRequest(selectedPlan, bookedSlot, description,bookedDate);
-                  setModalVisible(false);
+                // {!loading&& setModalVisible(false);}
                   //   navigation.navigate(Routes.main.BookPlan, {
                   //     plan: selectedPlan,
                   //   });
                 }}>
                 <Text style={styles.proceedButtonText}>
-                  Send a Booking Request
+                  {!loading&&'Send a Booking Request'}
+                  {loading&&'Sending booking Request'}
                 </Text>
               </TouchableOpacity>
             </View>

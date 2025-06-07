@@ -416,6 +416,7 @@ export default function Editm({navigation}) {
                   <TextInput
                     style={styles.modalInput}
                     placeholder="e.g., Software engineer"
+                    placeholderTextColor='gray'
                     value={newInterest}
                     onChangeText={setNewInterest}
                   />
@@ -723,6 +724,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
+    color: '#000',
     paddingHorizontal: 10,
     marginBottom: 15,
   },

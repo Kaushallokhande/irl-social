@@ -88,7 +88,8 @@ const AadhaarOtpVerification = ({navigation}) => {
         console.log('Verifying OTP', otpCode);
         try {
             const response = await apiCall('/auth/verify_aadhar_otp', "post", { 
-              reference_id: reference_id, 
+              reference_id: reference_id,
+              email:email, 
               otp: otpCode, 
               access_token: access_token });
             if(response.statusCode === 200) {

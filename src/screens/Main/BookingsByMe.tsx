@@ -61,7 +61,7 @@ const BookingsByMeScreen = () => {
       setLoading(true);
       setError(null);
       const response = await apiCall(
-        `/book/bookings-by-me/${currentUser._id}`,
+        `/book/bookings-by-me?userId=${currentUser._id}`,
         'get',
       );
       if (response && response.statusCode === 200) {
