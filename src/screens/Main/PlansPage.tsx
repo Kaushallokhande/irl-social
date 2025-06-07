@@ -87,7 +87,6 @@ export default function PlansPage({navigation}) {
       setLoading(false);
       if (response.statusCode == 201) {
         showToast('Booking request sent successfully');
-       // Alert.alert('Booking request sent successfully')
         setSelectedPlan(null);
         setBookedSlot(null);
         setDescription('');
