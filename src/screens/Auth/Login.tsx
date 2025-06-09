@@ -49,10 +49,12 @@ const LoginPage = ({ navigation }) => {
         
         if(response?.success){
             console.log("response success");
+            // console.log("emaillogin",email);
             if (!response?.data?.user?.isEmailVerified && !response?.data?.user?.isAadharVerified) {
                 showToast("Email & Aadhar not verified! Please verify to login.");
                 showToast("Email OTP sent successfully!");
                 const otpSent = await handleEmailOTPSend(email, false);
+                // console.log("emaillogin",email);
                 if(otpSent)
                     navigation.navigate(Routes?.auth?.Otp, {email: email, nextPath: Routes.auth?.Aadhaar});
                 else
@@ -73,7 +75,7 @@ const LoginPage = ({ navigation }) => {
     
             if (!response?.data?.user?.isAadharVerified) {
                 showToast("Aadhar not verified! Please verify your aadhar.");
-                navigation.navigate(Routes.auth.Aadhaar);
+                navigation.navigate(Routes.auth.Aadhaar,{email:email});
                 return;
             }
 

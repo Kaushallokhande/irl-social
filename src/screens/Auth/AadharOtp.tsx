@@ -15,6 +15,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { showToast } from '../../utils/error';
 import { apiCall } from '../../utils/api';
 import { useRoute } from '@react-navigation/native';
+import  {useSelector}  from 'react-redux';
 import { Routes } from '../../navigators/RouteNames';
 import Aadhaar from '../../assets/Aadhar.png';
 const { width, height } = Dimensions.get('window');
@@ -22,10 +23,13 @@ const { width, height } = Dimensions.get('window');
 const AadhaarOtpVerification = ({navigation}) => {
     const route = useRoute();
     const { reference_id, access_token, email } = route.params;
+ //   const currentUser = useSelector((state: RootState) => state.auth.user);
+     console.log("email",email);
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [focusedIndex, setFocusedIndex] = useState(null);
     const [timeLeft, setTimeLeft] = useState<any>(60);
     const [lastOTPSentTime, setLastOTPSentTime] = useState<any>(null);
+    
     const otpInputs = useRef([]);
     console.log(reference_id, access_token, email);
     useEffect(() => {
@@ -89,18 +93,21 @@ const AadhaarOtpVerification = ({navigation}) => {
         try {
             const response = await apiCall('/auth/verify_aadhar_otp', "post", { 
               reference_id: reference_id,
-              email:email, 
               otp: otpCode, 
               access_token: access_token });
             if(response.statusCode === 200) {
+                console.log("sucess");
               console.log(response.data);
               // Save aadhar details of users in DB for future use.
               if(response?.data?.data?.status == "VALID" && response?.data?.data?.reference_id == reference_id) {
                 // Updating isAadharVerified in DB
-                const response  = await apiCall('/auth/update_user_by_email', "post", { email });
+                console.log("hey");
+                const res =await apiCall('/auth/update_user', "post", { email: email });
+               
                 showToast("Aadhar Verified successfully!");
                 navigation.navigate(Routes.auth.Login);
               } else {
+                console.log("failed");
                 showToast(response.message);
               }
             }

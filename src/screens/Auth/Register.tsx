@@ -211,7 +211,7 @@ const Register = ({navigation}) => {
         <TouchableOpacity style={styles.loginButton}>
           <Text style={styles.loginText}>Already have an account?</Text>
           <Text
-            onPress={() =>  navigation.navigate(Routes.auth.Otp)}
+            onPress={() =>  navigation.navigate(Routes.auth.Login)}
             style={styles.loginHighlight}>
             Log in
           </Text>

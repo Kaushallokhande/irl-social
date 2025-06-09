@@ -148,7 +148,8 @@ const { width, height } = Dimensions.get('window');
 
 const AadhaarVerification = ({navigation}) => {
     const route = useRoute();
-    const email = route?.params?.email || "";
+    const {email} = route.params || "";
+    console.log("email : ", email);
     const [input, setInput] = useState('');
     const [isFocused, setIsFocused] = useState(false);
 
