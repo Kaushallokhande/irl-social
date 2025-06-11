@@ -25,11 +25,36 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
     },
+    addUserFollowing: (state, action) => {
+      const userId = action.payload;
+      if (state.user?.profileID?.following) {
+        if (!state.user.profileID.following.includes(userId)) {
+          state.user.profileID.following.push(userId);
+        }
+      } else {
+        state.user.profileID.following = [userId];
+      }
+    },
+    removeUserFollowing: (state, action) => {
+      const userId = action.payload;
+      if (state.user?.profileID?.following) {
+        state.user.profileID.following = state.user.profileID.following.filter(
+          id => id !== userId
+        );
+      }
+    },
+    updateUserProfile: (state, action) => {
+      if (state.user) {
+        state.user.profileID = { ...state.user.profileID, ...action.payload };
+      }
+    },
   },
 });
 
 // Export actions
-export const { setUser, logout } = authSlice.actions;
+export const { setUser, logout, addUserFollowing, 
+  removeUserFollowing, 
+  updateUserProfile  } = authSlice.actions;
 
 // Export reducer
 export default authSlice.reducer;

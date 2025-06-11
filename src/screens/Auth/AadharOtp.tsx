@@ -36,7 +36,6 @@ const AadhaarOtpVerification = ({navigation}) => {
         if (lastOTPSentTime) {
             const interval = setInterval(() => {
                 const timeLeft = Math.ceil((60000 - (Date.now() - lastOTPSentTime)) / 1000);
-                
                 if (timeLeft <= 0) {
                     clearInterval(interval);
                     setTimeLeft(0);
@@ -47,8 +46,6 @@ const AadhaarOtpVerification = ({navigation}) => {
             return () => clearInterval(interval);
         }
     }, [lastOTPSentTime]);
-    
-
     useEffect(()=>{
         if(lastOTPSentTime==null)
         setLastOTPSentTime(new Date());
@@ -94,22 +91,17 @@ const AadhaarOtpVerification = ({navigation}) => {
             const response = await apiCall('/auth/verify_aadhar_otp', "post", { 
               reference_id: reference_id,
               otp: otpCode, 
+              email:email,
               access_token: access_token });
             if(response.statusCode === 200) {
                 console.log("sucess");
-              console.log(response.data);
-              // Save aadhar details of users in DB for future use.
-              if(response?.data?.data?.status == "VALID" && response?.data?.data?.reference_id == reference_id) {
-                // Updating isAadharVerified in DB
-                console.log("hey");
-                const res =await apiCall('/auth/update_user', "post", { email: email });
-               
+              console.log(response.data);               
                 showToast("Aadhar Verified successfully!");
                 navigation.navigate(Routes.auth.Login);
-              } else {
-                console.log("failed");
-                showToast(response.message);
-              }
+            //   } else {
+            //     console.log("failed");
+            //     showToast(response.message);
+            //   }
             }
           } catch (error) {
             console.error(error);

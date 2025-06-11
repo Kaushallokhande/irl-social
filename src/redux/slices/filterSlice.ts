@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+
 // Define the user state type
 interface FilterState {
     profilesFilter: any | null;
@@ -28,6 +29,8 @@ const filterSlice = createSlice({
     setPostsFilter: (state, action: PayloadAction<{ postsFilter: any }>) => {
         return { ...state, postsFilter: action.payload.postsFilter };
     },
+    
+   
     clearFilter: (state) => {
       state.profilesFilter = null;
       state.postsFilter = null;
