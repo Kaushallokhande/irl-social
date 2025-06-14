@@ -95,6 +95,8 @@ const AadhaarOtpVerification = ({navigation}) => {
               reference_id: reference_id,
               otp: otpCode, 
               access_token: access_token });
+              console.log("verify response", response);
+              
             if(response.statusCode === 200) {
                 console.log("sucess");
               console.log(response.data);
@@ -102,7 +104,7 @@ const AadhaarOtpVerification = ({navigation}) => {
               if(response?.data?.data?.status == "VALID" && response?.data?.data?.reference_id == reference_id) {
                 // Updating isAadharVerified in DB
                 console.log("hey");
-                const res =await apiCall('/auth/update_user', "post", { email: email });
+                const res =await apiCall('/auth/update_user_by_email', "post", { email: email, updates: { isAadharVerified: true } });
                
                 showToast("Aadhar Verified successfully!");
                 navigation.navigate(Routes.auth.Login);
