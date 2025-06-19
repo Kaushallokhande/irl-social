@@ -47,7 +47,9 @@ const AddPost = ({ navigation }) => {
     let uploadedUrls = [];
 
     for (const file of media) {
+      console.log(file, curUser?._id, token)
       const uploadResponse = await uploadImage(file, curUser?._id, token);
+      
       if (uploadResponse.statusCode==201) {
         uploadedUrls.push(uploadResponse?.data?.url);
       } else {

@@ -177,7 +177,7 @@ const styles= StyleSheet.create({
     },
     selectedOptionBox: {
         flex: 1,
-        backgroundColor: "#d81b60",
+        backgroundColor: "#1C9E5E",
         borderRadius: 10,
         padding: 10,
         display: "flex",
@@ -190,9 +190,10 @@ const styles= StyleSheet.create({
         fontWeight: "600"
     },
     buttonBox: {
-        backgroundColor: "#d81b60",
+        backgroundColor: "#1C9E5E",
         borderRadius: 10,
-        padding: 10,
+        padding: 15,
+        marginTop:10,
         display: "flex",
         justifyContent: "center",
         alignItems: "center"
@@ -203,7 +204,7 @@ const styles= StyleSheet.create({
         fontWeight: "600"
     },
     disabledButtonBox: {
-        backgroundColor: "#f7bbd1",
+        backgroundColor: "#1C9E5E",
         borderRadius: 10,
         padding: 10,
         display: "flex",

@@ -42,12 +42,15 @@ import {
 } from 'react-native';
 import img from "../../assets/logo.png";
 import { apiCall } from '../../utils/api';
+import { useNavigation } from '@react-navigation/native';
+import { Routes } from '../../navigators/RouteNames';
 
 
 const { width } = Dimensions.get('window');
 
 const SearchPage = ({inputSearch}) => {
-  const [searchResults, setSearchResults] = useState([]);
+  const navigation = useNavigation();
+  const [searchResults, setSearchResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
   
@@ -207,7 +210,9 @@ const SearchPage = ({inputSearch}) => {
     { id: '8', title: 'Lorem ipsum dolor', description: 'Lorem ipsum dolor sit amet, consectetur...' }
   ];
   
- 
+  useEffect(() => {
+    console.log("Updated searchResults", searchResults);
+  }, [searchResults]);
   const handleSearch = async (query) => {
     console.log('Searching for:', query);
     if (!query.trim()) {
@@ -220,24 +225,7 @@ const SearchPage = ({inputSearch}) => {
     setShowResults(true);
     
     try {
-      // For actual API implementation:
-      
-    //   const response = await fetch('http://172.17.224.1:8005/api/search', {
-    //     method: 'POST',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({ searchItem: query }),
-    //   });
-      
-    //   const data = await response.json();
-    //   if (data.statusCode === 200) {
-    //     console.log('Search results:', data.data);
-    //     setSearchResults(data.data);
-    //   } else {
-    //     setSearchResults([]);
-    //   }
-    
+     
      const response= await apiCall('/search','post',{
         searchItem:query
      });
@@ -245,18 +233,20 @@ const SearchPage = ({inputSearch}) => {
 
       if(response.statusCode===200){
         setSearchResults(response.data);
+        setIsLoading(false);
+      console.log("searchResults", searchResults);
       }else{
         setSearchResults([]);
       }
       
-      setTimeout(() => {
-        const filteredResults = experts?.filter(expert => 
-          expert.name.toLowerCase().includes(inputSearch.toLowerCase()) ||
-          expert.title.toLowerCase().includes(inputSearch.toLowerCase())
-        );
-        setSearchResults(filteredResults);
-        setIsLoading(false);
-      }, 500);
+      // setTimeout(() => {
+      //   const filteredResults = experts?.filter(expert => 
+      //     expert.name.toLowerCase().includes(inputSearch.toLowerCase()) ||
+      //     expert.title.toLowerCase().includes(inputSearch.toLowerCase())
+      //   );
+      //   setSearchResults(filteredResults);
+      //   setIsLoading(false);
+      // }, 500);
       
     } catch (error) {
       console.error('Search error:', error.message);
@@ -275,21 +265,25 @@ const SearchPage = ({inputSearch}) => {
   }, [inputSearch]);
   
   // Result item component
-  const ResultItem = ({ item }) => (
-    <View style={styles.resultItem}>
+  const ResultItem = ({ item }) => {
+    console.log("item",item);
+    return(
+    <TouchableOpacity  onPress={() => {
+      navigation.navigate(Routes.main.Profile, {
+        userID: item?._id,
+      });
+    }} style={styles.resultItem}>
       <View style={styles.resultContent}>
-        <Image source={item.avatar} style={styles.avatar} />
+        <Image source={{uri:item.profileID.profilePic}} style={styles.avatar} />
         <View style={styles.resultTextContainer}>
-          <Text style={styles.resultName}>{item.name}</Text>
-          <Text style={styles.resultTitle}>{item.title}</Text>
-          <Text style={styles.resultDescription} numberOfLines={1}>{item.description}</Text>
+          <Text style={styles.resultName}>{item.fullName}</Text>
+          <Text style={styles.resultTitle}>{item.handle}</Text>
+          
         </View>
       </View>
-      {/* <TouchableOpacity style={styles.removeButton}>
-        <Feather name="x" size={18} color="#fff" />
-      </TouchableOpacity> */}
-    </View>
-  );
+      
+    </TouchableOpacity>
+  )};
   
   // Category item component
   const CategoryItem = ({ item }) => (

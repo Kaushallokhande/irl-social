@@ -135,7 +135,7 @@ const HomePage = () => {
       if (response?.statusCode !== 200) {
         const updatedPosts = posts.map((post: { _id: any }) =>
           post._id === postID
-            ? { ...post, liked: false, numOfLikes: tempLikes }
+            ? { ...post, liked: true, numOfLikes: tempLikes }
             : post,
         );
         dispatch(setPosts({ posts: updatedPosts }));
@@ -151,6 +151,7 @@ const HomePage = () => {
       console.error('Like Post Error:', error);
     }
   };
+  console.log("posts",posts);
   function trimHtmlToTwoLines(html: string): string {
     if (!html) return '';
 
@@ -221,52 +222,9 @@ const HomePage = () => {
     await getPosts();
     setRefreshing(false);
   }, []);
-  //  const getProfileByuserID = async (userID => {
-  //   try {
-  //     const response = await apiCall(`/users/${userID}`, 'get');
-  //     if (response?.statusCode === 200) {
-  //       return response?.data;
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching user profile:', error);
-  //   }
-  //   return null;
-  // };
+  
+  
 
-  // const getLikeText = async (likes, curUser) => {
-  //   if (!likes || likes.length === 0) return '';
-
-  //   if (likes.length === 1) {
-  //     const likerProfile = await getProfileByuserID(likes[0]?.userID);
-  //     return `liked by ${likerProfile?.username || 'someone'}`;
-  //   }
-
-  //   const otherLikers = likes.filter(like => like?.userID !== curUser?._id);
-  //   const userLiked = likes.some(like => like?.userID === curUser?._id);
-
-  //   if (userLiked) {
-  //     if (otherLikers.length === 0) {
-  //       return 'you liked this';
-  //     } else if (otherLikers.length === 1) {
-  //       const otherUser = await getProfileByuserID(otherLikers[0]?.userID);
-  //       return `liked by you and ${otherUser?.username || '1 other'}`;
-  //     } else {
-  //       return `liked by you and ${otherLikers.length} others`;
-  //     }
-  //   } else {
-  //     const first = await getProfileByuserID(otherLikers[0]?.userID);
-  //     if (otherLikers.length === 1) {
-  //       return `liked by ${first?.username}`;
-  //     } else if (otherLikers.length === 2) {
-  //       const second = await getProfileByuserID(otherLikers[1]?.userID);
-  //       return `liked by ${first?.username} and ${second?.username}`;
-  //     } else {
-  //       return `liked by ${first?.username} and ${
-  //         otherLikers.length - 1
-  //       } others`;
-  //     }
-  //   }
-  // };
   const sharePost = async postData => {
     console.log('pp', postData);
     const options = {
@@ -285,7 +243,9 @@ const HomePage = () => {
     }
   };
 
-  const renderProfile = ({ item }) => (
+  const renderProfile = ({ item }) => {
+  console.log(item);
+    return(
     <View style={styles?.card}>
       <View style={styles?.topNav}>
         <View>
@@ -313,9 +273,9 @@ const HomePage = () => {
             </View>
           </TouchableOpacity>
         </View>
-        <View>
+        {/* <View>
           <MaterialCommunityIcons name="dots-vertical" size={20} color="#000" />
-        </View>
+        </View> */}
       </View>
       {/* Post Content/Description */}
       <View style={styles.descDiv}>
@@ -393,11 +353,11 @@ const HomePage = () => {
             <Text style={styles?.buttonText}>Share</Text>
           </TouchableOpacity>
         </View>
-        <View>
+        {/* <View>
           <TouchableOpacity>
             <MaterialCommunityIcons name="bookmark" size={30} color="#1C9E5E" />
           </TouchableOpacity>
-        </View>
+        </View> */}
       </View>
 
       <View style={styles.likesAndCommentsRow}>
@@ -405,14 +365,13 @@ const HomePage = () => {
           {item?.likes?.length > 0 && (
             <View style={styles.likeProfilePreview}>
               <View style={styles.avatarContainer}>
-                <Image source={item?.likes?.[item?.likes.length-1]?.profilePic||defaultUserImage} style={styles.categoryAvatar} />
-
+                <Image source={{uri:item?.likes?.[item?.likes.length-1]?.userID?.profileID?.profilePic}||defaultUserImage} style={styles.categoryAvatar} />
                 <Image
-                  source={item?.likes?.[item?.likes.length-2]?.profilePic||defaultUserImage}
+                  source={{uri:item?.likes?.[item?.likes.length-2]?.userID?.profileID?.profilePic}||defaultUserImage}
                   style={[styles.categoryAvatar, styles.overlappingAvatar]}
                 />
                 <Image
-                  source={item?.likes?.[item?.likes.length-3]?.profilePic||defaultUserImage}
+                  source={{uri:item?.likes?.[item?.likes.length-3]?.userID?.profileID?.profilePic}||defaultUserImage}
                   style={[styles.categoryAvatar, styles.overlappingAvatar2]}
                 />
               </View>
@@ -422,9 +381,9 @@ const HomePage = () => {
                     ? `Liked by You and ${item?.likes?.length - 1} others`
                     : 'You liked this'
                   : item?.likes?.length > 1
-                    ? `${item?.likes?.[0]?.username || 'Someone'} and ${item?.likes?.length - 1
+                    ? `${item?.likes?.[0]?.userID?.username || 'Someone'} and ${item?.likes?.length - 1
                     } others`
-                    : `${item?.likes?.[0]?.username || 'Someone'}`}
+                    : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
               </Text>
             </View>
           )}
@@ -441,7 +400,7 @@ const HomePage = () => {
         </Text> */}
       </View>
     </View>
-  );
+  )};
 
   if (posts === null) return <Text style={styles.ErrorText}>Loading</Text>;
   else if (posts?.length === 0)

@@ -39,7 +39,10 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
         const config = { method: type, url: endpoint ,data:null};
         if (body) {
             config.data = body;
-        }
+          }
+          else{
+            config.data = JSON.stringify({}); 
+          }
         console.log("API CALL", config);
         console.log("BACKEND_URL", BACKEND_URL);
         const response = await apiClient(config);

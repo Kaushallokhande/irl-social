@@ -366,9 +366,9 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               gap: 5,
               marginBottom: 10,
             }}>
-            <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
+            {/* <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
               <MaterialCommunityIcons name="arrow-left" size={27} color="#000" />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
             <Text style={{ color: 'black', fontSize: 20 }}>{userData.handle}</Text>
           </View>
           <View

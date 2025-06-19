@@ -8,6 +8,8 @@ import { apiCall } from '../../utils/api';
 import { setBookReqs, setConnReqs, setNotifications } from '../../redux/slices/contentSlice';
 import { showToast } from '../../utils/error';
 import defaultUserImage from "../../assets/default_user.png";
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import {SLOT_TIME_OBJ_ARRAY} from '../../utils/slotUtils';
 
 const SLOT_TIME_MAP = {
     1 :  "12:00 AM - 01:00 AM",
@@ -117,9 +119,18 @@ export default function BookingRequestPage({ navigation }: any) {
     return (
         <ScrollView style={styles.container}>
             {/* Header */}
-            <View style={styles.header}>
+            {/* <View style={styles.header}>
                 <Text style={styles.headingText}>{displayType} Requests</Text>
-            </View>
+            </View> */}
+            <View style={{flexDirection: 'row',alignItems: 'center',
+    justifyContent: 'space-between',}}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <MaterialCommunityIcons name="arrow-left" size={30} color="#000" />
+        </TouchableOpacity>
+        <View style={styles.header}>
+          <Text style={styles.headingText}>Booking Requests</Text>
+        </View>
+      </View>
 
             {/* Requests List */}
             { bookReqs && bookReqs.length > 0 &&
@@ -185,7 +196,7 @@ const styles= StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'flex-start',
         width: "100%",
-        padding: 15,
+        padding: 10,
         backgroundColor: "#f1f1f1", 
         borderWidth: 1,
         borderColor: "#ccc",
@@ -206,7 +217,8 @@ const styles= StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'flex-start',
         alignItems: 'center',
-        paddingBottom: 8,
+        paddingBottom: 7,
+        paddingRight:8,
         gap: 5,
         borderRadius: 15,
     },
@@ -260,7 +272,7 @@ const styles= StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: "#D81B60", 
+        backgroundColor: "#1C9E5E", 
         borderRadius: 15,
         paddingVertical: 5,
         paddingHorizontal: 15,

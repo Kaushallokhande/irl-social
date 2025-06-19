@@ -436,10 +436,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+    width:'100%'
   },
   headerContainer: {
     backgroundColor: '#1C9E5E',
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
     paddingVertical: 15,
     paddingTop: Platform.OS === 'android' ? 25 : 15, // Adjust for status bar on Android
     alignItems: 'center',
@@ -466,18 +467,23 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 10,
   },
-  listContentContainer: {
-    padding: 10,
-  },
+  // listContentContainer: {
+  //   padding: 10,
+  // },
   bookingCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     padding: 15,
     marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderTopWidth:1,
+    borderLeftWidth:1,
+    borderRightWidth:3,
+    borderBottomWidth:3,
+    borderColor:'000',
+    // shadowColor: '#000',
+    // shadowOffset: {width: 0, height: 2},
+    // shadowOpacity: 0.1,
+    // shadowRadius: 4,
     elevation: 3,
   },
   cardHeader: {

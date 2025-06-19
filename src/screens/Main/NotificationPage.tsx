@@ -255,6 +255,7 @@ import defaultUserImage from '../../assets/default_user.png';
 export default function NotificationPage({navigation}) {
   const dispatch = useDispatch();
   const [connectionRequests, setConnectionRequests] = useState([]);
+  const [followers, setFollowers] = useState([]); 
   const [bookingRequests, setBookingRequests] = useState([]);
   const [notificationList, setNotificationList] = useState([]);
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'requests', 'comments'
@@ -276,8 +277,18 @@ export default function NotificationPage({navigation}) {
     fetchConnectionRequests();
     fetchBookingRequests();
     fetchNotifications();
+    fetchFollowers();
   }, []);
-
+ const fetchFollowers = async () => {
+    try {
+      const response = await apiCall(`/follow/followers`, "post",{userId:curUser._id});
+      if (response.statusCode === 200) {
+        setFollowers(response.data);
+      }
+    } catch (error) {
+      showToast("Error while fetching followers");
+    }
+  };
   const fetchConnectionRequests = async () => {
     try {
       const response = await apiCall(
@@ -322,52 +333,21 @@ export default function NotificationPage({navigation}) {
       showToast('Error while fetching notifications');
     }
   };
-
-  const handleAccept = (itemId, type) => {
-    // Handle accept logic based on type (follow request, connection, etc.)
-    console.log(`Accepted ${type} with ID: ${itemId}`);
-    // Here you would call your API to update the status
-  };
-
-  const handleDecline = (itemId, type) => {
-    // Handle decline logic based on type
-    console.log(`Declined ${type} with ID: ${itemId}`);
-    // Here you would call your API to update the status
-  };
-
-  const renderFollowRequest = (item, index) => {
-    //console.log("item",item);
+ console.log("followers",followers);
+  const renderFollow = (item, index) => {
+    console.log("item",item);
     return (
       <View key={`follow-${index}`} style={styles.notificationItem}>
         <View style={styles.notificationContent}>
           <Image
-            source={item.profilePic ? {uri: item.profilePic} : defaultUserImage}
+            source={ item?.follower_id?.profileID?.profilePic ? {uri: item?.follower_id?.profileID?.profilePic} : defaultUserImage}
             style={styles.userAvatar}
           />
           <Text style={styles.notificationText}>
-            <Text style={styles.username}>{item.requester.username}</Text> has requested
-            to follow you!
+            <Text style={styles.username}>{item.follower_id.username}</Text> has started following You!
           </Text>
         </View>
-        <View style={styles.actionButtons}>
-          <TouchableOpacity
-            style={styles.acceptButton}
-            onPress={() => handleAccept(item._id, 'follow')}>
-            <Text style={styles.acceptButtonText}>Accept</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.declineButton}
-            onPress={() => handleDecline(item._id, 'follow')}>
-            <Text style={styles.declineButtonText}>Decline</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.moreButton}>
-            <MaterialCommunityIcons
-              name="dots-vertical"
-              size={20}
-              color="#888"
-            />
-          </TouchableOpacity>
-        </View>
+       
       </View>
     );
   };
@@ -407,12 +387,15 @@ export default function NotificationPage({navigation}) {
       </View>
     );
   };
+  
 
+  
   const renderBookingRequest = (item, index) => {
    // const profileImages = bookingRequests.slice(0, 3).map(req => req?.booking_requester?.profileID?.profilePic);
   console.log("item",item);
    return (
-      <View
+      <TouchableOpacity 
+      onPress={() => navigation.navigate(Routes.main.BookingRequestPage)}
         key={`booking-${index}`}
         style={[styles.notificationItem, styles.highlightedItem]}>
         <View style={styles.notificationContent}>
@@ -437,7 +420,41 @@ export default function NotificationPage({navigation}) {
             </View>
           <MaterialCommunityIcons name="chevron-right" size={24} color="#000" />
         </TouchableOpacity>
-      </View>
+      </TouchableOpacity>
+    );
+  };
+  const renderConnectionRequest = (item, index) => {
+   // const profileImages = bookingRequests.slice(0, 3).map(req => req?.booking_requester?.profileID?.profilePic);
+  console.log("item",item);
+   return (
+
+      <TouchableOpacity
+        onPress={() => navigation.navigate(Routes.main.ConnectionRequestPage)}
+        key={`booking-${index}`}
+        style={[styles.notificationItem, styles.highlightedItem]}>
+        <View style={styles.notificationContent}>
+          <MaterialCommunityIcons
+            name="calendar-check"
+            size={24}
+            color="#4169E1"
+            style={styles.iconContainer}
+          />
+          <View style={styles.bookingTextContainer}>
+            <Text style={styles.headerText}>Connection Requests</Text>
+            <Text style={styles.subText}>
+              You have {connectionRequests.length} connection requests
+            </Text>
+          </View>
+        </View>
+        <View
+         
+          style={styles.chevronContainer}>
+            <View style={{borderColor:'#000',borderWidth:1,borderRightWidth:3,borderBottomWidth:3 ,backgroundColor:'#7542C9',paddingHorizontal:10,borderRadius:5}}>
+              <Text style={{color:'#fff'}}>{connectionRequests.length}</Text>
+            </View>
+          <MaterialCommunityIcons name="chevron-right" size={24} color="#000" />
+        </View>
+      </TouchableOpacity>
     );
   };
 
@@ -447,10 +464,16 @@ export default function NotificationPage({navigation}) {
     if (bookingRequests && bookingRequests.length > 0) {
       allItems.push(renderBookingRequest({}, 0));
     }
+    if (connectionRequests && connectionRequests.length > 0) {
+      allItems.push(renderConnectionRequest({}, -1  ));
+    }
 
-    connectionRequests?.forEach((request, index) => {
-      allItems.push(renderFollowRequest(request, index));
-    });
+    // connectionRequests?.forEach((request, index) => {
+    //   allItems.push(renderConnectionRequest(request, index));
+    // });
+    followers?.forEach((follower, index) => {
+    allItems.push(renderFollow(follower, index)); 
+    })
 
     notificationList?.forEach((notification, index) => {
      // console.log("notification",notification);
@@ -524,9 +547,9 @@ export default function NotificationPage({navigation}) {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Alerts</Text>
-        <TouchableOpacity style={styles.optionsButton}>
+        {/* <TouchableOpacity style={styles.optionsButton}>
           <MaterialCommunityIcons name="dots-vertical" size={24} color="#000" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       <ScrollView style={styles.scrollContainer}>
@@ -579,6 +602,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
+    padding:5
     // borderWidth:1,
     // borderColor:'000',
     // borderRadius:15,
@@ -590,6 +614,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 5,
     marginRight: 12,
+   
     
   },
   iconContainer: {

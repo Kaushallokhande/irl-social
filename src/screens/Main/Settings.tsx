@@ -45,7 +45,6 @@ export default function Settings() {
         return true;
       }
     };
-
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       backAction,
@@ -55,20 +54,20 @@ export default function Settings() {
   }, [currentPage]);
 
   const settingsOptions = [
-    {
-      id: 'appearance',
-      title: 'Appearance',
-      icon: 'palette',
-      color: '#1C9E5E',
-      onPress: () => setCurrentPage(7),
-    },
-    {
-      id: 'saved',
-      title: 'Saved Posts',
-      icon: 'bookmark-outline',
-      color: '#7542C9',
-      onPress: () => setCurrentPage(8),
-    },
+    // {
+    //   id: 'appearance',
+    //   title: 'Appearance',
+    //   icon: 'palette',
+    //   color: '#1C9E5E',
+    //   onPress: () => setCurrentPage(7),
+    // },
+    // {
+    //   id: 'saved',
+    //   title: 'Saved Posts',
+    //   icon: 'bookmark-outline',
+    //   color: '#7542C9',
+    //   onPress: () => setCurrentPage(8),
+    // },
     {
       id:'booking by me',
       icon:'book-open',

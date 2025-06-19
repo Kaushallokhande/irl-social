@@ -199,12 +199,12 @@ export default function EditPost({navigation}: any) {
           <TouchableOpacity onPress={()=>{navigation.goBack()}} style={styles.buttonBody}>
               <Text style={{ color: "black" }}>Cancel</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleSubmit} style={{...styles.buttonBody, backgroundColor: "#d81b60", borderWidth: 0}}>
+          <TouchableOpacity onPress={handleSubmit} style={{...styles.buttonBody, backgroundColor: "#1C9E5E", borderWidth: 0}}>
               <Text style={{ color: "#FFF" }}>{loading ? "Updating..." : "Update"}</Text>
           </TouchableOpacity>
         </View>
     
-        {loading && <ActivityIndicator size="large" color="#d81b60" />}
+        {loading && <ActivityIndicator size="large" color="#1C9E5" />}
       </ScrollView>
     );
     
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     },
     buttonBody: {
         borderWidth: 1,
-        backgroundColor: "#f1f1f1",
+        backgroundColor: "#1C9E5",
         borderColor: "#ccc",
         borderRadius: 10,
         padding: 10,

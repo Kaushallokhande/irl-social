@@ -251,9 +251,7 @@ const WalletPage = () => {
                             />
                             <Text style={styles.welcomeText}>Hello {curUser?.username?.slice(0, curUser?.username.indexOf(' ')) || 'User'}</Text>
                         </View>
-                        <TouchableOpacity style={styles.notificationButton}>
-                            <MaterialCommunityIcons name="bell-outline" size={24} color="#000" />
-                        </TouchableOpacity>
+                      
                     </View>
 
                     {/* Wallet Cards */}

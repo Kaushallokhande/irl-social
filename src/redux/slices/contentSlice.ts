@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction} from "@reduxjs/toolkit";
 
 // Define the user state type
 interface ContentState {
@@ -50,7 +50,7 @@ const contentSlice = createSlice({
       state.bookReqs = null;
       state.notifications = null;
     },
-  },
+  }
 });
 
 // Export actions

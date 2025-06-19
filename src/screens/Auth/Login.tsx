@@ -15,6 +15,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { apiCall } from '../../utils/api';
 import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/slices/authSlice";
+import {  setProfile } from '../../redux/slices/ProfileSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { showToast } from '../../utils/error';
 import { handleEmailOTPSend } from '../../utils/functions';
@@ -83,6 +84,12 @@ const LoginPage = ({ navigation }) => {
             AsyncStorage.setItem('token', JSON.stringify(response?.data?.accessToken));
             AsyncStorage.setItem('user', JSON.stringify(userData));
             dispatch(setUser({ user: userData, token: response?.data?.accessToken }));
+            dispatch(setProfile({
+                name: userData.fullName,
+                username: userData.handle,
+                following: userData.profileID.following,
+                followers: userData.profileID.followers,
+              }));
             navigation.replace("Main");
         } else {
             console.log("response failed");

@@ -13,6 +13,7 @@ export default function ChatListPage({navigation}) {
   const { socket } = useSocket();
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const chatList = useSelector((state: RootState) => state?.chat?.chatList);
+  // console.log("ChatListPage", chatList);
   const chatData = useSelector((state: RootState) => state?.chat?.chatData);
   const dispatch = useDispatch();
   const [chats, setChats] = useState([]);
@@ -84,9 +85,9 @@ export default function ChatListPage({navigation}) {
                 onChangeText={(text) => setSearchText(text)}
             />
           </View>
-          <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
+          {/* <TouchableOpacity style={{padding: 4}} onPress={() => navigation.goBack()}>
               <MaterialCommunityIcons name="edit" size={27} color="#000" />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </View>
 
         { chats && chats?.map((conversation, index) => (

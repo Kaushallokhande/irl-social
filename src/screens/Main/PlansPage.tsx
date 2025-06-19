@@ -100,8 +100,10 @@ export default function PlansPage({navigation}) {
     }
   };
   const handleDeletePlan = async (id: any) => {
+    console.log('id',id)
     try {
       const response = await apiCall(`/plan/${id}`, 'delete');
+      console.log(response);
       if (response?.statusCode == 200) {
         fetchPlansOfUser();
         return;
