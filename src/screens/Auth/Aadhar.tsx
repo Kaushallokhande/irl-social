@@ -165,6 +165,8 @@ const AadhaarVerification = ({navigation}) => {
                 aadhaar_number: input, 
                 consent: 'y', 
                 reason: 'For KYC on Social Networking Platform' });
+            console.log(response);
+            
             if(response.statusCode === 200) {
                 console.log(response.data);
                 showToast(response?.data?.data?.message);

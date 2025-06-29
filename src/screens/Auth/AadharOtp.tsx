@@ -93,6 +93,8 @@ const AadhaarOtpVerification = ({navigation}) => {
               otp: otpCode, 
               email:email,
               access_token: access_token });
+              console.log("verify response", response);
+              
             if(response.statusCode === 200) {
                 console.log("sucess");
               console.log(response.data);               

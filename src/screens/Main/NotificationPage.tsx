@@ -471,6 +471,7 @@ export default function NotificationPage({navigation}) {
     // connectionRequests?.forEach((request, index) => {
     //   allItems.push(renderConnectionRequest(request, index));
     // });
+    console.log(followers);
     followers?.forEach((follower, index) => {
     allItems.push(renderFollow(follower, index)); 
     })
