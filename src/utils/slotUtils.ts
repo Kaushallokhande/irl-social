@@ -14,7 +14,12 @@ export const SLOT_TIME_OBJ_ARRAY = [
     { slot: 23, slot_text: '10:00 PM - 11:00 PM' }, { slot: 24, slot_text: '11:00 PM - 12:00 AM' },
 ];
 
-export const getSlotText = (slotNumber: number): string => {
-    const foundSlot = SLOT_TIME_OBJ_ARRAY.find(s => s.slot === slotNumber);
-    return foundSlot ? foundSlot.slot_text : 'Unknown Slot';
+// export const getSlotText = (slotNumber: number): string => {
+//     const foundSlot = SLOT_TIME_OBJ_ARRAY.find(s => s.slot === slotNumber);
+//     return foundSlot ? foundSlot.slot_text : 'Unknown Slot';
+// };
+export const getSlotText = (slotNumber: number | string): string => {
+  const numSlot = Number(slotNumber);
+  const foundSlot = SLOT_TIME_OBJ_ARRAY.find(s => s.slot === numSlot);
+  return foundSlot ? foundSlot.slot_text : 'Unknown Slot';
 };

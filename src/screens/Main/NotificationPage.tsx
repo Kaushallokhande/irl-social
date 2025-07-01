@@ -248,7 +248,7 @@ import {
   setBookReqs,
   setConnReqs,
   setNotifications,
-} from '../../redux/slices/contentSlice';
+} from '../../redux/slices/contentSlice'; 
 import {RootState} from '../../redux/store';
 import defaultUserImage from '../../assets/default_user.png';
 
@@ -333,11 +333,13 @@ export default function NotificationPage({navigation}) {
       showToast('Error while fetching notifications');
     }
   };
- console.log("followers",followers);
+  
   const renderFollow = (item, index) => {
     console.log("item",item);
     return (
-      <View key={`follow-${index}`} style={styles.notificationItem}>
+      <TouchableOpacity key={`follow-${index}`} style={styles.notificationItem} onPress={() => {
+          navigation.navigate(Routes.main.Profile, { userID: item?.follower_id?._id });
+        }}>
         <View style={styles.notificationContent}>
           <Image
             source={ item?.follower_id?.profileID?.profilePic ? {uri: item?.follower_id?.profileID?.profilePic} : defaultUserImage}
@@ -348,13 +350,13 @@ export default function NotificationPage({navigation}) {
           </Text>
         </View>
        
-      </View>
+      </TouchableOpacity>
     );
   };
 
   const renderComment = (item, index) => {
     return (
-      <View key={`comment-${index}`} style={styles.notificationItem}>
+      <TouchableOpacity key={`comment-${index}`} style={styles.notificationItem}>
         <View style={styles.notificationContent}>
           <Image
             source={
@@ -384,7 +386,7 @@ export default function NotificationPage({navigation}) {
             />
           </TouchableOpacity>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
   
@@ -519,12 +521,12 @@ export default function NotificationPage({navigation}) {
             </View>
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate(Routes.main.Chat, {
-                  profileID:
-                    notification.message?.msg_sender_connectly_id?.profileID
-                      ?._id,
-                  conversationID: notification.message?.msg_conversation_hash,
-                });
+                navigation.navigate(Routes.main.Chat, 
+                  { 
+                    conversationID: notification?.message?.msg_conversation_hash,
+                    userData: notification?.message?.msg_sender_connectly_id?.profileID
+                  }
+                );
               }}
               style={styles.chevronContainer}>
               <MaterialCommunityIcons

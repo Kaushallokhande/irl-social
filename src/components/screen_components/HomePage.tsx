@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Dimensions,
   ScrollView,
+  ImageBackground,
 } from 'react-native';
 import { apiCall } from '../../utils/api';
 import Share from 'react-native-share';
@@ -20,12 +21,6 @@ import { useNavigation } from '@react-navigation/native';
 import { Routes } from '../../navigators/RouteNames';
 import defaultUserImage from '../../assets/default_user.png';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import logo from '../../assets/irl-social.png';
-import chatIcon from '../../assets/chat-icon.png'
-// import img from '../../assets/logo.png';
-import IRLLogo from '../utils/IRLLogo';
-import { decode } from 'html-entities';
-import { TextInput } from 'react-native-gesture-handler';
 
 const HomePage = () => {
   const dispatch = useDispatch();
@@ -33,15 +28,9 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
-  const [inputSearch, setInputSearch] = useState('');
 
-  console.log('posts', posts);
-  // console.log(curUser);
-  //   const keys = Object.keys(posts); // ['a', 'b', 'c']
-  // const lastKey = keys[keys.length - 1];
-  // const lastPost = posts[lastKey];
-
-  // console.log("Last post:", lastPost);
+  // console.log('posts', posts.map((post: { likes: any }) => post.likes));
+  
 
   useEffect(() => {
     getPosts();
@@ -59,8 +48,8 @@ const HomePage = () => {
         for (let i = 0; i < tempRes?.length; i++) {
           if (
             tempRes[i]?.likes?.some(
-              (like: { userID: { toString: () => any } }) =>
-                like?.userID?.toString() === curUser?._id?.toString(),
+              (like: { userID: any }) =>
+                like?.userID?._id?.toString() === curUser?._id?.toString(),
             )
           ) {
             tempRes[i].liked = true;
@@ -131,7 +120,7 @@ const HomePage = () => {
     dispatch(setPosts({ posts: updatedPosts }));
     try {
       const response = await apiCall('/posts/like', 'post', { userID, postID });
-      console.log('response', response);
+      // console.log('response', response);
       if (response?.statusCode !== 200) {
         const updatedPosts = posts.map((post: { _id: any }) =>
           post._id === postID
@@ -139,7 +128,7 @@ const HomePage = () => {
             : post,
         );
         dispatch(setPosts({ posts: updatedPosts }));
-        console.log('posts',posts);
+        // console.log('posts',posts);
       }
     } catch (error) {
       const updatedPosts = posts.map((post: { _id: any }) =>
@@ -151,7 +140,7 @@ const HomePage = () => {
       console.error('Like Post Error:', error);
     }
   };
-  console.log("posts",posts);
+  // console.log("posts",posts);
   function trimHtmlToTwoLines(html: string): string {
     if (!html) return '';
 
@@ -226,7 +215,7 @@ const HomePage = () => {
   
 
   const sharePost = async postData => {
-    console.log('pp', postData);
+    // console.log('pp', postData);
     const options = {
       title: 'Share Post',
       message:
@@ -244,7 +233,7 @@ const HomePage = () => {
   };
 
   const renderProfile = ({ item }) => {
-  console.log(item);
+  // console.log(item);
     return(
     <View style={styles?.card}>
       <View style={styles?.topNav}>
@@ -316,8 +305,15 @@ const HomePage = () => {
       <View style={{ height: 10 }}></View>
 
       {/* Cover Photo */}
-      <Image source={{ uri: item?.media[0] }} style={styles?.coverPhoto} />
-
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => {
+          navigation.navigate(Routes.main.Post, { post: item });
+        }}
+        style={{ display: 'flex' }}
+      >
+        <Image source={{ uri: item?.media[0] }} style={styles?.coverPhoto} />
+      </TouchableOpacity>
       {/* Know More Button */}
       <View style={styles?.bottomButtonParentContainer}>
         <View style={styles?.bottomButtonsContainer}>
@@ -365,15 +361,36 @@ const HomePage = () => {
           {item?.likes?.length > 0 && (
             <View style={styles.likeProfilePreview}>
               <View style={styles.avatarContainer}>
-                <Image source={{uri:item?.likes?.[item?.likes.length-1]?.userID?.profileID?.profilePic}||defaultUserImage} style={styles.categoryAvatar} />
-                <Image
-                  source={{uri:item?.likes?.[item?.likes.length-2]?.userID?.profileID?.profilePic}||defaultUserImage}
-                  style={[styles.categoryAvatar, styles.overlappingAvatar]}
-                />
-                <Image
-                  source={{uri:item?.likes?.[item?.likes.length-3]?.userID?.profileID?.profilePic}||defaultUserImage}
-                  style={[styles.categoryAvatar, styles.overlappingAvatar2]}
-                />
+                <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={styles.background} 
+                  resizeMode="cover"
+                >
+                  <Image 
+                    source={{uri:item?.likes?.[item?.likes.length-1]?.userID?.profileID?.profilePic}} 
+                    style={styles.categoryAvatar} 
+                  />
+                </ImageBackground>
+                { item?.likes?.length > 1 && <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={[styles.background, styles.overlappingAvatar, {marginRight: item?.likes?.length == 2 ? -15 : 0}]}
+                  resizeMode="cover"
+                >
+                  <Image
+                    source={{uri:item?.likes?.[item?.likes.length-2]?.userID?.profileID?.profilePic}}
+                    style={[styles.categoryAvatar]}
+                  />
+                </ImageBackground>}
+                { item?.likes?.length > 2 && <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={[styles.background, styles.overlappingAvatar2]}
+                  resizeMode="cover"
+                >
+                  <Image
+                    source={{uri:item?.likes?.[item?.likes.length-3]?.userID?.profileID?.profilePic}}
+                    style={[styles.categoryAvatar]}
+                  />
+                </ImageBackground>}
               </View>
               <Text style={styles.likeText}>
                 {item?.liked
@@ -384,13 +401,6 @@ const HomePage = () => {
                     ? `${item?.likes?.[0]?.userID?.username || 'Someone'} and ${item?.likes?.length - 1
                     } others`
                     : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
-              </Text>
-            </View>
-          )}
-          {item?.comments?.length > 0 && (
-            <View style={styles.commentPreview}>
-              <Text style={styles.commentText}>
-                {item?.comments?.length} Comments
               </Text>
             </View>
           )}
@@ -656,10 +666,15 @@ const styles = StyleSheet.create({
   avatarContainer: {
     flexDirection: 'row',
     position: 'relative',
-    width: 56,
+    // width: 56,
     height: 32,
     marginLeft: -2,
-    gap: 5,
+  },
+  background: {
+    width: 30,
+    height: 30,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   categoryAvatar: {
     width: 30,
@@ -668,13 +683,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     position: 'absolute',
-    marginLeft: -2,
+    overflow: 'hidden',
   },
   overlappingAvatar: {
-    left: 15,
+    left: -15,
   },
   overlappingAvatar2: {
-    left: 30,
+    left: -30,
+    marginRight: -30,
   },
   likesAndCommentsRow: {
     width: width * 0.88,

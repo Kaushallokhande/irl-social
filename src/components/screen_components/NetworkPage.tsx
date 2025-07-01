@@ -23,6 +23,8 @@ import { useNavigation } from '@react-navigation/native';
 import defaultUserImage from '../../assets/default_user.png';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FollowButton from '../ui/FollowButton';
+import { showToast } from '../../utils/error';
+import { setUser } from '../../redux/slices/authSlice';
 
 const NetworkPage = () => {
   useEffect(() => {
@@ -31,15 +33,12 @@ const NetworkPage = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const profiles = useSelector((state: RootState) => state?.content?.profiles);
-  console.log("profiles",profiles);
   const profilesFilter = useSelector(
     (state: RootState) => state?.filter?.profilesFilter,
   );
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const curProfile = useSelector((state: RootState) => state?.profile?.data);
-
-  const following = useSelector((state) => state?.profile?.data?.following);
   const interestColors = ['#FF728C', '#FFD000', '#7542C9', '#1C9E5E'];
  
   const fetchFilteredProfiles = async () => {
@@ -65,39 +64,64 @@ const NetworkPage = () => {
       };
     }, [])
   );
-  // const follow = (item) => {
-  //   const dispatch = useDispatch();
-  //   const isFollowing = profiles.following?.includes(item?._id);
-  //   const curUserId=curUser?._id;
-  //     if (!isFollowing) {
-  //       dispatch(followUser(item?._id,curUserId));
-  //     }
-  //   };
-  // const follow = async (item) => {
 
-  //   try {
-
-  //     const response = await apiCall('/follow/', 'post', {
-  //       follower_id: curUser?._id,
-  //       following_id: item?.userID
-  //     });
-  //     console.log(response);
-  //     if (response?.success) {
-  //       fetchFilteredProfiles();
-  //     }
-  //   } catch (err) {
-  //     console.error('Error following user:', err);
-  //   }
-  // }
-
-  // const isFollowing=(item)=>{
-  //   try{
-  //     const response =await apiCall('/follow/isFollowing', 'post',{
-  //       follower_id: curUser?._id, 
-  //       following_id: item?.userID
-  //     });
-  //   }
-  // }
+  const handleFollowUser = async (id) => {
+      try {
+        const response = await apiCall('/follow/', 'post', {
+          follower_id: curUser?._id,
+          following_id: id,
+        });
+        
+        if (response?.statusCode !== 201) {
+          showToast('Error while following user');
+          return;
+        }
+        dispatch(setProfile({
+          name: curUser.fullName,
+          username: curUser.handle,
+          following: [...curUser.profileID.following, id],
+          followers: curUser.profileID.followers,
+        }));
+        dispatch(setUser({
+          ...curUser,
+          profileID: {
+            ...curUser.profileID,
+            following: [...curUser.profileID.following, id],
+          },
+        }));
+      } catch (error) {
+        showToast('Error while following user');
+      }
+    };
+    const handleUnFollowUser = async (id) => {
+      try {
+        const response = await apiCall('/follow/unfollow', 'post', {
+          follower_id: curUser?._id,
+          following_id: id,
+        });
+        if (response?.statusCode !== 200) {
+          showToast('Error while unfollowing user');
+          return;
+        }
+        const tempFollowings = curProfile?.following?.filter((item) => item != id);
+        dispatch(setProfile({
+          name: curUser.fullName,
+          username: curUser.handle,
+          following: tempFollowings,
+          followers: curUser.profileID.followers,
+        }));
+        dispatch(setUser({
+          ...curUser,
+          profileID: {
+            ...curUser.profileID,
+            following: tempFollowings,
+          },
+        }));
+      } catch (error) {
+        showToast('Error while unfollowing user');
+      }
+    };
+  
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -134,8 +158,12 @@ const NetworkPage = () => {
               color="#1C9E5E"
             />
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              <TouchableOpacity style={styles?.followButton} onPress={() => dispatch(followUser({ targetUserId: item?._id, curUserId: curUser?._id }))}>
-                <Text style={styles?.followButtonText}>{following?.includes(item?._id)  ? "Following" : "Follow"}</Text>
+              <TouchableOpacity style={styles?.followButton} onPress={
+                item?.followers?.includes(curUser?.profileID?._id)
+                ? () => handleUnFollowUser(item?._id)
+                : () => handleFollowUser(item?._id)
+              }>
+                <Text style={styles?.followButtonText}>{item?.followers?.includes(curUser?.profileID?._id)  ? "Following" : "Follow"}</Text>
               </TouchableOpacity>
               {/* <FollowButton targetUserId={item?._id}/> */}
             </View>

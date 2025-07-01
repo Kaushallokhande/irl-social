@@ -11,14 +11,13 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { showToast } from '../../utils/error';
 import { apiCall } from '../../utils/api';
 import { Routes } from '../../navigators/RouteNames';
-import { LogoutButton } from '../utils/LogOut';
 import Share from 'react-native-share';
 import UpdateCurrentUserReduxData from '../utils/UpdateCurrentUserReduxData';
 import defaultUserImage from '../../assets/default_user.png';
@@ -43,6 +42,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
   const [isReportModalVisible, setisReportModalVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const interestColors = ['#FF728C', '#FFD000', '#7542C9', '#1C9E5E'];
+  
 
   useFocusEffect(
     useCallback(() => {
@@ -73,44 +73,43 @@ export default function ProfilePage({ userData, profileData, navigation }) {
   const handleFollowUser = async () => {
     setIsFollowed(true);
     const tempFollowers = userFollowers;
-    setUserFollowers(userFollowers + 1);
     try {
       const response = await apiCall('/follow/', 'post', {
         follower_id: curUser?._id,
-        following_id: userData?._id,
+        following_id: profileData?._id,
       });
+      console.log("response =-=-=- ", response);
+      
       if (response?.statusCode !== 201) {
         setIsFollowed(false);
-        setUserFollowers(tempFollowers);
+        setUserFollowers([...tempFollowers, response.follow]);
         showToast('Error while following user');
         return;
       }
       setIsFollowed(true);
     } catch (error) {
       setIsFollowed(false);
-      setUserFollowers(tempFollowers);
       showToast('Error while following user');
     }
   };
   const handleUnFollowUser = async () => {
     setIsFollowed(false);
     const tempFollowers = userFollowers;
-    setUserFollowers(userFollowers - 1);
     try {
       const response = await apiCall('/follow/unfollow', 'post', {
         follower_id: curUser?._id,
-        following_id: userData?._id,
+        following_id: profileData?._id,
       });
       if (response?.statusCode !== 200) {
         setIsFollowed(true);
-        setUserFollowers(tempFollowers);
+        // remove the object in this array whose id is equal to following_id
+        setUserFollowers(tempFollowers.filter((item) => item != response.id));
         showToast('Error while unfollowing user');
         return;
       }
       setIsFollowed(false);
     } catch (error) {
       setIsFollowed(true);
-      setUserFollowers(tempFollowers);
       showToast('Error while unfollowing user');
     }
   };
@@ -120,7 +119,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
     try {
       const response = await apiCall('/follow/is-following', 'post', {
         follower_id: curUser?._id,
-        following_id: userData?._id,
+        following_id: profileData?._id,
       });
 
       if (
@@ -158,7 +157,8 @@ export default function ProfilePage({ userData, profileData, navigation }) {
         userId: userData?._id,
       });
       if (response?.statusCode === 200) {
-        setUserFollowers(response?.message);
+        
+        setUserFollowers(response?.data);
         return;
       }
       setUserFollowers(0);
@@ -171,6 +171,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
       const response = await apiCall('/follow/following', 'post', {
         userId: userData?._id,
       });
+      
       if (response?.statusCode === 200) {
         setUserFollowings(response?.message);
         return;
@@ -450,14 +451,17 @@ export default function ProfilePage({ userData, profileData, navigation }) {
         {/* CONNECTIONS & PORTFOLIO */}
         <View style={styles.connectionContainer}>
           <Text
-            onPress={() =>
-              navigation.navigate(Routes.main.ProfileFFCDetails, {
-                connections: userConnections,
-                followers: userFollowers,
-                followings: userFollowings,
-                currTab: 'Connections',
-              })
-            }
+            onPress={
+                userConnections != null && userFollowers != null && userFollowings != null
+                ? () =>
+                  navigation.navigate(Routes.main.ProfileFFCDetails, {
+                    connections: userConnections,
+                    followers: userFollowers,
+                    followings: userFollowings,
+                    currTab: 'Connections',
+                  })
+                : () => {}
+              }
             style={styles.connectionText}>
             {userConnections != null ? userConnections?.length : ' - '}{' '}
             Connections
@@ -488,13 +492,16 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate(Routes.main.ProfileFFCDetails, {
-                  connections: userConnections,
-                  followers: userFollowers,
-                  followings: userFollowings,
-                  currTab: 'Followings',
-                })
+              onPress={
+                userConnections != null && userFollowers != null && userFollowings != null
+                ? () =>
+                  navigation.navigate(Routes.main.ProfileFFCDetails, {
+                    connections: userConnections,
+                    followers: userFollowers,
+                    followings: userFollowings,
+                    currTab: 'Followings',
+                  })
+                : () => {}
               }
               style={styles.extraInfoInnerContainer}>
               <Text style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>
@@ -505,13 +512,16 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate(Routes.main.ProfileFFCDetails, {
-                  connections: userConnections,
-                  followers: userFollowers,
-                  followings: userFollowings,
-                  currTab: 'Followers',
-                })
+              onPress={
+                userConnections != null && userFollowers != null && userFollowings != null
+                ? () =>
+                  navigation.navigate(Routes.main.ProfileFFCDetails, {
+                    connections: userConnections,
+                    followers: userFollowers,
+                    followings: userFollowings,
+                    currTab: 'Followers',
+                  })
+                : () => {}
               }
               style={styles.extraInfoInnerContainer}>
               <Text style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>
@@ -605,7 +615,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
               {/* Follow */}
               <TouchableOpacity
                 onPress={() => {
-                  !isFollowed ? handleFollowUser() : '';
+                  !isFollowed ? handleFollowUser() : handleUnFollowUser();
                 }}
                 style={[styles.extraActionsContainer]}>
                 <Text style={{ fontSize: 13, fontWeight: '400', color: '#000' }}>
@@ -636,7 +646,7 @@ export default function ProfilePage({ userData, profileData, navigation }) {
             {/* EDIT PROFILES */}
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate(Routes.main.Plans, {userID: userData?._id});
+                navigation.navigate(Routes.main.Plans, {userID: userData?._id, username: profileData?.username});
               }}
               style={styles.extraActionsContainer}>
               <Text style={{fontSize: 13, fontWeight: '400', color: '#000'}}>

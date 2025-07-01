@@ -1,5 +1,5 @@
 
-import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, TextInput, Modal, RefreshControl } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions, ScrollView, TextInput, Modal, RefreshControl, ImageBackground } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -15,7 +15,6 @@ import Share from "react-native-share";
 import defaultUserImage from "../../assets/default_user.png";
 import PostCarousel from '../../components/ui/PostCarousel';
 import SpinningLoader from '../../components/ui/SpinningLoader';
-import img from '../../assets/logo.png'
 
 export default function PostPage({ navigation }) {
   const dispatch = useDispatch();
@@ -42,7 +41,6 @@ export default function PostPage({ navigation }) {
     if (post) {
       setIsMyPost(post?.userID?._id?.toString() === curUser?._id?.toString());
       setNumOfLikes(post?.likes?.length || 0);
-      fetchIsLiked();
     }
   }, [post]);
   
@@ -52,7 +50,7 @@ export default function PostPage({ navigation }) {
         const response = await apiCall(`/posts/${post?._id}`, "get");
         if (response?.statusCode === 200) {
           let tempPost = response?.data;
-          if (tempPost?.likes?.some(like => like?.userID?.toString() === curUser?._id?.toString())) {
+          if (tempPost?.likes?.some(like => like?.userID?._id?.toString() === curUser?._id?.toString())) {
             tempPost.liked = true;
           } else {
             tempPost.liked = false;
@@ -63,23 +61,7 @@ export default function PostPage({ navigation }) {
     } catch (error) {
       console.error("Error fetching post:", error);
     }
-  };
-  
-  const fetchIsLiked = async () => {
-    try {
-      if (post?._id) {
-        const response = await apiCall(`/posts/isliked/${post?._id}/${curUser?._id}`, "get");
-        if (response?.statusCode === 200) {
-          setCurrPost(prevPost => ({
-            ...prevPost,
-            liked: response?.data?.isLiked
-          }));
-        }
-      }
-    } catch (error) {
-      console.error("Error checking if post is liked:", error);
-    }
-  };
+  };  
   
   const handleDislikePost = async (userID: any, postID: any) => {
     setCurrPost(prevPost => ({
@@ -365,28 +347,49 @@ export default function PostPage({ navigation }) {
               <View style={styles.likesInfo}>
                 {currPost?.likes?.length > 0 && (
                   <View style={styles.likeProfilePreview}>
-                    <View style={styles.avatarContainer}>
-                      <Image source={{uri:currPost?.likes?.[currPost?.likes.length-1]?.userID?.profileID?.profilePic}} style={styles.categoryAvatar} />
-                      <Image
-                        source={{uri:currPost?.likes?.[currPost?.likes.length-2]?.userID?.profileID?.profilePic}}
-                        style={[styles.categoryAvatar, styles.overlappingAvatar]}
-                      />
-                      <Image
-                        source={{uri:currPost?.likes?.[currPost?.likes.length-3]?.userID?.profileID?.profilePic}}
-                        style={[styles.categoryAvatar, styles.overlappingAvatar2]}
-                      />
-                    </View>
-                    {/* <Text style={styles.likeText}>
-                      {currPost?.liked
-                        ? currPost?.likes?.length > 1
-                          ? `Liked by You and ${currPost?.likes?.length - 1} others`
-                          : 'You liked this'
-                        : currPost?.likes?.length > 1
-                          ? `${currPost?.likes?.[0]?.username || 'Someone'} and ${currPost?.likes?.length - 1
-                          } others`
-                          : `${currPost?.likes?.[0]?.username || 'Someone'}`}
-                    </Text> */}
-                  </View>
+                                <View style={styles.avatarContainer}>
+                                  <ImageBackground
+                                    source={defaultUserImage} // adjust the path
+                                    style={styles.background} 
+                                    resizeMode="cover"
+                                  >
+                                    <Image 
+                                      source={{uri:currPost?.likes?.[currPost?.likes.length-1]?.userID?.profileID?.profilePic}} 
+                                      style={styles.categoryAvatar} 
+                                    />
+                                  </ImageBackground>
+                                  { currPost?.likes?.length > 1 && <ImageBackground
+                                    source={defaultUserImage} // adjust the path
+                                    style={[styles.background, styles.overlappingAvatar, {marginRight: currPost?.likes?.length == 2 ? -15 : 0}]}
+                                    resizeMode="cover"
+                                  >
+                                    <Image
+                                      source={{uri:currPost?.likes?.[currPost?.likes.length-2]?.userID?.profileID?.profilePic}}
+                                      style={[styles.categoryAvatar]}
+                                    />
+                                  </ImageBackground>}
+                                  { currPost?.likes?.length > 2 && <ImageBackground
+                                    source={defaultUserImage} // adjust the path
+                                    style={[styles.background, styles.overlappingAvatar2]}
+                                    resizeMode="cover"
+                                  >
+                                    <Image
+                                      source={{uri:currPost?.likes?.[currPost?.likes.length-3]?.userID?.profileID?.profilePic}}
+                                      style={[styles.categoryAvatar]}
+                                    />
+                                  </ImageBackground>}
+                                </View>
+                                <Text style={styles.likeText}>
+                                  {currPost?.liked
+                                    ? currPost?.likes?.length > 1
+                                      ? `Liked by You and ${currPost?.likes?.length - 1} others`
+                                      : 'You liked this'
+                                    : currPost?.likes?.length > 1
+                                      ? `${currPost?.likes?.[0]?.userID?.username || 'Someone'} and ${currPost?.likes?.length - 1
+                                      } others`
+                                      : `${currPost?.likes?.[0]?.userID?.username || 'Someone'}`}
+                                </Text>
+                              </View>
                 )}
               </View>
             </View>
@@ -587,10 +590,15 @@ const styles = StyleSheet.create({
   avatarContainer: {
     flexDirection: 'row',
     position: 'relative',
-    width: 56,
+    // width: 56,
     height: 32,
     marginLeft: -2,
-    gap: 5,
+  },
+  background: {
+    width: 30,
+    height: 30,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   categoryAvatar: {
     width: 30,
@@ -599,13 +607,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     position: 'absolute',
-    marginLeft: -2,
+    overflow: 'hidden',
   },
   overlappingAvatar: {
-    left: 15,
+    left: -15,
   },
   overlappingAvatar2: {
-    left: 30,
+    left: -30,
+    marginRight: -30,
   },
   likesAndCommentsRow: {
     width: width * 0.92,

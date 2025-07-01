@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, TextInput } from 'react-native'
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, TextInput, InteractionManager } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux';
@@ -34,9 +34,11 @@ export default function ChatPage() {
   const [showEmojiPicker, setShowEmojiPicker]=useState(false);
   const inputRef=useRef(null);
   const scrollViewRef = useRef(null);
+  // console.log("user", user);
+  
 
   useEffect(() => {
-    if (MESSAGES.length > 0) {
+    if (MESSAGES?.length > 0) {
       setMessageLoading(false);
     }
   }, [MESSAGES]);
@@ -88,16 +90,30 @@ export default function ChatPage() {
       setMessageToReply(null);
   }, [selectedMessage]);
   
+  // useEffect(() => {
+  //   if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
+  //     scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
+  //   }
+  // }, []);
+  // useEffect(() => {
+  //   if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
+  //     scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
+  //   }
+  // }, [MESSAGES]);
   useEffect(() => {
-    if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
-      scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
-    }
-  }, []);
-  useEffect(() => {
-    if (scrollViewRef.current && MESSAGES && MESSAGES?.length > 0) {
-      scrollViewRef.current.scrollToEnd({ animated: true }); // Scroll to bottom
+    if (scrollViewRef.current && MESSAGES && MESSAGES.length > 0) {
+      InteractionManager.runAfterInteractions(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      });
     }
   }, [MESSAGES]);
+  useEffect(() => {
+    if (scrollViewRef.current) {
+      InteractionManager.runAfterInteractions(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      });
+    }
+  }, []);
 
   const fetchChatList = async () => {
     try {
@@ -122,8 +138,11 @@ export default function ChatPage() {
               [conversationID]: response?.data 
             } 
           }));
+        } else {
+          setMessageLoading(false);
         }
     } catch (err) {
+          setMessageLoading(false);
         console.error(err); 
     }
   }
@@ -195,7 +214,7 @@ export default function ChatPage() {
   }
 
   const handleSendMessage = async () => {
-    if(messageInput.length === 0) {
+    if(messageInput?.length === 0) {
       showToast("Please enter a message");
       return;
     }
@@ -306,11 +325,11 @@ export default function ChatPage() {
           }
           <Text style={styles.name}>{user?.username}</Text>
         </TouchableOpacity>
-        <View style={{flex:1,alignItems:'flex-end'}}>
+        {/* <View style={{flex:1,alignItems:'flex-end'}}>
           <TouchableOpacity>
             <MaterialCommunityIcons name="dots-vertical" size={24} color="#000" />
           </TouchableOpacity>
-          </View>
+          </View> */}
         <View style={{display: "flex", flexDirection: "row", gap: 20}}>
           { selectedMessage && !deleteLoading &&
             <TouchableOpacity 
@@ -346,6 +365,7 @@ export default function ChatPage() {
       </ScrollView>
 
       { messageLoading && <View style={{height: 400}}><SpinningLoader color='#D81B60' /></View> }
+      { !messageLoading && (!MESSAGES || MESSAGES.length == 0) && <View style={{height: 500, justifyContent: "center", alignItems: "center"}}><Text style={{color: "#888"}}>Start a conversation !</Text></View> }
 
       {/* Reply Detail Area */}
       { messageToReply && 
@@ -432,6 +452,8 @@ const styles = StyleSheet.create({
       borderBottomWidth: 3,
       borderBottomColor: '#ddd',
       paddingBottom: 10,
+      marginHorizontal: -15,
+      paddingHorizontal: 15
     },
     messageToReplyContainer: {
       display: "flex", 

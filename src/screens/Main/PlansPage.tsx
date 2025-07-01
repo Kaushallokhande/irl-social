@@ -29,6 +29,7 @@ import {useCallback} from 'react';
 export default function PlansPage({navigation}) {
   const route = useRoute();
   const userID = route?.params?.userID || '';
+  const username = route?.params?.username || 'User';
   const [plans, setPlans] = useState<any>(null);
   const curUser = useSelector((state: RootState) => state.auth.user);
   const isSelfPlans = userID == curUser?._id;
@@ -192,7 +193,7 @@ export default function PlansPage({navigation}) {
         {/* <View style={styles.errorContainer}><Text style={styles.ErrorText}>No Plans</Text></View> */}
         <View style={styles.header}>
           <Text style={styles.headerText}>
-            {isSelfPlans ? 'My' : `${plans[0]?.userID?.fullName}'s`} Plans
+            {isSelfPlans ? 'My' : `${username}'s`} Plans
           </Text>
           {isSelfPlans && (
             <TouchableOpacity

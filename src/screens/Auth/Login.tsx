@@ -9,7 +9,8 @@ import {
     Image,
     ScrollView,
     KeyboardAvoidingView,
-    Platform
+    Platform,
+    ActivityIndicator
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { apiCall } from '../../utils/api';
@@ -35,13 +36,14 @@ const LoginPage = ({ navigation }) => {
     const [password, setPassword] = useState('');
     const [emailFocused, setEmailFocused] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
+    const [loginLoading, setLoginLoading] = useState(false);
 
     const handleLogin = async () => {
         if (!email || !password) {
             showToast('Please fill in all fields.');
             return;
         }
-
+        setLoginLoading(true);
         const response = await apiCall("/auth/login", "post", {
             identifier: email,
             password: password,
@@ -95,6 +97,7 @@ const LoginPage = ({ navigation }) => {
             console.log("response failed");
             showToast(response?.message || "Login failed");
         }
+        setLoginLoading(false);
     };
 
     const handleForgotPassword = async () => {
@@ -166,7 +169,11 @@ const LoginPage = ({ navigation }) => {
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-                    <Text style={styles.loginButtonText}>Log In</Text>
+                    {
+                        loginLoading 
+                        ? <ActivityIndicator size="small" color="#fff" /> 
+                        : <Text style={styles.loginButtonText}>Log In</Text>
+                    }
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.GoogleButton} onPress={handleLogin}>

@@ -196,7 +196,7 @@ const BookingsByMeScreen = () => {
       </View>
 
       {(item.booking_status === 'pending' ||
-        item.booking_status === 'accepted') && (
+        item.booking_status === 'accepted') && new Date(item?.booking_slot_date) >= new Date() && (
         <>
           <TouchableOpacity
             style={styles.cancelButton}

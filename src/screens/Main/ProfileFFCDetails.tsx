@@ -1,8 +1,8 @@
-import React from "react";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { View, Text, FlatList, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Routes } from "../../navigators/RouteNames";
+import defaultUserImage from "../../assets/default_user.png";
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -10,7 +10,10 @@ const UserItem = ({ item, NavigateToProfile }) => (
   <TouchableOpacity 
     onPress={()=>NavigateToProfile(item?._id)}
     style={styles.card}>
-    <Image source={{ uri: item?.profileID?.profilePic }} style={styles.profilePic} />
+    { item?.profileID?.profilePic  
+      ? <Image source={{ uri: item?.profileID?.profilePic }} style={styles.profilePic} />
+      : <Image source={defaultUserImage} style={styles.profilePic} />
+    }
     <View style={{flexDirection: "column", alignItems: "flex-start"}}>
         <Text style={styles.username}>{item?.username}</Text>
         <Text style={styles.email}>{item?.profileID?.handle}</Text>
@@ -23,7 +26,7 @@ const FollowersScreen = ({ route, NavigateToProfile }) => {
   return (
     <FlatList
       data={followers.map((f) => f.follower_id)}
-      keyExtractor={(item) => item._id}
+      keyExtractor={(item) => item?._id}
       renderItem={({ item }) => <UserItem item={item} NavigateToProfile={NavigateToProfile} />}
       contentContainerStyle={styles.listContainer}
     />
@@ -35,7 +38,7 @@ const FollowingsScreen = ({ route, NavigateToProfile }) => {
   return (
     <FlatList
       data={followings.map((f) => f.following_id)}
-      keyExtractor={(item) => item._id}
+      keyExtractor={(item) => item?._id}
       renderItem={({ item }) => <UserItem item={item} NavigateToProfile={NavigateToProfile}  />}
       contentContainerStyle={styles.listContainer}
     />
@@ -47,7 +50,7 @@ const ConnectionsScreen = ({ route, NavigateToProfile }) => {
   return (
     <FlatList
       data={connections.map((c) => c.receiver || c.requester)} 
-      keyExtractor={(item) => item._id}
+      keyExtractor={(item) => item?._id}
       renderItem={({ item }) => <UserItem item={item} NavigateToProfile={NavigateToProfile} />}
       contentContainerStyle={styles.listContainer}
     />
@@ -58,6 +61,10 @@ export default function ProfileFFCDetails() {
     const navigation = useNavigation();
     const route = useRoute();
     const { connections = [], followers = [], followings = [], currTab = "Followers" } = route.params || {};
+    console.log("connections", connections);
+    console.log("followers", followers);
+    console.log("followings", followings);
+    
 
     const NavigateToProfile = (userID) => {
         navigation.navigate(Routes.main.Profile, {userID});
