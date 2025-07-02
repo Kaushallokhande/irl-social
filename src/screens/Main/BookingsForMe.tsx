@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
-    width:'100%'
+    margin:-15,
   },
   headerContainer: {
     backgroundColor: '#1C9E5E',
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     padding: 15,
-    marginBottom: 15,
+    margin: 15,
     borderTopWidth:1,
     borderLeftWidth:1,
     borderRightWidth:3,

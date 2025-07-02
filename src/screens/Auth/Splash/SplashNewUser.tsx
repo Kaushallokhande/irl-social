@@ -267,7 +267,9 @@
         flex: 1,
         backgroundColor: '#fff',
         justifyContent: 'space-between',
-        padding: 20,
+        paddingBottom: 20,
+        paddingLeft:20,
+        paddingRight:20,
     },
     imageContainer: {
         width: width ,

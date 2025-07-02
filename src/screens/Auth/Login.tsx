@@ -120,7 +120,7 @@ const LoginPage = ({ navigation }) => {
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <Image source={irlSocial} style={{marginTop:60}} />
+                <Image source={irlSocial} style={{marginTop:60}}  resizeMode="cover" />
                 
                 <Image source={LoginImage} style={[styles.imageContainer]} />
                
@@ -177,7 +177,7 @@ const LoginPage = ({ navigation }) => {
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.GoogleButton} onPress={handleLogin}>
-                    <MaterialCommunityIcons style={styles.GoogleButtonText} name="google" size={28} color="#000" />
+                    <MaterialCommunityIcons style={styles.GoogleButtonText} name="google" size={30} color="#000" />
                     <Text style={styles.GoogleButtonText}>Continue with Google</Text>
                 </TouchableOpacity>
 
@@ -204,10 +204,11 @@ const styles = StyleSheet.create({
         paddingBottom: 60
     },
     imageContainer: {
-        margin:20,
+
         alignSelf: 'center',
         resizeMode:'contain',
-        padding:10,
+        width:350,
+        height:300,
     },
     title: {
         fontSize: 32,
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
     },
     GoogleButtonText: {
         color: '#000',
-        fontWeight: '600',
+        fontWeight: '800',
         marginLeft: 22
     },
     loginButtonText: {

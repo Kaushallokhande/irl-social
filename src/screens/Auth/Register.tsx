@@ -18,6 +18,7 @@ import {Routes} from '../../navigators/RouteNames';
 import {handleEmailOTPSend} from '../../utils/functions';
 import logo from '../../assets/logo.png';
 import irlSocial from '../../assets/irl-social.png';
+import registerLogo from '../../assets/registerLogo.png';
 const {width, height} = Dimensions.get('window');
 
 const Register = ({navigation}) => {
@@ -86,7 +87,7 @@ const Register = ({navigation}) => {
                     </View>
                 </View> */}
         <View style={styles.imagePlaceholder}>
-          <Image source={irlSocial} style={styles.imageContainer} />
+          <Image source={registerLogo} style={styles.imageContainer} />
           <View style={styles.textContainer}>
             <Text style={styles.titleText}>IRL</Text>
             <Text style={styles.subText}>SOCIAL</Text>
@@ -122,8 +123,17 @@ const Register = ({navigation}) => {
           onFocus={() => setEmailFocused(true)}
           onBlur={() => setEmailFocused(false)}
         />
-
-        {/* Password Input */}
+         <TextInput
+          style={[styles.input, mobileFocused && styles.inputFocused]}
+          placeholder="Mobile Number"
+          placeholderTextColor="#aaa"
+          maxLength={15} 
+          keyboardType="numeric"
+          value={mobile}
+          onChangeText={setMobile}
+          onFocus={() => setMobileFocused(true)}
+          onBlur={() => setMobileFocused(false)}
+        />
         <View
           style={[
             styles.passwordContainer,
@@ -190,17 +200,7 @@ const Register = ({navigation}) => {
         </View>
 
         {/* Mobile Number Input */}
-        <TextInput
-          style={[styles.input, mobileFocused && styles.inputFocused]}
-          placeholder="Mobile Number"
-          placeholderTextColor="#aaa"
-          maxLength={15} // keeping 15 to handle +91 prefix & international numbers too...
-          keyboardType="numeric"
-          value={mobile}
-          onChangeText={setMobile}
-          onFocus={() => setMobileFocused(true)}
-          onBlur={() => setMobileFocused(false)}
-        />
+       
 
         {/* Sign Up Button */}
         <TouchableOpacity style={styles.signUpButton} onPress={handleRegister}>

@@ -48,6 +48,7 @@ const Topbar = ({
           resizeMode="contain"
         />
       </View>
+      {currentScreen!=='home'&&(
       <View style={styles.searchInputContainer}>
         <MaterialCommunityIcons
           style={styles.searchIcon}
@@ -63,7 +64,7 @@ const Topbar = ({
           value={inputSearch}
           onChangeText={text => setInputSearch(text)}
         />
-      </View>
+      </View>)}
       {currentScreen === "home" && <View>
         <TouchableOpacity
           onPress={() => navigation.navigate(Routes.main.ChatListPage)}>
@@ -104,12 +105,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoImage: {
-    width: 50,
+    width: 60,
     height: 30,
   },
   chatIconImage: {
-    width: 50,
-    height: 26,
+    width: 40,
+    height: 24,
+    padding:4
   },
   searchIcon: {
     position: 'absolute',

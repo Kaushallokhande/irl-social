@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   buttonText: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: 'medium',
     color: '#000',
   },
