@@ -284,7 +284,11 @@ export default function ProfilePage({ userData, profileData, navigation }) {
   };
   const openWebsite = async () => {
     try {
-      await Linking.openURL(profileData?.website);
+      var url = profileData?.website?.trim();
+      if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      await Linking.openURL(url);
     } catch (error) {
       showToast('Cannot open this URL');
     }

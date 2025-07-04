@@ -9,7 +9,8 @@ import {
   RefreshControl,
   Image,
   ScrollView,
-  TextInput
+  TextInput,
+  Platform
 } from 'react-native';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
@@ -75,8 +76,8 @@ const BookingsForMeScreen = Booking => {
     'pending',
     'accepted',
     'rejected',
-    'completed',
-    'cancelled',
+    // 'completed',
+    // 'cancelled',
     'All',
   ];
 
@@ -96,6 +97,8 @@ const BookingsForMeScreen = Booking => {
 
     try {
       const response = await apiCall(url, 'get');
+      console.log('response', response);
+      
       if (response && response.statusCode === 200) {
         setBookings(response.data || []);
       } else {
@@ -304,7 +307,7 @@ const BookingsForMeScreen = Booking => {
         </Text>
       </View>
 
-      {item?.booking_status === 'pending' && (
+      {item?.booking_status === 'pending' && new Date(item?.booking_slot_date) > new Date() && (
         <View style={styles.actionButtonsContainer}>
           <TouchableOpacity
             style={[styles.actionButton, styles.acceptButton]}
@@ -435,7 +438,7 @@ const BookingsForMeScreen = Booking => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#FFF',
     margin:-15,
   },
   headerContainer: {

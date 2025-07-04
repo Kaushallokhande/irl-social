@@ -65,7 +65,15 @@ const Topbar = ({
           onChangeText={text => setInputSearch(text)}
         />
       </View>)}
-      {currentScreen === "home" && <View>
+      {currentScreen === "home" && <View style={{flexDirection:'row', gap:10, alignItems:'center'}}>
+        <TouchableOpacity
+          onPress={async () => {
+            navigation.navigate(Routes.main.AddPost);
+          }}>
+          <View style={styles.addIcon}>
+            <MaterialCommunityIcons name="plus" size={25} color="#000" />
+          </View>
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={() => navigation.navigate(Routes.main.ChatListPage)}>
           <Image
@@ -75,7 +83,15 @@ const Topbar = ({
           />
         </TouchableOpacity>
       </View>}
-      {currentScreen === "network" && <View>
+      {currentScreen === "network" && <View style={{flexDirection:'row', alignItems:'center'}}>
+        <TouchableOpacity
+          onPress={async () => {
+            navigation.navigate(Routes.main.AddPost);
+          }}>
+          <View style={styles.addIcon}>
+            <MaterialCommunityIcons name="plus" size={25} color="#000" />
+          </View>
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={styles.filterButton}>
@@ -111,7 +127,8 @@ const styles = StyleSheet.create({
   chatIconImage: {
     width: 40,
     height: 24,
-    padding:4
+    padding:4,
+    marginRight:10
   },
   searchIcon: {
     position: 'absolute',
@@ -192,8 +209,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   addIcon: {
-    backgroundColor: '#fff',
-    borderRadius: 3,
+    //  backgroundColor: '#f1f1f1',
+    borderRadius: 5,
+    padding: 3,
+    marginHorizontal: 10,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
   },
   content: {
     flex: 1,

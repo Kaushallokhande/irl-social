@@ -21,6 +21,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Routes } from '../../navigators/RouteNames';
 import defaultUserImage from '../../assets/default_user.png';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import LikesModal from '../modals/LikesModal';
 
 const HomePage = () => {
   const dispatch = useDispatch();
@@ -28,8 +29,9 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
-
-  // console.log('posts', posts.map((post: { likes: any }) => post.likes));
+  const [likesModalVisible, setLikesModalVisible] = useState(false);
+  const [likeProfiles, setLikeProfiles] = useState([]);
+  
   
 
   useEffect(() => {
@@ -211,9 +213,6 @@ const HomePage = () => {
     await getPosts();
     setRefreshing(false);
   }, []);
-  
-  
-
   const sharePost = async postData => {
     // console.log('pp', postData);
     const options = {
@@ -359,7 +358,12 @@ const HomePage = () => {
       <View style={styles.likesAndCommentsRow}>
         <View style={styles.likesInfo}>
           {item?.likes?.length > 0 && (
-            <View style={styles.likeProfilePreview}>
+            <TouchableOpacity 
+              onPress={()=> {
+                setLikesModalVisible(true);
+                setLikeProfiles(item?.likes);
+              }}
+              style={styles.likeProfilePreview}>
               <View style={styles.avatarContainer}>
                 <ImageBackground
                   source={defaultUserImage} // adjust the path
@@ -402,12 +406,18 @@ const HomePage = () => {
                     } others`
                     : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
               </Text>
-            </View>
+            </TouchableOpacity>
           )}
         </View>
         {/* <Text style={styles.commentCountText}>
           {item?.numOfComments || 0} comments
         </Text> */}
+        {/* Reusable Modal */}
+        <LikesModal
+          isVisible={likesModalVisible}
+          onClose={() => setLikesModalVisible(false)}
+          likedProfiles={likeProfiles}
+        />
       </View>
     </View>
   )};
