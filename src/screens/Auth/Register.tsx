@@ -44,11 +44,16 @@ const Register = ({navigation}) => {
       return;
     }
     const handle = email.split('@')[0];
+
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      showToast('Please enter a valid 10-digit Indian mobile number');
+      return;
+    }
     const data = {
       fullName: name,
       handle: handle.toLowerCase(),
       email: email,
-      mobile: mobile,
+      mobile: `+91${mobile}`,
       password: password,
     };
     console.log('Your data to be registered = ', data);
@@ -123,17 +128,31 @@ const Register = ({navigation}) => {
           onFocus={() => setEmailFocused(true)}
           onBlur={() => setEmailFocused(false)}
         />
-         <TextInput
-          style={[styles.input, mobileFocused && styles.inputFocused]}
-          placeholder="Mobile Number"
-          placeholderTextColor="#aaa"
-          maxLength={15} 
-          keyboardType="numeric"
-          value={mobile}
-          onChangeText={setMobile}
-          onFocus={() => setMobileFocused(true)}
-          onBlur={() => setMobileFocused(false)}
-        />
+        <View
+          style={[
+            styles.input,
+            styles.mobileInputContainer,
+            mobileFocused && styles.inputFocused,
+          ]}>
+          <Text style={styles.countryCode}>+91</Text>
+          <TextInput
+            style={styles.mobileNumberInput}
+            placeholder="Enter 10-digit number"
+            placeholderTextColor="#aaa"
+            keyboardType="phone-pad"
+            value={mobile}
+            maxLength={10}
+            onChangeText={text => {
+              const cleaned = text.replace(/\D/g, '');
+              if (cleaned.length <= 10) {
+                setMobile(cleaned);
+              }
+            }}
+            onFocus={() => setMobileFocused(true)}
+            onBlur={() => setMobileFocused(false)}
+          />
+        </View>
+
         <View
           style={[
             styles.passwordContainer,
@@ -200,7 +219,6 @@ const Register = ({navigation}) => {
         </View>
 
         {/* Mobile Number Input */}
-       
 
         {/* Sign Up Button */}
         <TouchableOpacity style={styles.signUpButton} onPress={handleRegister}>
@@ -211,7 +229,7 @@ const Register = ({navigation}) => {
         <TouchableOpacity style={styles.loginButton}>
           <Text style={styles.loginText}>Already have an account?</Text>
           <Text
-            onPress={() =>  navigation.navigate(Routes.auth.Login)}
+            onPress={() => navigation.navigate(Routes.auth.Login)}
             style={styles.loginHighlight}>
             Log in
           </Text>
@@ -267,7 +285,7 @@ const styles = StyleSheet.create({
     // shadowOpacity: 0.1,
     // shadowRadius: 4,
     // elevation: 5,
-    marginTop:10,
+    marginTop: 10,
   },
   imageContainer: {
     width: 100,
@@ -283,14 +301,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#0A0A23', // A rich navy-like black
     letterSpacing: 2,
-    marginTop:-20
+    marginTop: -20,
   },
   subText: {
     fontSize: 25,
     fontWeight: 'bold',
     color: '#0A0A23',
     letterSpacing: 8,
-    marginTop:-20
+    marginTop: -20,
   },
   title: {
     fontSize: 32,
@@ -328,6 +346,25 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     //  borderWidth: 1.5,
   },
+  mobileInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 10,
+  },
+  
+  countryCode: {
+    fontSize: 16,
+    color: '#000',
+    marginRight: 5,
+  },
+  
+  mobileNumberInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+    padding: 2,
+  },
+  
   passwordContainer: {
     width: '100%',
     flexDirection: 'row',

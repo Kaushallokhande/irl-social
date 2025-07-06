@@ -6,7 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert
+  Alert,
 } from 'react-native';
 
 import React, {useEffect, useState} from 'react';
@@ -19,10 +19,9 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {Routes} from '../../navigators/RouteNames';
 import {useFocusEffect} from '@react-navigation/native';
-import {SLOT_TIME_OBJ_ARRAY} from '../../utils/slotUtils';
-import { decrypt } from '../../utils/encryption';
+import {SLOT_TIME_OBJ_ARRAY, getSlotObjects} from '../../utils/slotUtils';
+import {decrypt} from '../../utils/encryption';
 import {Picker} from '@react-native-picker/picker';
-
 
 import {useCallback} from 'react';
 
@@ -38,25 +37,26 @@ export default function PlansPage({navigation}) {
   const [bookedSlot, setBookedSlot] = useState<String | null>(null);
   const [description, setDescription] = useState<string>('');
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [slotAvailable, setSlotAvailable] = useState<any>(null);
   const [bookedDate, setBookedDate] = useState<Date | null>(null);
   const backgroundPLanColor = ['#FFD000', '#FF728C', '#7542C9'];
-  const [loading,setLoading]=useState(false);
-  
+  const [loading, setLoading] = useState(false);
+
   console.log(curUser);
-
-
 
   useFocusEffect(
     useCallback(() => {
       if (userID && userID != '') fetchPlansOfUser();
     }, []),
   );
+  const getDayName = (date: Date): string => {
+    return date.toLocaleDateString('en-US', {weekday: 'long'}); // e.g. "Monday"
+  };
 
   const fetchPlansOfUser = async () => {
     try {
-      
       const response = await apiCall(`/plan/user/${userID}`, 'get');
-      
+
       if (response?.statusCode == 200) {
         setPlans(response?.data || []);
         return;
@@ -66,8 +66,20 @@ export default function PlansPage({navigation}) {
       setPlans([]);
     }
   };
-  const handleBookingRequest = async (selectedPlan,bookedSlot,description,bookedDate) => {
-    console.log(selectedPlan,bookedSlot,description,bookedDate,curUser?._id, selectedPlan?.userID);
+  const handleBookingRequest = async (
+    selectedPlan,
+    bookedSlot,
+    description,
+    bookedDate,
+  ) => {
+    console.log(
+      selectedPlan,
+      bookedSlot,
+      description,
+      bookedDate,
+      curUser?._id,
+      selectedPlan?.userID,
+    );
     console.log(curUser._id);
     if (!bookedDate || !bookedSlot || !description) {
       showToast('Please fill all the fields');
@@ -101,7 +113,7 @@ export default function PlansPage({navigation}) {
     }
   };
   const handleDeletePlan = async (id: any) => {
-    console.log('id',id)
+    console.log('id', id);
     try {
       const response = await apiCall(`/plan/${id}`, 'delete');
       console.log(response);
@@ -154,6 +166,8 @@ export default function PlansPage({navigation}) {
             <TouchableOpacity
               onPress={() => {
                 setSelectedPlan(plan);
+                const filtered = getSlotObjects(selectedPlan?.timeSlots);
+                setSlotAvailable(filtered);
                 setModalVisible(true);
               }}
               style={styles.focusedPlanBottomButton}>
@@ -180,14 +194,19 @@ export default function PlansPage({navigation}) {
       </View>
     );
   }
-
-  if (plans == null)
+  //  console.log(plans);
+  if (plans?.length === 0)
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.ErrorText}>Loading...</Text>
+        <View style={styles.header}>
+          <Text style={styles.headerText}>
+            {isSelfPlans ? 'My' : `${username}'s`} Plans
+          </Text>
+        </View>
+        <Text style={styles.ErrorText}>No plans to show</Text>
       </View>
     );
-  else if (plans?.length === 0)
+  else if (plans?.length === 0 && isSelfPlans)
     return (
       <>
         {/* <View style={styles.errorContainer}><Text style={styles.ErrorText}>No Plans</Text></View> */}
@@ -214,7 +233,7 @@ export default function PlansPage({navigation}) {
         {/* HEADER */}
         <View style={styles.header}>
           <Text style={styles.headerText}>
-            {isSelfPlans ? 'My' : `${plans[0]?.userID?.fullName}'s`} Plans
+            {isSelfPlans ? 'My' : `${plans?.[0]?.userID?.fullName}'s`} Plans
           </Text>
           {isSelfPlans && (
             <TouchableOpacity
@@ -234,6 +253,7 @@ export default function PlansPage({navigation}) {
           plans.map((plan, index) => (
             <PlanBlock plan={plan} index={index} key={plan._id} />
           ))}
+
         <Modal
           animationType="slide"
           transparent={true}
@@ -277,27 +297,42 @@ export default function PlansPage({navigation}) {
                     </Text>
                     <MaterialCommunityIcons
                       name="calendar"
-                      style='flex-end'
+                      style="flex-end"
                       size={24}
                       color="#1C9E5E"
                     />
                   </TouchableOpacity>
-                 
                 </View>
+
                 <View style={styles.pickerContainer}>
-                  <Picker
-                    selectedValue={bookedSlot}
-                    onValueChange={itemValue => setBookedSlot(itemValue)}
-                    style={styles.picker}>
-                    <Picker.Item label="Select Time Slot" value={null} />
-                    {SLOT_TIME_OBJ_ARRAY.map(item => (
-                      <Picker.Item
-                        key={item.slot}
-                        label={item.slot_text}
-                        value={item.slot}
-                      />
-                    ))}
-                  </Picker>
+                  {!slotAvailable || slotAvailable.length === 0 ? (
+                    <TouchableOpacity
+                      style={[styles.picker, {justifyContent: 'center'}]}
+                      onPress={() =>
+                        Alert.alert(
+                          'No Time Slots',
+                          'There are no available time slots for this date.',
+                        )
+                      }>
+                      <Text style={{color: '#999', paddingHorizontal: 10}}>
+                        No Slots Available
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <Picker
+                      selectedValue={bookedSlot}
+                      onValueChange={itemValue => setBookedSlot(itemValue)}
+                      style={styles.picker}>
+                      <Picker.Item label="Select Time Slot" value={null} />
+                      {slotAvailable.map(item => (
+                        <Picker.Item
+                          key={item.slot}
+                          label={item.slot_text}
+                          value={item.slot}
+                        />
+                      ))}
+                    </Picker>
+                  )}
                 </View>
 
                 <TextInput
@@ -312,34 +347,49 @@ export default function PlansPage({navigation}) {
               <TouchableOpacity
                 style={styles.proceedButton}
                 onPress={() => {
-                  handleBookingRequest(selectedPlan, bookedSlot, description,bookedDate);
-                // {!loading&& setModalVisible(false);}
+                  handleBookingRequest(
+                    selectedPlan,
+                    bookedSlot,
+                    description,
+                    bookedDate,
+                  );
+                  // {!loading&& setModalVisible(false);}
                   //   navigation.navigate(Routes.main.BookPlan, {
                   //     plan: selectedPlan,
                   //   });
                 }}>
                 <Text style={styles.proceedButtonText}>
-                  {!loading&&'Send a Booking Request'}
-                  {loading&&'Sending booking Request'}
+                  {!loading && 'Send a Booking Request'}
+                  {loading && 'Sending booking Request'}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         </Modal>
         {showDatePicker && (
-    <DateTimePicker
-        value={bookedDate || new Date()}
-        mode="date"
-        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-        onChange={(event, selectedDate) => {
-            setShowDatePicker(false);
-            if (selectedDate) {
-                setBookedDate(selectedDate);
-            }
-        }}
-    />
-)}
-
+          <DateTimePicker
+            value={bookedDate || new Date()}
+            mode="date"
+            minimumDate={new Date()}
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            onChange={(event, selectedDate) => {
+              setShowDatePicker(false);
+              if (selectedDate) {
+                const dayName = getDayName(selectedDate);
+                if (selectedPlan?.availableDays?.includes(dayName)) {
+                  setBookedDate(selectedDate);
+                } else {
+                  Alert.alert(
+                    'Invalid Date',
+                    `Please select a valid day: ${selectedPlan.availableDays.join(
+                      ', ',
+                    )}`,
+                  );
+                }
+              }
+            }}
+          />
+        )}
       </ScrollView>
     );
 }
@@ -423,10 +473,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     color: '#000',
-    borderTopWidth:1,
-    borderLeftWidth:1,
-    borderBottomWidth:3,
-    borderRightWidth:3,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderBottomWidth: 3,
+    borderRightWidth: 3,
   },
   focusedPlanBottomButton: {
     flex: 1,
@@ -458,10 +508,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     height: 40,
     width: 150,
-    borderRightWidth:3,
-    borderBottomWidth:3,
-    borderLeftWidth:1,
-    borderTopWidth:1,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
+    borderLeftWidth: 1,
+    borderTopWidth: 1,
   },
   addPlanButtonText: {
     color: '#FFF',
@@ -507,7 +557,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 15,
   },
-  inputDate:{
+  inputDate: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,

@@ -18,8 +18,10 @@ export const SLOT_TIME_OBJ_ARRAY = [
 //     const foundSlot = SLOT_TIME_OBJ_ARRAY.find(s => s.slot === slotNumber);
 //     return foundSlot ? foundSlot.slot_text : 'Unknown Slot';
 // };
-export const getSlotText = (slotNumber: number | string): string => {
-  const numSlot = Number(slotNumber);
-  const foundSlot = SLOT_TIME_OBJ_ARRAY.find(s => s.slot === numSlot);
-  return foundSlot ? foundSlot.slot_text : 'Unknown Slot';
+export const getSlotObjects = (slotNumbers: (number | string)[]) => {
+  if(slotNumbers.length === 0) return [];
+  return slotNumbers?.map(slot => {
+    const numSlot = Number(slot);
+    return SLOT_TIME_OBJ_ARRAY.find(s => s.slot === numSlot) || { slot: numSlot, slot_text: 'Unknown Slot' };
+  });
 };

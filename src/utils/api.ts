@@ -54,7 +54,7 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
         return response?.data;
     } catch (error) {
         // onSaveSuccess(error?.response?.data || error?.message);
-        console.error("[API ERROR]", error);
+       // console.error("[API ERROR]", error);
         return error?.response?.data || error?.message;
     }
 };

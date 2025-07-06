@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -10,16 +10,17 @@ import {
   ScrollView,
   ImageBackground,
 } from 'react-native';
-import { apiCall } from '../../utils/api';
+import {apiCall} from '../../utils/api';
 import Share from 'react-native-share';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-const { width } = Dimensions.get('window');
+import {useDispatch, useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+const {width} = Dimensions.get('window');
 import RenderHTML from 'react-native-render-html';
-import { setPosts } from '../../redux/slices/contentSlice';
-import { useNavigation } from '@react-navigation/native';
-import { Routes } from '../../navigators/RouteNames';
+import {setPosts} from '../../redux/slices/contentSlice';
+import {useNavigation} from '@react-navigation/native';
+import {Routes} from '../../navigators/RouteNames';
 import defaultUserImage from '../../assets/default_user.png';
+import {Modal} from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const HomePage = () => {
@@ -28,9 +29,10 @@ const HomePage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
+  const [likesModalVisible, setLikesModalVisible] = useState(false);
+  const [likesList, setLikesList] = useState([]);
 
   // console.log('posts', posts.map((post: { likes: any }) => post.likes));
-  
 
   useEffect(() => {
     getPosts();
@@ -48,7 +50,7 @@ const HomePage = () => {
         for (let i = 0; i < tempRes?.length; i++) {
           if (
             tempRes[i]?.likes?.some(
-              (like: { userID: any }) =>
+              (like: {userID: any}) =>
                 like?.userID?._id?.toString() === curUser?._id?.toString(),
             )
           ) {
@@ -58,7 +60,7 @@ const HomePage = () => {
           }
           if (
             tempRes[i]?.comments?.some(
-              (comment: { userID: { toString: () => any } }) =>
+              (comment: {userID: {toString: () => any}}) =>
                 comment?.userID?.toString() === curUser?._id?.toString(),
             )
           ) {
@@ -68,7 +70,7 @@ const HomePage = () => {
           tempRes[i].numOfComments = tempRes[i]?.comments?.length;
         }
 
-        dispatch(setPosts({ posts: tempRes }));
+        dispatch(setPosts({posts: tempRes}));
       }
     } catch (err) {
       console.error(err);
@@ -76,14 +78,14 @@ const HomePage = () => {
   };
   const handleDislikePost = async (userID: any, postID: any) => {
     const tempLikes = posts.find(
-      (post: { _id: any }) => post._id === postID,
+      (post: {_id: any}) => post._id === postID,
     )?.numOfLikes;
-    const updatedPosts = posts.map((post: { _id: any }) =>
+    const updatedPosts = posts.map((post: {_id: any}) =>
       post._id === postID
-        ? { ...post, liked: false, numOfLikes: tempLikes - 1 }
+        ? {...post, liked: false, numOfLikes: tempLikes - 1}
         : post,
     );
-    dispatch(setPosts({ posts: updatedPosts }));
+    dispatch(setPosts({posts: updatedPosts}));
     try {
       const response = await apiCall('/posts/dislike', 'post', {
         userID,
@@ -91,52 +93,52 @@ const HomePage = () => {
       });
 
       if (response?.statusCode !== 200) {
-        const updatedPosts = posts.map((post: { _id: any }) =>
+        const updatedPosts = posts.map((post: {_id: any}) =>
           post._id === postID
-            ? { ...post, liked: true, numOfLikes: tempLikes }
+            ? {...post, liked: true, numOfLikes: tempLikes}
             : post,
         );
-        dispatch(setPosts({ posts: updatedPosts }));
+        dispatch(setPosts({posts: updatedPosts}));
       }
     } catch (error) {
-      const updatedPosts = posts.map((post: { _id: any }) =>
+      const updatedPosts = posts.map((post: {_id: any}) =>
         post._id === postID
-          ? { ...post, liked: true, numOfLikes: tempLikes }
+          ? {...post, liked: true, numOfLikes: tempLikes}
           : post,
       );
-      dispatch(setPosts({ posts: updatedPosts }));
+      dispatch(setPosts({posts: updatedPosts}));
       console.error('Dislike Post Error:', error);
     }
   };
   const handleLikePost = async (userID: any, postID: any) => {
     const tempLikes = posts.find(
-      (post: { _id: any }) => post._id === postID,
+      (post: {_id: any}) => post._id === postID,
     )?.numOfLikes;
-    const updatedPosts = posts.map((post: { _id: any }) =>
+    const updatedPosts = posts.map((post: {_id: any}) =>
       post._id === postID
-        ? { ...post, liked: true, numOfLikes: tempLikes + 1 }
+        ? {...post, liked: true, numOfLikes: tempLikes + 1}
         : post,
     );
-    dispatch(setPosts({ posts: updatedPosts }));
+    dispatch(setPosts({posts: updatedPosts}));
     try {
-      const response = await apiCall('/posts/like', 'post', { userID, postID });
+      const response = await apiCall('/posts/like', 'post', {userID, postID});
       // console.log('response', response);
       if (response?.statusCode !== 200) {
-        const updatedPosts = posts.map((post: { _id: any }) =>
+        const updatedPosts = posts.map((post: {_id: any}) =>
           post._id === postID
-            ? { ...post, liked: true, numOfLikes: tempLikes }
+            ? {...post, liked: true, numOfLikes: tempLikes}
             : post,
         );
-        dispatch(setPosts({ posts: updatedPosts }));
+        dispatch(setPosts({posts: updatedPosts}));
         // console.log('posts',posts);
       }
     } catch (error) {
-      const updatedPosts = posts.map((post: { _id: any }) =>
+      const updatedPosts = posts.map((post: {_id: any}) =>
         post._id === postID
-          ? { ...post, liked: false, numOfLikes: tempLikes }
+          ? {...post, liked: false, numOfLikes: tempLikes}
           : post,
       );
-      dispatch(setPosts({ posts: updatedPosts }));
+      dispatch(setPosts({posts: updatedPosts}));
       console.error('Like Post Error:', error);
     }
   };
@@ -211,8 +213,6 @@ const HomePage = () => {
     await getPosts();
     setRefreshing(false);
   }, []);
-  
-  
 
   const sharePost = async postData => {
     // console.log('pp', postData);
@@ -232,185 +232,209 @@ const HomePage = () => {
     }
   };
 
-  const renderProfile = ({ item }) => {
-  // console.log(item);
-    return(
-    <View style={styles?.card}>
-      <View style={styles?.topNav}>
-        <View>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate(Routes.main.Profile, {
-                userID: item?.userID._id,
-              });
-            }}
-            style={styles?.profileInfo}>
-            {item?.userID?.profileID?.profilePic ? (
-              <Image
-                source={{ uri: item?.userID?.profileID?.profilePic }}
-                style={styles?.profilePic}
-              />
-            ) : (
-              <Image source={defaultUserImage} style={styles?.profilePic} />
-            )}
-            <View style={styles?.profileDetails}>
-              <Text style={styles?.name}>{item?.userID?.username}</Text>
-              <Text style={styles?.role}>
-                {item?.userID?.profileID?.profession} at{' '}
-                {item?.userID?.profileID?.company}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-        {/* <View>
+  const renderProfile = ({item}) => {
+    // console.log(item);
+    return (
+      <View style={styles?.card}>
+        <View style={styles?.topNav}>
+          <View>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate(Routes.main.Profile, {
+                  userID: item?.userID._id,
+                });
+              }}
+              style={styles?.profileInfo}>
+              {item?.userID?.profileID?.profilePic ? (
+                <Image
+                  source={{uri: item?.userID?.profileID?.profilePic}}
+                  style={styles?.profilePic}
+                />
+              ) : (
+                <Image source={defaultUserImage} style={styles?.profilePic} />
+              )}
+              <View style={styles?.profileDetails}>
+                <Text style={styles?.name}>{item?.userID?.username}</Text>
+                <Text style={styles?.role}>
+                  {item?.userID?.profileID?.profession} at{' '}
+                  {item?.userID?.profileID?.company}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+          {/* <View>
           <MaterialCommunityIcons name="dots-vertical" size={20} color="#000" />
         </View> */}
-      </View>
-      {/* Post Content/Description */}
-      <View style={styles.descDiv}>
-        <RenderHTML
-          baseStyle={{
-            color: '#000',
-            flexWrap: 'wrap',
-            overflow: 'hidden',
-            fontSize: 13,
-            display: 'flex',
-          }}
-          tagsStyles={{
-            p: {
-              marginBottom: 0,
-              marginTop: 0,
-              padding: 0,
-              lineHeight: 20,
+        </View>
+        {/* Post Content/Description */}
+        <View style={styles.descDiv}>
+          <RenderHTML
+            baseStyle={{
+              color: '#000',
+              flexWrap: 'wrap',
+              overflow: 'hidden',
+              fontSize: 13,
               display: 'flex',
-            },
-          }}
-          contentWidth={width}
-          source={{
-            html: `${trimHtmlToTwoLines(item?.description)} ${showReadMore(item?.description) ? '' : ''
-              }`,
-          }}
-        />
-        {showReadMore(item?.description) && (
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate(Routes.main.Post, { post: item });
             }}
-            style={{ display: 'flex' }}
-          >
-            <Text style={styles.description}>Read more</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-      <View style={{ height: 10 }}></View>
-
-      {/* Cover Photo */}
-      <TouchableOpacity
-        activeOpacity={1}
-        onPress={() => {
-          navigation.navigate(Routes.main.Post, { post: item });
-        }}
-        style={{ display: 'flex' }}
-      >
-        <Image source={{ uri: item?.media[0] }} style={styles?.coverPhoto} />
-      </TouchableOpacity>
-      {/* Know More Button */}
-      <View style={styles?.bottomButtonParentContainer}>
-        <View style={styles?.bottomButtonsContainer}>
-          {item?.liked ? (
+            tagsStyles={{
+              p: {
+                marginBottom: 0,
+                marginTop: 0,
+                padding: 0,
+                lineHeight: 20,
+                display: 'flex',
+              },
+            }}
+            contentWidth={width}
+            source={{
+              html: `${trimHtmlToTwoLines(item?.description)} ${
+                showReadMore(item?.description) ? '' : ''
+              }`,
+            }}
+          />
+          {showReadMore(item?.description) && (
             <TouchableOpacity
-              onPress={() => handleDislikePost(curUser?._id, item?._id)}
-              style={styles?.focusedBottomButtons}>
-              <MaterialCommunityIcons name="heart" size={22} color="#D81B60" />
-              {/* <Text style={styles?.focusedButtonText}>{item?.numOfLikes}</Text> */}
-              <Text style={styles?.buttonText}>like</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={() => handleLikePost(curUser?._id, item?._id)}
-              style={styles?.bottomButtons}>
-              <MaterialCommunityIcons
-                name="heart-outline"
-                size={22}
-                color="#000"
-              />
-              {/* <Text style={styles?.buttonText}>{item?.numOfLikes}</Text> */}
-              <Text style={styles?.buttonText}>like</Text>
+              onPress={() => {
+                navigation.navigate(Routes.main.Post, {post: item});
+              }}
+              style={{display: 'flex'}}>
+              <Text style={styles.description}>Read more</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity
-            onPress={() => sharePost(item)}
-            style={styles?.bottomButtons}>
-            <MaterialCommunityIcons
-              name="share-variant"
-              size={15}
-              color="#000"
-            />
-            <Text style={styles?.buttonText}>Share</Text>
-          </TouchableOpacity>
         </View>
-        {/* <View>
+        <View style={{height: 10}}></View>
+
+        {/* Cover Photo */}
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => {
+            navigation.navigate(Routes.main.Post, {post: item});
+          }}
+          style={{display: 'flex'}}>
+          <Image source={{uri: item?.media[0]}} style={styles?.coverPhoto} />
+        </TouchableOpacity>
+        {/* Know More Button */}
+        <View style={styles?.bottomButtonParentContainer}>
+          <View style={styles?.bottomButtonsContainer}>
+            {item?.liked ? (
+              <TouchableOpacity
+                onPress={() => handleDislikePost(curUser?._id, item?._id)}
+                style={styles?.focusedBottomButtons}>
+                <MaterialCommunityIcons
+                  name="heart"
+                  size={22}
+                  color="#D81B60"
+                />
+                {/* <Text style={styles?.focusedButtonText}>{item?.numOfLikes}</Text> */}
+                <Text style={styles?.buttonText}>like</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => handleLikePost(curUser?._id, item?._id)}
+                style={styles?.bottomButtons}>
+                <MaterialCommunityIcons
+                  name="heart-outline"
+                  size={22}
+                  color="#000"
+                />
+                {/* <Text style={styles?.buttonText}>{item?.numOfLikes}</Text> */}
+                <Text style={styles?.buttonText}>like</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => sharePost(item)}
+              style={styles?.bottomButtons}>
+              <MaterialCommunityIcons
+                name="share-variant"
+                size={15}
+                color="#000"
+              />
+              <Text style={styles?.buttonText}>Share</Text>
+            </TouchableOpacity>
+          </View>
+          {/* <View>
           <TouchableOpacity>
             <MaterialCommunityIcons name="bookmark" size={30} color="#1C9E5E" />
           </TouchableOpacity>
         </View> */}
-      </View>
-
-      <View style={styles.likesAndCommentsRow}>
-        <View style={styles.likesInfo}>
-          {item?.likes?.length > 0 && (
-            <View style={styles.likeProfilePreview}>
-              <View style={styles.avatarContainer}>
-                <ImageBackground
-                  source={defaultUserImage} // adjust the path
-                  style={styles.background} 
-                  resizeMode="cover"
-                >
-                  <Image 
-                    source={{uri:item?.likes?.[item?.likes.length-1]?.userID?.profileID?.profilePic}} 
-                    style={styles.categoryAvatar} 
-                  />
-                </ImageBackground>
-                { item?.likes?.length > 1 && <ImageBackground
-                  source={defaultUserImage} // adjust the path
-                  style={[styles.background, styles.overlappingAvatar, {marginRight: item?.likes?.length == 2 ? -15 : 0}]}
-                  resizeMode="cover"
-                >
-                  <Image
-                    source={{uri:item?.likes?.[item?.likes.length-2]?.userID?.profileID?.profilePic}}
-                    style={[styles.categoryAvatar]}
-                  />
-                </ImageBackground>}
-                { item?.likes?.length > 2 && <ImageBackground
-                  source={defaultUserImage} // adjust the path
-                  style={[styles.background, styles.overlappingAvatar2]}
-                  resizeMode="cover"
-                >
-                  <Image
-                    source={{uri:item?.likes?.[item?.likes.length-3]?.userID?.profileID?.profilePic}}
-                    style={[styles.categoryAvatar]}
-                  />
-                </ImageBackground>}
-              </View>
-              <Text style={styles.likeText}>
-                {item?.liked
-                  ? item?.likes?.length > 1
-                    ? `Liked by You and ${item?.likes?.length - 1} others`
-                    : 'You liked this'
-                  : item?.likes?.length > 1
-                    ? `${item?.likes?.[0]?.userID?.username || 'Someone'} and ${item?.likes?.length - 1
-                    } others`
-                    : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
-              </Text>
-            </View>
-          )}
         </View>
-        {/* <Text style={styles.commentCountText}>
+        <TouchableOpacity
+          onPress={() => {
+            setLikesList(item?.likes || []);
+            setLikesModalVisible(true);
+          }}>
+          <View style={styles.likesAndCommentsRow}>
+            <View style={styles.likesInfo}>
+              {item?.likes?.length > 0 && (
+                <View style={styles.likeProfilePreview}>
+                  <View style={styles.avatarContainer}>
+                    <ImageBackground
+                      source={defaultUserImage} // adjust the path
+                      style={styles.background}
+                      resizeMode="cover">
+                      <Image
+                        source={{
+                          uri: item?.likes?.[item?.likes.length - 1]?.userID
+                            ?.profileID?.profilePic,
+                        }}
+                        style={styles.categoryAvatar}
+                      />
+                    </ImageBackground>
+                    {item?.likes?.length > 1 && (
+                      <ImageBackground
+                        source={defaultUserImage} // adjust the path
+                        style={[
+                          styles.background,
+                          styles.overlappingAvatar,
+                          {marginRight: item?.likes?.length == 2 ? -15 : 0},
+                        ]}
+                        resizeMode="cover">
+                        <Image
+                          source={{
+                            uri: item?.likes?.[item?.likes.length - 2]?.userID
+                              ?.profileID?.profilePic,
+                          }}
+                          style={[styles.categoryAvatar]}
+                        />
+                      </ImageBackground>
+                    )}
+                    {item?.likes?.length > 2 && (
+                      <ImageBackground
+                        source={defaultUserImage} // adjust the path
+                        style={[styles.background, styles.overlappingAvatar2]}
+                        resizeMode="cover">
+                        <Image
+                          source={{
+                            uri: item?.likes?.[item?.likes.length - 3]?.userID
+                              ?.profileID?.profilePic,
+                          }}
+                          style={[styles.categoryAvatar]}
+                        />
+                      </ImageBackground>
+                    )}
+                  </View>
+                  <Text style={styles.likeText}>
+                    {item?.liked
+                      ? item?.likes?.length > 1
+                        ? `Liked by You and ${item?.likes?.length - 1} others`
+                        : 'You liked this'
+                      : item?.likes?.length > 1
+                      ? `${
+                          item?.likes?.[0]?.userID?.username || 'Someone'
+                        } and ${item?.likes?.length - 1} others`
+                      : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
+                  </Text>
+                </View>
+              )}
+            </View>
+            {/* <Text style={styles.commentCountText}>
           {item?.numOfComments || 0} comments
         </Text> */}
+          </View>
+        </TouchableOpacity>
       </View>
-    </View>
-  )};
+    );
+  };
 
   if (posts === null) return <Text style={styles.ErrorText}>Loading</Text>;
   else if (posts?.length === 0)
@@ -423,11 +447,49 @@ const HomePage = () => {
         }>
         <View style={styles?.listContainer}>
           {posts?.map(item => (
-            <View key={item?._id}>{renderProfile({ item })}</View>
+            <View key={item?._id}>{renderProfile({item})}</View>
           ))}
         </View>
+
+        <Modal
+          visible={likesModalVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={() => setLikesModalVisible(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContainer}>
+              <Text style={styles.modalTitle}>Liked by</Text>
+              <ScrollView>
+                {likesList.map((like, index) => (
+                  <TouchableOpacity
+                    onPress={() => {
+                      navigation.navigate(Routes.main.Profile, {
+                      userID: like?.userID?._id,
+                      });
+                    }}>
+                    <View key={index} style={styles.userRow}>
+                      <Image
+                        source={{uri: like?.userID?.profileID?.profilePic}}
+                        style={styles.userAvatar}
+                      />
+                      <Text style={styles.usernameText}>
+                        {like?.userID?.username || 'Unknown'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <TouchableOpacity
+                style={styles.closeButton}
+                onPress={() => setLikesModalVisible(false)}>
+                <Text style={styles.closeButtonText}>Close</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
       </ScrollView>
     );
+  
 };
 
 const styles = StyleSheet.create({
@@ -495,7 +557,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 7,
@@ -720,7 +782,7 @@ const styles = StyleSheet.create({
   likeText: {
     color: '#555',
     fontSize: 13,
-    paddingLeft: 5
+    paddingLeft: 5,
   },
   commentPreview: {
     flexDirection: 'row',
@@ -787,6 +849,50 @@ const styles = StyleSheet.create({
   addPostButtonText: {
     fontSize: 16,
     color: '#888',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    width: '85%',
+    maxHeight: '70%',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  userRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  userAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+  },
+  usernameText: {
+    fontSize: 16,
+  },
+  closeButton: {
+    marginTop: 15,
+    backgroundColor: '#1C9E5E',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  closeButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
   },
 });
 

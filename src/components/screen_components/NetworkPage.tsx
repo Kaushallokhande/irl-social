@@ -44,7 +44,12 @@ const NetworkPage = () => {
   const fetchFilteredProfiles = async () => {
     try {
       const response = await apiCall('/profile/filter', 'post', profilesFilter);
-      dispatch(setProfiles({ profiles: response?.data?.profiles }));
+      console.log(response?.data?.profiles);
+      console.log(curUser?.profileID?._id);
+      const filteredResponse = response?.data?.profiles?.filter(
+        (profile) => profile?._id !== curUser?.profileID?._id,
+      );
+      dispatch(setProfiles({ profiles: filteredResponse }));
       dispatch(setProfile({
         name: curUser.fullName,
         username: curUser.handle,
@@ -64,7 +69,6 @@ const NetworkPage = () => {
       };
     }, [])
   );
-
   const handleFollowUser = async (id) => {
       try {
         const response = await apiCall('/follow/', 'post', {

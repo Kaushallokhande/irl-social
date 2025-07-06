@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store'; // Adjust path as needed
@@ -124,18 +125,21 @@ const BookingsByMeScreen = () => {
   const handleCancelBooking = async (bookingId: string) => {
     // Implement cancellation logic here
     // Example:
-    // try {
-    //   const response = await apiCall(`/book/cancel/${bookingId}`, 'patch'); // Or 'put' or 'post'
-    //   if (response && response.statusCode === 200) {
-    //     showToast('Booking cancelled successfully.');
-    //     fetchBookingsByMe(); // Refresh the list
-    //   } else {
-    //     showToast(response?.message || 'Failed to cancel booking.');
-    //   }
-    // } catch (err) {
-    //   showToast('Error cancelling booking.');
-    // }
-    // showToast(`Cancel booking ${bookingId} - (Implement API call)`);
+    try {
+      const response = await apiCall('/book/cancel-booking', 'post',{
+        id:bookingId,
+        userId:currentUser?._id, 
+      }); 
+      if (response && response.statusCode === 200) {
+        Alert('Booking cancelled successfully.');
+        fetchBookingsByMe();
+      } else {
+        Alert(response?.message || 'Failed to cancel booking.');
+      }
+    } catch (err) {
+      showToast('Error cancelling booking.');
+    }
+    showToast(`Cancel booking ${bookingId} - (Implement API call)`);
   };
 
   const renderBookingItem = ({item}: {item: Booking}) => (

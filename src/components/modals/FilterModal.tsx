@@ -46,6 +46,22 @@ const FiltersModal = ({ modalVisible, setModalVisible }) => {
     }
   };
 
+  const handleProfessionChange = (val) => {
+    const selectedProfession = typeof val === "function" ? val(filters?.profession || []) : val;
+  
+   
+    if (selectedProfession.includes("All Professions")) {
+      dispatch(setProfilesFilter({
+        profilesFilter: { ...filters, profession: [] }
+      }));
+    } else {
+      dispatch(setProfilesFilter({
+        profilesFilter: { ...filters, profession: selectedProfession }
+      }));
+    }
+  };
+  
+
   return (
     
     <Modal
@@ -109,11 +125,7 @@ const FiltersModal = ({ modalVisible, setModalVisible }) => {
             { value: "Marketing", label: "Marketing" },
             ]}
             setOpen={setProfessionOpen}
-            setValue={
-                (val) => {
-                    const selectedProfession = typeof val === "function" ? val(filters?.profession || []) : val;
-                    dispatch(setProfilesFilter({ profilesFilter: { ...filters, profession: selectedProfession } }));
-                }}
+            setValue={handleProfessionChange}
             multiple={true} // ✅ Enable multi-selection
             mode="BADGE"  // Optional: Shows selected values as a badge
             placeholder="Select profession"

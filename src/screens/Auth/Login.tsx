@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { showToast } from '../../utils/error';
 import { handleEmailOTPSend } from '../../utils/functions';
 import { Routes } from '../../navigators/RouteNames';
+import { decrypt } from "../../utils/encryption";
 import LoginImage from '../../assets/LoginBackgroundImage.png';
 import irlSocial from '../../assets/irl-social.png';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
@@ -94,8 +95,10 @@ const LoginPage = ({ navigation }) => {
               }));
             navigation.replace("Main");
         } else {
-            console.log("response failed");
-            showToast(response?.message || "Login failed");
+            const message=JSON.parse(decrypt(response.encrypted));
+            showToast( message?.message || "Login failed");
+            setEmail('');
+            setPassword('');
         }
         setLoginLoading(false);
     };

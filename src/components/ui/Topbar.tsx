@@ -65,6 +65,17 @@ const Topbar = ({
           onChangeText={text => setInputSearch(text)}
         />
       </View>)}
+      <View style={{display:'flex',flexDirection:'row' ,paddingHorizontal:4}}>
+      {currentScreen === "home" && 
+        <TouchableOpacity
+              onPress={async () => {
+                navigation.navigate(Routes.main.AddPost);
+              }}>
+              <View style={styles.addIcon}>
+                <MaterialCommunityIcons name="plus" size={25} color="#000" />
+              </View>
+            </TouchableOpacity>
+     }
       {currentScreen === "home" && <View>
         <TouchableOpacity
           onPress={() => navigation.navigate(Routes.main.ChatListPage)}>
@@ -75,6 +86,9 @@ const Topbar = ({
           />
         </TouchableOpacity>
       </View>}
+      </View>
+
+      
       {currentScreen === "network" && <View>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
@@ -194,6 +208,10 @@ const styles = StyleSheet.create({
   addIcon: {
     backgroundColor: '#fff',
     borderRadius: 3,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
   },
   content: {
     flex: 1,
