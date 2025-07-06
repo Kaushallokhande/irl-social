@@ -44,17 +44,25 @@ export const apiCall = async (endpoint: any, type = "post", body: any = null) =>
             config.data = JSON.stringify({}); 
           }
         console.log("API CALL", config);
-        // console.log("BACKEND_URL", BACKEND_URL);
+        console.log("BACKEND URL", BACKEND_URL);
+        
         const response = await apiClient(config);
+        
         if (response?.data?.encrypted) {
             const decryptedData = await decrypt(response?.data?.encrypted);
             return JSON.parse(decryptedData as string);
+        } else if (response?.encrypted) {
+            const decryptedData = await decrypt(response?.encrypted);
+            return JSON.parse(decryptedData as string);
         }
-        // console.log("API RESPONSE", response?.data);
         return response?.data;
     } catch (error) {
         // onSaveSuccess(error?.response?.data || error?.message);
-       // console.error("[API ERROR]", error);
+        console.error("[API ERROR]", error);
+        if (error?.response?.data?.encrypted) {
+            const decryptedData = await decrypt(error?.response?.data?.encrypted);
+            return JSON.parse(decryptedData as string);
+        }
         return error?.response?.data || error?.message;
     }
 };

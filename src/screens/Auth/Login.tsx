@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -10,7 +10,9 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
-    ActivityIndicator
+    ActivityIndicator,
+    TouchableWithoutFeedback,
+    Keyboard
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { apiCall } from '../../utils/api';
@@ -26,7 +28,6 @@ import LoginImage from '../../assets/LoginBackgroundImage.png';
 import irlSocial from '../../assets/irl-social.png';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-
 const { width, height } = Dimensions.get('window');
 
 const LoginPage = ({ navigation }) => {
@@ -38,6 +39,7 @@ const LoginPage = ({ navigation }) => {
     const [emailFocused, setEmailFocused] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
     const [loginLoading, setLoginLoading] = useState(false);
+    const passwordRef = useRef<TextInput>(null);
 
     const handleLogin = async () => {
         if (!email || !password) {
@@ -118,6 +120,7 @@ const LoginPage = ({ navigation }) => {
             style={{ flex: 1 }}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <ScrollView
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
@@ -141,6 +144,9 @@ const LoginPage = ({ navigation }) => {
                     onChangeText={setEmail}
                     onFocus={() => setEmailFocused(true)}
                     onBlur={() => setEmailFocused(false)}
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordRef.current?.focus()}
+                    blurOnSubmit={false}
                 />
 
                 <View style={[styles.passwordContainer, passwordFocused && styles.inputFocused]}>
@@ -154,6 +160,9 @@ const LoginPage = ({ navigation }) => {
                         onChangeText={setPassword}
                         onFocus={() => setPasswordFocused(true)}
                         onBlur={() => setPasswordFocused(false)}
+                        ref={passwordRef}
+                        returnKeyType="done"
+                        onSubmitEditing={handleLogin}
                     />
                     <TouchableOpacity
                         style={styles.iconContainer}
@@ -179,10 +188,10 @@ const LoginPage = ({ navigation }) => {
                     }
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.GoogleButton} onPress={handleLogin}>
+                {/* <TouchableOpacity style={styles.GoogleButton} onPress={handleLogin}>
                     <MaterialCommunityIcons style={styles.GoogleButtonText} name="google" size={30} color="#000" />
                     <Text style={styles.GoogleButtonText}>Continue with Google</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 <View style={styles.signupButton}>
                     <Text style={styles.signupText}>
@@ -195,6 +204,7 @@ const LoginPage = ({ navigation }) => {
                     </Text>
                 </View>
             </ScrollView>
+            </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
     );
 };

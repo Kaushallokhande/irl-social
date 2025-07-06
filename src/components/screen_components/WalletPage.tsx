@@ -153,6 +153,8 @@ const WalletPage = () => {
                     await getWallet(); // Refresh wallet data after successful payment
                 }
             );
+            console.log('Added funds successful!');
+            
             setShowAddFundSection(false);
             setAddFundAmount('');
         } catch (error) {

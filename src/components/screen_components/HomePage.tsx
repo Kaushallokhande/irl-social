@@ -22,6 +22,7 @@ import {Routes} from '../../navigators/RouteNames';
 import defaultUserImage from '../../assets/default_user.png';
 import {Modal} from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import LikesModal from '../modals/LikesModal';
 
 const HomePage = () => {
   const dispatch = useDispatch();
@@ -30,9 +31,15 @@ const HomePage = () => {
   const curUser = useSelector((state: RootState) => state?.auth?.user);
   const posts = useSelector((state: RootState) => state?.content?.posts);
   const [likesModalVisible, setLikesModalVisible] = useState(false);
+<<<<<<< HEAD
   const [likesList, setLikesList] = useState([]);
 
   // console.log('posts', posts.map((post: { likes: any }) => post.likes));
+=======
+  const [likeProfiles, setLikeProfiles] = useState([]);
+  
+  
+>>>>>>> 9638b8330a2cff8f708843a67029cd4110481e27
 
   useEffect(() => {
     getPosts();
@@ -213,7 +220,10 @@ const HomePage = () => {
     await getPosts();
     setRefreshing(false);
   }, []);
+<<<<<<< HEAD
 
+=======
+>>>>>>> 9638b8330a2cff8f708843a67029cd4110481e27
   const sharePost = async postData => {
     // console.log('pp', postData);
     const options = {
@@ -357,6 +367,64 @@ const HomePage = () => {
             <MaterialCommunityIcons name="bookmark" size={30} color="#1C9E5E" />
           </TouchableOpacity>
         </View> */}
+<<<<<<< HEAD
+=======
+      </View>
+
+      <View style={styles.likesAndCommentsRow}>
+        <View style={styles.likesInfo}>
+          {item?.likes?.length > 0 && (
+            <TouchableOpacity 
+              onPress={()=> {
+                setLikesModalVisible(true);
+                setLikeProfiles(item?.likes);
+              }}
+              style={styles.likeProfilePreview}>
+              <View style={styles.avatarContainer}>
+                <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={styles.background} 
+                  resizeMode="cover"
+                >
+                  <Image 
+                    source={{uri:item?.likes?.[item?.likes.length-1]?.userID?.profileID?.profilePic}} 
+                    style={styles.categoryAvatar} 
+                  />
+                </ImageBackground>
+                { item?.likes?.length > 1 && <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={[styles.background, styles.overlappingAvatar, {marginRight: item?.likes?.length == 2 ? -15 : 0}]}
+                  resizeMode="cover"
+                >
+                  <Image
+                    source={{uri:item?.likes?.[item?.likes.length-2]?.userID?.profileID?.profilePic}}
+                    style={[styles.categoryAvatar]}
+                  />
+                </ImageBackground>}
+                { item?.likes?.length > 2 && <ImageBackground
+                  source={defaultUserImage} // adjust the path
+                  style={[styles.background, styles.overlappingAvatar2]}
+                  resizeMode="cover"
+                >
+                  <Image
+                    source={{uri:item?.likes?.[item?.likes.length-3]?.userID?.profileID?.profilePic}}
+                    style={[styles.categoryAvatar]}
+                  />
+                </ImageBackground>}
+              </View>
+              <Text style={styles.likeText}>
+                {item?.liked
+                  ? item?.likes?.length > 1
+                    ? `Liked by You and ${item?.likes?.length - 1} others`
+                    : 'You liked this'
+                  : item?.likes?.length > 1
+                    ? `${item?.likes?.[0]?.userID?.username || 'Someone'} and ${item?.likes?.length - 1
+                    } others`
+                    : `${item?.likes?.[0]?.userID?.username || 'Someone'}`}
+              </Text>
+            </TouchableOpacity>
+          )}
+>>>>>>> 9638b8330a2cff8f708843a67029cd4110481e27
         </View>
         <TouchableOpacity
           onPress={() => {
@@ -430,8 +498,17 @@ const HomePage = () => {
             {/* <Text style={styles.commentCountText}>
           {item?.numOfComments || 0} comments
         </Text> */}
+<<<<<<< HEAD
           </View>
         </TouchableOpacity>
+=======
+        {/* Reusable Modal */}
+        <LikesModal
+          isVisible={likesModalVisible}
+          onClose={() => setLikesModalVisible(false)}
+          likedProfiles={likeProfiles}
+        />
+>>>>>>> 9638b8330a2cff8f708843a67029cd4110481e27
       </View>
     );
   };

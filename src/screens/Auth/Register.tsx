@@ -58,7 +58,9 @@ const Register = ({navigation}) => {
     };
     console.log('Your data to be registered = ', data);
     const response = await apiCall('/auth/register', 'post', data);
-    if (response.success) {
+    console.log('register response = ', response);
+    
+    if (response?.success) {
       showToast('Registered Successfully.');
       const otpSent = await handleEmailOTPSend(email, false);
       if (otpSent)
@@ -68,7 +70,7 @@ const Register = ({navigation}) => {
         });
       else showToast('Failed to send OTP. Try logging in later');
     } else {
-      showToast(response.message);
+      showToast(response?.message || "Unable to Sign Up. Try again later.");
     }
   };
 
